@@ -1,5 +1,7 @@
-// This file is part of `i18n_localiser-rizzen-yazston` crate. For the terms of use, please see the file
-// called `LICENSE-BSD-3-Clause` at the top level of the `i18n_localiser-rizzen-yazston` crate.
+// This file is part of `i18n_localiser-rizzen-yazston` crate.
+//
+// For the terms of use, please see the file called `LICENSE-BSD-3-Clause` at
+// the top level of the `i18n_localiser-rizzen-yazston` crate.
 
 use crate::CommandError;
 use i18n_utility::PlaceholderValue;
@@ -142,7 +144,8 @@ impl CommandRegistry {
         Ok(result.to_owned())
     }
 
-    /// Returns a [`Vec`]`<`[`String`]`>` of the identifiers of all the registered commands.
+    /// Returns a [`Vec`]`<`[`String`]`>` of the identifiers of all the registered
+    /// commands.
     ///
     /// # Examples
     ///
@@ -180,7 +183,8 @@ pub fn file_path(parameters: Vec<PlaceholderValue>) -> Result<String, CommandErr
     let command = match &parameters[0] {
         PlaceholderValue::String(string) => string,
 
-        // When called from within the `Formatter` methods, this branch is never reached.
+        // When called from within the `Formatter` methods, this branch is never
+        // reached.
         _ => {
             return Err(CommandError::InvalidType(
                 "command identifier".to_string(),
@@ -206,7 +210,8 @@ pub fn english_a_or_an(parameters: Vec<PlaceholderValue>) -> Result<String, Comm
     let command = match &parameters[0] {
         PlaceholderValue::String(string) => string,
 
-        // When called from within the `Formatter` methods, this branch is never reached.
+        // When called from within the `Formatter` methods, this branch is never
+        // reached.
         _ => {
             return Err(CommandError::InvalidType(
                 "command identifier".to_string(),

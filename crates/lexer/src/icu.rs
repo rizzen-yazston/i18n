@@ -1,5 +1,7 @@
-// This file is part of `i18n_lexer-rizzen-yazston` crate. For the terms of use, please see the file
-// called `LICENSE-BSD-3-Clause` at the top level of the `i18n_lexer-rizzen-yazston` crate.
+// This file is part of `i18n_lexer-rizzen-yazston` crate.
+
+// For the terms of use, please see the file called `LICENSE-BSD-3-Clause` at
+// the top level of the `i18n_lexer-rizzen-yazston` crate.
 
 #![allow(unexpected_cfgs)]
 
@@ -30,7 +32,7 @@ use icu_provider_fs::FsDataProvider;
 
 use icu_segmenter::GraphemeClusterSegmenter;
 
-#[cfg(feature = "logging")]
+#[cfg(feature = "log")]
 use log::{debug, error};
 
 #[cfg(doc)]
@@ -50,15 +52,19 @@ use std::cell::RefCell;
 
 /// Indicates which data provider to use for various supported ICU4X components:
 ///
-/// * Internal (Preferred): Will use the internal BakedDateProvider of various ICU4X components. Requires the
-///   `icu_compiled_data` feature. The internal data of ICU4X components are sufficient for most use cases needing
-///   localisation, and is recommended by ICU4X.
+/// * Internal (Preferred): Will use the internal BakedDateProvider of various
+///     ICU4X components. Requires the `icu_compiled_data` feature. The internal
+///     data of ICU4X components are sufficient for most use cases needing
+///     localisation, and is recommended by ICU4X.
 ///
-/// * Blob: The [`BlobDataProvider`] will be used for the various ICU4X components. Requires the `blob` feature. An
-///   alternative provider when the internal data of ICU4X components are insufficient for a particular use case.
+/// * Blob: The [`BlobDataProvider`] will be used for the various ICU4X
+///     components. Requires the `blob` feature. An alternative provider when
+///     the internal data of ICU4X components are insufficient for a particular
+///     use case.
 ///
-/// * Fs: The [`FsDataProvider`] will be used for the various ICU4X components. Requires the `fs` feature. An
-///   alternative provider when the internal data of ICU4X components are insufficient for a particular use case.
+/// * Fs: The [`FsDataProvider`] will be used for the various ICU4X components.
+///     Requires the `fs` feature. An alternative provider when the internal
+///     data of ICU4X components are insufficient for a particular use case.
 #[derive(Debug, Clone)]
 pub enum DataProvider {
     #[cfg(feature = "icu_compiled_data")]
@@ -73,8 +79,9 @@ pub enum DataProvider {
 
 /// The `IcuDataProvider` type containing the `DataProvider` enum.
 ///
-/// `IcuDataProvider` type is normally used within the [`Rc`] type as `Rc<IcuDataProvider>` or [`Arc`] type as
-/// `Arc<IcuDataProvider>` to prevent unnecessary duplication.
+/// `IcuDataProvider` type is normally used within the [`Rc`] type as
+/// `Rc<IcuDataProvider>` or [`Arc`] type as `Arc<IcuDataProvider>` to prevent
+/// unnecessary duplication.
 pub struct IcuDataProvider {
     data_provider: DataProvider,
     grapheme_segmenter: GraphemeClusterSegmenter,
@@ -87,8 +94,9 @@ pub struct IcuDataProvider {
 }
 
 impl IcuDataProvider {
-    /// Create a `IcuDataProvider` instance. Depending on the DataProvider choice, the instance may include the
-    /// Grapheme Cluster Segmenter and character properties sets.
+    /// Create a `IcuDataProvider` instance. Depending on the DataProvider
+    /// choice, the instance may include the Grapheme Cluster Segmenter and
+    /// character properties sets.
     pub fn try_new(data_provider: DataProvider) -> Result<Self, IcuError> {
         // Temporary values.
         #[allow(unused_mut)]
@@ -107,7 +115,7 @@ impl IcuDataProvider {
         match data_provider.clone() {
             #[cfg(feature = "blob")]
             DataProvider::Blob(blob) => {
-                #[cfg(feature = "logging")]
+                #[cfg(feature = "log")]
                 debug!("BlobDataProvider was selected.");
 
                 grapheme_segmenter = Some(GraphemeClusterSegmenter::try_new_with_buffer_provider(
@@ -120,7 +128,7 @@ impl IcuDataProvider {
 
             #[cfg(feature = "fs")]
             DataProvider::Fs(fs) => {
-                #[cfg(feature = "logging")]
+                #[cfg(feature = "log")]
                 debug!("FsDataProvider was selected.");
 
                 grapheme_segmenter =
@@ -132,7 +140,7 @@ impl IcuDataProvider {
 
             #[cfg(feature = "icu_compiled_data")]
             DataProvider::Internal => {
-                #[cfg(feature = "logging")]
+                #[cfg(feature = "log")]
                 debug!("Internal data was selected.");
 
                 grapheme_segmenter = Some(GraphemeClusterSegmenter::new());
@@ -146,19 +154,19 @@ impl IcuDataProvider {
 
         // Do sanity check: None of `grapheme`, `white_space` or `syntax` can be `None`.
         if grapheme_segmenter.is_none() {
-            #[cfg(feature = "logging")]
+            #[cfg(feature = "log")]
             error!("Missing grapheme segmenter.");
 
             return Err(IcuError::Syntax);
         }
         if syntax.is_none() {
-            #[cfg(feature = "logging")]
+            #[cfg(feature = "log")]
             error!("Missing Pattern_Syntax properties.");
 
             return Err(IcuError::Syntax);
         }
         if white_space.is_none() {
-            #[cfg(feature = "logging")]
+            #[cfg(feature = "log")]
             error!("Missing Pattern_White_Space properties.");
 
             return Err(IcuError::WhiteSpace);

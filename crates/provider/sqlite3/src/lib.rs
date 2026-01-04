@@ -1,31 +1,42 @@
-// This file is part of `i18n_provider_sqlite3-rizzen-yazston` crate. For the terms of use, please see the file
-// called `LICENSE-BSD-3-Clause` at the top level of the `i18n_provider_sqlite3-rizzen-yazston` crate.
+// This file is part of `i18n_provider_sqlite3-rizzen-yazston` crate.
+//
+// For the terms of use, please see the file called `LICENSE-BSD-3-Clause` at
+// the top level of the `i18n_provider_sqlite3-rizzen-yazston` crate.
 
-//! Welcome to the **`i18n_provider_sqlite3`** crate of the *Internationalisation* (i18n) project.
+//! Welcome to the **`i18n_provider_sqlite3`** crate of the
+//! *Internationalisation* (i18n) project.
 //!
 //! This crate consists of five modules:
 //!
+//! * [`editor`]: Additional functionality for localisation editors,
+//!
 //! * [`error`]: Contains the error enum for the Sqlite3 provider,
 //!
-//! * [`provider`]: The provider implementation using Sqlite3 for the data store.
+//! * [`provider`]: The provider implementation using Sqlite3 for the data
+//!     store,
+//!
+//! * `schema`: Contains the database query functions.
 //!
 //! # Features
 //!
 //! Available features for `i18n_provider_sqlite3` crate:
 //!
-//! * `logging`: To provide some logging information.
+//! * `editor`: To provide additional functionality for localisation editors.
 //!
-//! * `sync`: Allow for rust's concurrency capabilities to be used. Use of `Arc` and `Mutex` instead `Rc` and
-//!   `RefCell`.
+//! * `log`: To provide some logging information.
+//!
+//! * `sync`: Allow for rust's concurrency capabilities to be used. Use of `Arc`
+//!     and `Mutex` instead `Rc` and `RefCell`.
 //!
 //! # Modules
 //!
 //! ## `provider`: Sqlite3 provider for localisation strings.
 //!
-//! This crate implements [`LocalisationProviderTrait`] using Sqlite3 as the data store for localisation strings. As a
-//! directory path is used at the time of creating a `LocalisationProviderSqlite3` instance, it means that an
-//! application can have multiple data stores for both application localisation strings, and also for data packages'
-//! localisation strings.
+//! This crate implements [`LocalisationProviderTrait`] using Sqlite3 as the
+//! data store for localisation strings. As a directory path is used at the time
+//! of creating a `LocalisationProviderSqlite3` instance, it means that an
+//! application can have multiple data stores for both application localisation
+//! strings, and also for data packages' localisation strings.
 //!
 //! ### Examples
 //!
@@ -59,8 +70,8 @@
 //!
 //! # Localisation Sqlite3 templates
 //!
-//! Can find the templates `all_in_one.sqlite3` and component `application.sqlite3` for the application in the `l10n`
-//! directory.
+//! Can find the templates `all_in_one.sqlite3` and component
+//! `application.sqlite3` for the application in the `l10n` directory.
 
 #[cfg(doc)]
 use std::sync::{Arc, Mutex};
@@ -81,3 +92,10 @@ pub mod provider;
 pub use provider::*;
 pub mod error;
 pub use error::*;
+pub mod schema;
+pub use schema::*;
+
+//#[cfg(feature = "editor")]
+pub mod editor;
+
+pub use editor::*; // this is temporary

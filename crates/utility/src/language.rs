@@ -1,5 +1,7 @@
-// This file is part of `i18n_utility-rizzen-yazston` crate. For the terms of use, please see the file
-// called `LICENSE-BSD-3-Clause` at the top level of the `i18n_utility-rizzen-yazston` crate.
+// This file is part of `i18n_utility-rizzen-yazston` crate.
+//
+// For the terms of use, please see the file called `LICENSE-BSD-3-Clause` at
+// the top level of the `i18n_utility-rizzen-yazston` crate.
 
 #![allow(unexpected_cfgs)]
 
@@ -38,17 +40,19 @@ use std::cell::RefCell;
 
 /// An immutable canonicalised [BCP 47 Language Tag] string.
 ///
-/// This struct holds the result of the [`LanguageIdentifier::canonicalize()`] method.
+/// This struct holds the result of the [`LanguageIdentifier::canonicalize()`]
+/// method.
 ///
-/// If the cargo feature `icu_extended` is enabled, the [`Locale::canonicalize()`] method will
-/// be used instead.
+/// If the cargo feature `icu_extended` is enabled, the
+/// [`Locale::canonicalize()`] method will be used instead.
 ///
-/// Currently the `canonicalize()` method (internally the `try_from_bytes()` method) only checks
-/// that the language tag is __well-formed__. In future the method will also do the __valid__
-/// and the __canonical__ checks.
+/// Currently the `canonicalize()` method (internally the `try_from_bytes()`
+/// method) only checks that the language tag is __well-formed__. In future the
+/// method will also do the __valid__ and the __canonical__ checks.
 ///
 /// [BCP 47 Language Tag]: https://www.rfc-editor.org/rfc/bcp/bcp47.txt
-/// [`LanguageIdentifier::canonicalize()`]: icu_locid::LanguageIdentifier::try_from_bytes()
+/// [`LanguageIdentifier::canonicalize()`]:
+/// icu_locid::LanguageIdentifier::try_from_bytes()
 /// [`Locale::canonicalize()`]: icu_locid::Locale::try_from_bytes()
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
 pub struct LanguageTag {
@@ -61,8 +65,9 @@ impl LanguageTag {
         self.tag.as_str()
     }
 
-    /// Create a [`LanguageIdentifier`] or [`Locale`] (using feature `ice_extended`) instance
-    /// directly from the language tag, without requiring the [`LanguageTagRegistry`] instance.
+    /// Create a [`LanguageIdentifier`] or [`Locale`] (using feature
+    /// `ice_extended`) instance directly from the language tag, without
+    /// requiring the [`LanguageTagRegistry`] instance.
     ///
     /// [`LanguageIdentifier`]: icu_locid::LanguageIdentifier
     /// [`Locale`]: icu_locid::Locale
@@ -71,15 +76,17 @@ impl LanguageTag {
     }
 }
 
-/// Registry for holding the validated [BCP 47 Language Tag] strings, and optionally holding the
-/// `ICU4X` [`LanguageIdentifier`] or [`Locale`] (using feature `icu_extended`) instances.
+/// Registry for holding the validated [BCP 47 Language Tag] strings, and
+/// optionally holding the `ICU4X` [`LanguageIdentifier`] or [`Locale`] (using
+/// feature `icu_extended`) instances.
 ///
-/// The purpose of the registry is to reduce the need of parsing language tags repeatedly, by
-/// storing the validated language tag against the requested language tag.
+/// The purpose of the registry is to reduce the need of parsing language tags
+/// repeatedly, by storing the validated language tag against the requested
+/// language tag.
 ///
-/// The `LanguageIdentifier` or `Locale` type can be provided by either the [`icu_locid`] crate
-/// or the `icu` meta-crate. These two crates are part of the [ICU4X] project developed by the
-/// [Unicode Consortium].
+/// The `LanguageIdentifier` or `Locale` type can be provided by either the
+/// [`icu_locid`] crate or the `icu` meta-crate. These two crates are part of
+/// the [ICU4X] project developed by the [Unicode Consortium].
 ///
 /// # Examples
 ///
@@ -107,8 +114,10 @@ pub struct LanguageTagRegistry {
     // Well-formed [BCP 47 Language Tag] strings.
     tags: MutCell<HashMap<String, RefCount<LanguageTag>>>,
 
-    // Well-formed strings, but older ICU language identifiers with deprecated subtag(s),
-    // incorrect case used for subtag(s), and/or underscore (_) used instead of hyphen (-).
+    // Well-formed strings, but older ICU language identifiers with deprecated
+    // subtag(s),
+    // incorrect case used for subtag(s), and/or underscore (_) used instead of
+    // hyphen (-).
     deprecated: MutCell<HashMap<String, RefCount<LanguageTag>>>,
 
     // The optional cache of `LanguageIdentifier` or `Locale` instances.
@@ -128,13 +137,15 @@ impl LanguageTagRegistry {
     /// Obtain a referenced counted language tag [`Rc`]`<`[`LanguageTag`]`>` or
     /// [`Arc`]`<LanguageTag>` (using feature `sync`).
     ///
-    /// An error will be returned if the querying tag is malformed, that is does not conform
-    /// to the [BCP 47 Language Tag] specification for being _Well-formed_.
+    /// An error will be returned if the querying tag is malformed, that is does
+    /// not conform to the [BCP 47 Language Tag] specification for being
+    /// _Well-formed_.
     ///
-    /// However deprecated tags (containing deprecated subtag(s) and/or the deprecated
-    /// underscore (_)) may still produce a valid BCP 47 Language Tag during the ICU4X locale
-    /// canonicalise process of the querying tag. Thus will be stored in the registry with both
-    /// the querying tag and the resultant BCP 47 Language Tag.
+    /// However deprecated tags (containing deprecated subtag(s) and/or the
+    /// deprecated underscore (_)) may still produce a valid BCP 47 Language Tag
+    /// during the ICU4X locale canonicalise process of the querying tag. Thus
+    /// will be stored in the registry with both the querying tag and the
+    /// resultant BCP 47 Language Tag.
     ///
     /// # Examples
     ///
@@ -180,7 +191,8 @@ impl LanguageTagRegistry {
         // Requested tag is not in registry, validate the supplied tag.
         let new_tag = IcuLanguage::canonicalize(language_tag)?;
 
-        // Check if requested tag is just another deprecated tag of already registered tag.
+        // Check if requested tag is just another deprecated tag of already registered
+        // tag.
         {
             #[cfg(not(feature = "sync"))]
             if let Some(result) = self.tags.borrow().get(&new_tag) {
@@ -200,8 +212,8 @@ impl LanguageTagRegistry {
             }
         }
 
-        // Requested tag is not in tags or deprecated, add to registry and return reference counted
-        // tag.
+        // Requested tag is not in tags or deprecated, add to registry and return
+        // reference counted tag.
         let rc_new_tag = RefCount::new(LanguageTag { tag: new_tag });
         if language_tag != rc_new_tag.as_str() {
             #[cfg(not(feature = "sync"))]
@@ -232,12 +244,12 @@ impl LanguageTagRegistry {
     }
 
     /// Obtain a reference counted [`Rc`] or [`Arc`] (using feature `sync`) ICU4X
-    /// [`LanguageIdentifier`] or [`Locale`] (using feature `icu_extended`) instances from
-    /// the optional cache.
+    /// [`LanguageIdentifier`] or [`Locale`] (using feature `icu_extended`)
+    /// instances from the optional cache.
     ///
-    /// If the `LanguageIdentifier` or `Locale` instance is not present in the cache, then
-    /// the the method will create the instance from the validated [`LanguageTag`] and add to
-    /// the cache.
+    /// If the `LanguageIdentifier` or `Locale` instance is not present in the
+    /// cache, then the the method will create the instance from the validated
+    /// [`LanguageTag`] and add to the cache.
     ///
     /// # Examples
     ///
@@ -285,8 +297,8 @@ impl LanguageTagRegistry {
         icu_language
     }
 
-    /// Returns a vector list of all the registered language tags of the [BCP 47 Language Tag]
-    /// specification.
+    /// Returns a vector list of all the registered language tags of the
+    /// [BCP 47 Language Tag] specification.
     ///
     /// # Examples
     ///
@@ -315,7 +327,8 @@ impl LanguageTagRegistry {
         Vec::from_iter(self.tags.lock().unwrap().values().map(RefCount::clone))
     }
 
-    /// Returns a vector list of all the registered language tags of deprecated specification.
+    /// Returns a vector list of all the registered language tags of deprecated
+    /// specification.
     ///
     /// # Examples
     ///

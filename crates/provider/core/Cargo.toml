@@ -1,8 +1,11 @@
-# This file is part of `i18n_provider-rizzen-yazston` crate. For the terms of use, please see the file
-# called `LICENSE-BSD-3-Clause` at the top level of the `i18n_provider-rizzen-yazston` crate.
+# This file is part of `i18n_provider-rizzen-yazston` crate.
+#
+# For the terms of use, please see the file called `LICENSE-BSD-3-Clause` at
+# the top level of the `i18n_provider-rizzen-yazston` crate.
 
 [package]
-# suffix '-rizzen-yazston' appended to prevent package name clashes on 'crates.io'
+# suffix '-rizzen-yazston' appended to prevent package name clashes on
+# 'crates.io'
 name = "i18n_provider-rizzen-yazston"
 description = "The `i18n_provider` crate of the Internationalisation project."
 license = "BSD-3-Clause"
@@ -22,6 +25,7 @@ version.workspace = true
 all-features = true
 
 [features]
+log = [ "i18n_utility-rizzen-yazston/log" ]
 sync = [ "i18n_utility-rizzen-yazston/sync" ]
 
 [dependencies]

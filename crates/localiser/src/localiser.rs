@@ -1,5 +1,7 @@
-// This file is part of `i18n_localiser-rizzen-yazston` crate. For the terms of use, please see the file
-// called `LICENSE-BSD-3-Clause` at the top level of the `i18n_localiser-rizzen-yazston` crate.
+// This file is part of `i18n_localiser-rizzen-yazston` crate.
+//
+// For the terms of use, please see the file called `LICENSE-BSD-3-Clause` at
+// the top level of the `i18n_localiser-rizzen-yazston` crate.
 
 use crate::{CommandRegistry, DataProvider, Formatter, FormatterError, LocaliserError};
 use i18n_lexer::IcuDataProvider;
@@ -27,7 +29,7 @@ use std::rc::Rc as RefCount;
 #[cfg(target_has_atomic = "ptr")]
 use std::sync::{Arc as RefCount, RwLock as MutCell};
 
-#[cfg(feature = "logging")]
+#[cfg(feature = "log")]
 use log::debug;
 
 #[cfg(doc)]
@@ -52,20 +54,23 @@ pub struct Localiser {
 }
 
 impl Localiser {
-    /// Create a new `Localiser` instance, that is connected to a language string provider
-    /// [`LocalisationProviderTrait`]. A reference to the language tag registry
-    /// [`Rc`]`<`[`LanguageTagRegistry`]`>` or [`Arc`]`<LanguageTagRegistry>` (using feature
-    /// `sync`) instance and reference to the ICU data provider `Rc<`[`IcuDataProvider`]`>` or
-    /// `Arc<IcuDataProvider>` are stored within the `Localiser` to facilitate the parsing of
-    /// language string patterns, and for formatting strings.
+    /// Create a new `Localiser` instance, that is connected to a language string
+    /// provider [`LocalisationProviderTrait`]. A reference to the language tag
+    /// registry [`Rc`]`<`[`LanguageTagRegistry`]`>` or
+    /// [`Arc`]`<LanguageTagRegistry>` (using feature `sync`) instance and reference
+    /// to the ICU data provider `Rc<`[`IcuDataProvider`]`>` or
+    /// `Arc<IcuDataProvider>` are stored within the `Localiser` to facilitate the
+    /// arsing of language string patterns, and for formatting strings.
     ///
-    /// Two boolean flags `fallback` and `caching` are also set to be the defaults of the
-    /// `Localiser` instance. These flags govern whether parsed strings are cached for reuse,
-    /// and if no string is found for the specified language whether the `format()` method
-    /// should fallback to the default language tag of the string identifier.
+    /// Two boolean flags `fallback` and `caching` are also set to be the defaults
+    /// of the `Localiser` instance. These flags govern whether parsed strings are
+    /// cached for reuse, and if no string is found for the specified language
+    /// whether the `format()` method should fallback to the default language tag
+    /// of the string identifier.
     ///
-    /// The `language_tag` parameter is for the default language for this `Localiser` instance,
-    /// allows for simpler formatting function `format_with_defaults()`.
+    /// The `language_tag` parameter is for the default language for this
+    /// `Localiser` instance, allows for simpler formatting function
+    /// `format_with_defaults()`.
     ///  
     /// # Examples
     ///
@@ -92,7 +97,7 @@ impl Localiser {
     ///     let tag = language_tag_registry.tag("en-ZA").expect("Failed to canonicalise language tag.");
     ///     let mut values = HashMap::<String, PlaceholderValue>::new();
     ///     values.insert(
-    ///         "component".to_string(),
+    ///         "collection".to_string(),
     ///         PlaceholderValue::String( "i18n_localiser".to_string() )
     ///     );
     ///     values.insert(
@@ -117,7 +122,7 @@ impl Localiser {
     ///     )?;
     ///     assert_eq!(
     ///         lstring.0.as_str(),
-    ///         "No string was found for the component ‘i18n_localiser’ with identifier ‘string_not_found’ and the \
+    ///         "No string was found for the collection ‘i18n_localiser’ with identifier ‘string_not_found’ and the \
     ///             language tag ‘en-ZA’. Fallback was used: True.",
     ///         "Check placeholder values."
     ///     );
@@ -158,10 +163,11 @@ impl Localiser {
         })
     }
 
-    /// For the specified string identifier, format a string for the specified language tag with the supplied values
-    /// for the placeholders. Optionally specify whether to fallback to the default language tag of string identifier
-    /// when there is no string pattern for the specified language. Optionally specify whether the parsed string should
-    /// be cache for reuse.
+    /// For the specified string identifier, format a string for the specified
+    /// language tag with the supplied values for the placeholders. Optionally
+    /// specify whether to fallback to the default language tag of string identifier
+    /// when there is no string pattern for the specified language. Optionally
+    /// specify whether the parsed string should be cache for reuse.
     ///
     /// # Examples
     ///
@@ -188,7 +194,7 @@ impl Localiser {
     ///     let tag = language_tag_registry.tag("en-ZA").expect("Failed to canonicalise language tag.");
     ///     let mut values = HashMap::<String, PlaceholderValue>::new();
     ///     values.insert(
-    ///         "component".to_string(),
+    ///         "collection".to_string(),
     ///         PlaceholderValue::String( "i18n_localiser".to_string() )
     ///     );
     ///     values.insert(
@@ -213,7 +219,7 @@ impl Localiser {
     ///     )?;
     ///     assert_eq!(
     ///         lstring.0.as_str(),
-    ///         "No string was found for the component ‘i18n_localiser’ with identifier ‘string_not_found’ for the \
+    ///         "No string was found for the collection ‘i18n_localiser’ with identifier ‘string_not_found’ for the \
     ///             language tag ‘en-ZA’. Fallback was used: True.",
     ///         "Check placeholder values."
     ///     );
@@ -222,14 +228,16 @@ impl Localiser {
     /// ```
     pub fn format(
         &self,
-        component: &str,
+        collection: &str,
         identifier: &str,
         values: &HashMap<String, PlaceholderValue>,
         language_tag: &RefCount<LanguageTag>,
-        fallback: Option<bool>, // true = fallback to default language, None = use the Localiser default.
-        caching: Option<bool>, // true = cache the resultant Formatter for repeating use with different values.
+        // true = fallback to default language, None = use the Localiser default.
+        fallback: Option<bool>,
+        // true = cache the resultant Formatter for repeating use with different values.
+        caching: Option<bool>,
     ) -> Result<(RefCount<String>, RefCount<LanguageTag>), LocaliserError> {
-        #[cfg(feature = "logging")]
+        #[cfg(feature = "log")]
         debug!("Localiser is using format().");
 
         #[cfg(not(feature = "sync"))]
@@ -245,7 +253,7 @@ impl Localiser {
         let bool_caching = caching.unwrap_or(*self.caching.read().unwrap());
 
         self.actual_format(
-            component,
+            collection,
             identifier,
             values,
             language_tag,
@@ -254,8 +262,9 @@ impl Localiser {
         )
     }
 
-    /// For the specified string identifier, format a string for the specified language tag with the supplied values
-    /// for the placeholders using the `Localiser` instance defaults.
+    /// For the specified string identifier, format a string for the specified
+    /// language tag with the supplied values for the placeholders using the
+    /// `Localiser` instance defaults.
     ///
     /// # Examples
     ///
@@ -281,7 +290,7 @@ impl Localiser {
     ///     )?;
     ///     let mut values = HashMap::<String, PlaceholderValue>::new();
     ///     values.insert(
-    ///         "component".to_string(),
+    ///         "collection".to_string(),
     ///         PlaceholderValue::String( "i18n_localiser".to_string() )
     ///     );
     ///     values.insert(
@@ -295,7 +304,7 @@ impl Localiser {
     ///     )?;
     ///     assert_eq!(
     ///         lstring.0.as_str(),
-    ///         "Unable to get the string for the component ‘i18n_localiser’ with the identifier ‘cache_entry’ as the \
+    ///         "Unable to get the string for the collection ‘i18n_localiser’ with the identifier ‘cache_entry’ as the \
     ///         cache entry requires values for formatting.",
     ///         "Check placeholder values."
     ///     );
@@ -304,11 +313,11 @@ impl Localiser {
     /// ```
     pub fn format_with_defaults(
         &self,
-        component: &str,
+        collection: &str,
         identifier: &str,
         values: &HashMap<String, PlaceholderValue>,
     ) -> Result<(RefCount<String>, RefCount<LanguageTag>), LocaliserError> {
-        #[cfg(feature = "logging")]
+        #[cfg(feature = "log")]
         debug!("Localiser is using format_with_defaults().");
 
         #[cfg(not(feature = "sync"))]
@@ -330,7 +339,7 @@ impl Localiser {
         let bool_caching = *self.caching.read().unwrap();
 
         self.actual_format(
-            component,
+            collection,
             identifier,
             values,
             tag,
@@ -339,10 +348,11 @@ impl Localiser {
         )
     }
 
-    /// Simply get a language string without any formatting being done, typically strings with no placeholder patterns.
-    /// Optionally specify whether to fallback to the default language tag of string identifier when there is no
-    /// string pattern for the specified language. Optionally specify whether the parsed string should be cache for
-    /// reuse.
+    /// Simply get a language string without any formatting being done, typically
+    /// strings with no placeholder patterns. Optionally specify whether to fallback
+    /// to the default language tag of string identifier when there is no string
+    /// pattern for the specified language. Optionally specify whether the parsed
+    /// string should be cache for reuse.
     /// # Examples
     ///
     /// ```
@@ -375,7 +385,7 @@ impl Localiser {
     ///     )?;
     ///     assert_eq!(
     ///         lstring.0.as_str(),
-    ///         "Unable to get the string for the component ‘{component}’ with the identifier ‘{identifier}’ as the \
+    ///         "Unable to get the string for the collection ‘{collection}’ with the identifier ‘{identifier}’ as the \
     ///         cache entry requires values for formatting.",
     ///         "Check placeholder values."
     ///     );
@@ -384,13 +394,15 @@ impl Localiser {
     /// ```
     pub fn literal(
         &self,
-        component: &str,
+        collection: &str,
         identifier: &str,
         language_tag: &RefCount<LanguageTag>,
-        fallback: Option<bool>, // true = fallback to default language, None = use the Localiser default.
-        caching: Option<bool>, // true = cache the resultant Formatter for repeating use with different values.
+        // true = fallback to default language, None = use the Localiser default.
+        fallback: Option<bool>,
+        // true = cache the resultant Formatter for repeating use with different values.
+        caching: Option<bool>,
     ) -> Result<(RefCount<String>, RefCount<LanguageTag>), LocaliserError> {
-        #[cfg(feature = "logging")]
+        #[cfg(feature = "log")]
         debug!("Localiser is using literal().");
 
         #[cfg(not(feature = "sync"))]
@@ -406,7 +418,7 @@ impl Localiser {
         let bool_caching = caching.unwrap_or(*self.caching.read().unwrap());
 
         self.actual_literal(
-            component,
+            collection,
             identifier,
             language_tag,
             bool_fallback,
@@ -414,8 +426,9 @@ impl Localiser {
         )
     }
 
-    /// Simply get a language string without any formatting being done, typically strings with no placeholder patterns
-    /// using the `Localiser` instance defaults.
+    /// Simply get a language string without any formatting being done, typically
+    /// strings with no placeholder patterns using the `Localiser` instance
+    /// defaults.
     ///
     /// # Examples
     ///
@@ -445,7 +458,7 @@ impl Localiser {
     ///     )?;
     ///     assert_eq!(
     ///         lstring.0.as_str(),
-    ///         "Unable to get the string for the component ‘{component}’ with the identifier ‘{identifier}’ as the \
+    ///         "Unable to get the string for the collection ‘{collection}’ with the identifier ‘{identifier}’ as the \
     ///         cache entry requires values for formatting.",
     ///         "Check placeholder values."
     ///     );
@@ -454,10 +467,10 @@ impl Localiser {
     /// ```
     pub fn literal_with_defaults(
         &self,
-        component: &str,
+        collection: &str,
         identifier: &str,
     ) -> Result<(RefCount<String>, RefCount<LanguageTag>), LocaliserError> {
-        #[cfg(feature = "logging")]
+        #[cfg(feature = "log")]
         debug!("Localiser is using literal_with_defaults().");
 
         #[cfg(not(feature = "sync"))]
@@ -478,7 +491,7 @@ impl Localiser {
         #[cfg(feature = "sync")]
         let bool_caching = *self.caching.read().unwrap();
 
-        self.actual_literal(component, identifier, tag, bool_fallback, bool_caching)
+        self.actual_literal(collection, identifier, tag, bool_fallback, bool_caching)
     }
 
     /// Change the defaults of `Localiser` instance.
@@ -576,10 +589,11 @@ impl Localiser {
         self.grammar.as_str()
     }
 
-    /// For the provided [`LocalisationData`], format a string for the specified language tag with the supplied values
-    /// for the placeholders. Optionally specify whether to fallback to the default language tag of string identifier
-    /// when there is no string pattern for the specified language. Optionally specify whether the parsed string should
-    /// be cache for reuse.
+    /// For the provided [`LocalisationData`], format a string for the specified
+    /// language tag with the supplied values for the placeholders. Optionally
+    /// specify whether to fallback to the default language tag of string identifier
+    /// when there is no string pattern for the specified language. Optionally
+    /// specify whether the parsed string should be cache for reuse.
     ///
     /// # Examples
     ///
@@ -611,7 +625,7 @@ impl Localiser {
     ///     let language = language_tag_registry.tag( "en-ZA" ).unwrap();
     ///     let mut values = HashMap::<String, PlaceholderValue>::new();
     ///     values.insert(
-    ///         "component".to_string(),
+    ///         "collection".to_string(),
     ///         PlaceholderValue::String( "i18n_localiser".to_string() )
     ///     );
     ///     values.insert(
@@ -627,7 +641,7 @@ impl Localiser {
     ///         PlaceholderValue::String( "true".to_string() )
     ///     );
     ///     let data = LocalisationData {
-    ///         component: "i18n_localiser".to_string(),
+    ///         collection: "i18n_localiser".to_string(),
     ///         identifier: "string_not_found".to_string(),
     ///         values: Some( values ),
     ///     };
@@ -639,7 +653,7 @@ impl Localiser {
     ///     )?;
     ///     assert_eq!(
     ///         lstring.0.as_str(),
-    ///         "No string was found for the component ‘i18n_localiser’ with identifier ‘string_not_found’ for the language \
+    ///         "No string was found for the collection ‘i18n_localiser’ with identifier ‘string_not_found’ for the language \
     ///         tag ‘en-ZA’. Fallback was used: True.",
     ///         "Check placeholder values."
     ///     );
@@ -650,10 +664,12 @@ impl Localiser {
         &self,
         data: &LocalisationData,
         language_tag: &RefCount<LanguageTag>,
-        fallback: Option<bool>, // true = fallback to default language, None = use the Localiser default.
-        caching: Option<bool>, // true = cache the resultant Formatter for repeating use with different values.
+        // true = fallback to default language, None = use the Localiser default.
+        fallback: Option<bool>,
+        // true = cache the resultant Formatter for repeating use with different values.
+        caching: Option<bool>,
     ) -> Result<(RefCount<String>, RefCount<LanguageTag>), LocaliserError> {
-        #[cfg(feature = "logging")]
+        #[cfg(feature = "log")]
         debug!("Localiser is using format_error().");
 
         #[cfg(not(feature = "sync"))]
@@ -671,7 +687,8 @@ impl Localiser {
         self.actual_format_localisation_data(data, language_tag, bool_fallback, bool_caching)
     }
 
-    /// For the provided [`LocalisationData`] instance, format using the `Localiser` instance defaults.
+    /// For the provided [`LocalisationData`] instance, format using the `Localiser`
+    /// instance defaults.
     ///
     /// # Examples
     ///
@@ -702,7 +719,7 @@ impl Localiser {
     ///     )?;
     ///     let mut values = HashMap::<String, PlaceholderValue>::new();
     ///     values.insert(
-    ///         "component".to_string(),
+    ///         "collection".to_string(),
     ///         PlaceholderValue::String( "i18n_localiser".to_string() )
     ///     );
     ///     values.insert(
@@ -718,14 +735,14 @@ impl Localiser {
     ///         PlaceholderValue::String( "true".to_string() )
     ///     );
     ///     let data = LocalisationData {
-    ///         component: "i18n_localiser".to_string(),
+    ///         collection: "i18n_localiser".to_string(),
     ///         identifier: "string_not_found".to_string(),
     ///         values: Some( values ),
     ///     };
     ///     let lstring = localiser.format_localisation_data_with_defaults( &data ).unwrap();
     ///     assert_eq!(
     ///         lstring.0.as_str(),
-    ///         "No string was found for the component ‘i18n_localiser’ with identifier ‘string_not_found’ for the language \
+    ///         "No string was found for the collection ‘i18n_localiser’ with identifier ‘string_not_found’ for the language \
     ///         tag ‘en-ZA’. Fallback was used: True.",
     ///         "Check placeholder values."
     ///     );
@@ -736,7 +753,7 @@ impl Localiser {
         &self,
         data: &LocalisationData,
     ) -> Result<(RefCount<String>, RefCount<LanguageTag>), LocaliserError> {
-        #[cfg(feature = "logging")]
+        #[cfg(feature = "log")]
         debug!("Localiser is using format_error_with_defaults().");
 
         #[cfg(not(feature = "sync"))]
@@ -760,9 +777,10 @@ impl Localiser {
         self.actual_format_localisation_data(data, tag, bool_fallback, bool_caching)
     }
 
-    /// Format the provided error implementing the [`LocalisationErrorTrait`] trait. Optionally specify whether to
-    /// fallback to the default language tag of string identifier when there is no string pattern for the specified
-    /// language. Optionally specify whether the parsed string should be cache for reuse.
+    /// Format the provided error implementing the [`LocalisationErrorTrait`] trait.
+    /// Optionally specify whether to fallback to the default language tag of string
+    /// identifier when there is no string pattern for the specified language.
+    /// Optionally specify whether the parsed string should be cache for reuse.
     ///
     /// # Examples
     ///
@@ -803,7 +821,7 @@ impl Localiser {
     ///     ).unwrap();
     ///     assert_eq!(
     ///         lstring.0.as_str(),
-    ///         "LocaliserError::StringNotFound: ‘No string was found for the component ‘application’ with identifier \
+    ///         "LocaliserError::StringNotFound: ‘No string was found for the collection ‘application’ with identifier \
     ///         ‘not_exists’ for the language tag ‘en-ZA’. Fallback was used: False.’.",
     ///         "Check placeholder values."
     ///     );
@@ -814,10 +832,12 @@ impl Localiser {
         &self,
         error: &impl LocalisationErrorTrait,
         language_tag: &RefCount<LanguageTag>,
-        fallback: Option<bool>, // true = fallback to default language, None = use the Localiser default.
-        caching: Option<bool>, // true = cache the resultant Formatter for repeating use with different values.
+        // true = fallback to default language, None = use the Localiser default.
+        fallback: Option<bool>,
+        // true = cache the resultant Formatter for repeating use with different values.
+        caching: Option<bool>,
     ) -> Result<(RefCount<String>, RefCount<LanguageTag>), LocaliserError> {
-        #[cfg(feature = "logging")]
+        #[cfg(feature = "log")]
         debug!("Localiser is using format_error().");
 
         #[cfg(not(feature = "sync"))]
@@ -836,8 +856,8 @@ impl Localiser {
         self.actual_format_localisation_data(&data, language_tag, bool_fallback, bool_caching)
     }
 
-    /// For the provided error implementing the [`LocalisationErrorTrait`] trait, format using the [`Localiser`]
-    /// instance defaults.
+    /// For the provided error implementing the [`LocalisationErrorTrait`] trait,
+    /// format using the [`Localiser`] instance defaults.
     ///
     /// # Examples
     ///
@@ -876,7 +896,7 @@ impl Localiser {
     ///     let lstring = localiser.format_error_with_defaults( &error ).unwrap();
     ///     assert_eq!(
     ///         lstring.0.as_str(),
-    ///         "LocaliserError::StringNotFound: ‘No string was found for the component ‘application’ with identifier \
+    ///         "LocaliserError::StringNotFound: ‘No string was found for the collection ‘application’ with identifier \
     ///         ‘not_exists’ for the language tag ‘en-ZA’. Fallback was used: False.’.",
     ///         "Check placeholder values."
     ///     );
@@ -887,7 +907,7 @@ impl Localiser {
         &self,
         error: &impl LocalisationErrorTrait,
     ) -> Result<(RefCount<String>, RefCount<LanguageTag>), LocaliserError> {
-        #[cfg(feature = "logging")]
+        #[cfg(feature = "log")]
         debug!("Localiser is using format_error_with_defaults().");
 
         #[cfg(not(feature = "sync"))]
@@ -934,20 +954,23 @@ impl Localiser {
 
     // Internal methods
 
-    // For the specified string identifier, format a string for the specified language tag with the supplied values
-    // for the placeholders. Optionally specify whether to fallback to the default language tag of string identifier
-    // when there is no string pattern for the specified language. Optionally specify whether the parsed string should
-    // be cache for reuse.
+    // For the specified string identifier, format a string for the specified
+    // language tag with the supplied values for the placeholders. Optionally
+    // specify whether to fallback to the default language tag of string identifier
+    // when there is no string pattern for the specified language. Optionally
+    // specify whether the parsed string should be cache for reuse.
     fn actual_format(
         &self,
-        component: &str,
+        collection: &str,
         identifier: &str,
         values: &HashMap<String, PlaceholderValue>,
         language_tag: &RefCount<LanguageTag>,
-        fallback: bool, // true = fallback to default language.
-        caching: bool, // true = cache the resultant Formatter for repeating use with different values.
+        // true = fallback to default language.
+        fallback: bool,
+        // true = cache the resultant Formatter for repeating use with different values.
+        caching: bool,
     ) -> Result<(RefCount<String>, RefCount<LanguageTag>), LocaliserError> {
-        let mut combined = component.to_string();
+        let mut combined = collection.to_string();
         combined.push('/');
         combined.push_str(identifier.as_ref());
         let mut _language_entry = false;
@@ -991,18 +1014,18 @@ impl Localiser {
         }
 
         // Not in cache.
-        // Get pattern string for specified language, though returned `(String, RefCount<LanguageTag>)`
-        // may be for another language.
+        // Get pattern string for specified language, though returned
+        // `(String, RefCount<LanguageTag>)` may be for another language.
         let localised =
             match self
                 .localisation_provider
-                .string(component, identifier, language_tag)?
+                .string(collection, identifier, language_tag)?
             {
                 Some(result) => result,
                 None => {
                     if !fallback {
                         return Err(LocaliserError::StringNotFound(
-                            component.to_string(),
+                            collection.to_string(),
                             identifier.to_string(),
                             language_tag.as_str().to_string(),
                             false,
@@ -1010,17 +1033,17 @@ impl Localiser {
                     }
                     let default_language = &self
                         .localisation_provider
-                        .component_details(component.as_ref())?
+                        .collection_details(collection.as_ref())?
                         .default;
                     match self.localisation_provider.string(
-                        component.as_ref(),
+                        collection.as_ref(),
                         identifier.as_ref(),
                         default_language,
                     )? {
                         Some(result) => result,
                         None => {
                             return Err(LocaliserError::StringNotFound(
-                                component.to_string(),
+                                collection.to_string(),
                                 identifier.to_string(),
                                 language_tag.as_str().to_owned(),
                                 true,
@@ -1031,8 +1054,10 @@ impl Localiser {
             };
 
         // Tokenise the pattern string.
-        // If string is empty, skip over formatter, simply cache (if allowed) and return the empty string.
-        // If pattern string has no grammar syntax characters, simply cache (if allowed) and return the string.
+        // If string is empty, skip over formatter, simply cache (if allowed) and
+        // return the empty string.
+        // If pattern string has no grammar syntax characters, simply cache (if allowed)
+        // and return the string.
         if localised.0.is_empty() {
             let string = RefCount::new(localised.0);
             if caching {
@@ -1057,7 +1082,8 @@ impl Localiser {
             },
         };
 
-        // If caching is not allowed, simple use `Formatter` to get the (String, RefCount<LanguageTag>).
+        // If caching is not allowed, simple use `Formatter` to get the
+        // (String, RefCount<LanguageTag>).
         if !caching {
             let localised = formatter.format(self, values)?;
             return Ok((RefCount::new(localised.0), RefCount::clone(localised.1)));
@@ -1065,7 +1091,7 @@ impl Localiser {
 
         // Cache the `Formatter`.
         {
-            #[cfg(feature = "logging")]
+            #[cfg(feature = "log")]
             debug!("Caching formatting string.");
 
             if !_language_entry {
@@ -1132,13 +1158,15 @@ impl Localiser {
     // Simply get the language string without any formatting being done.
     fn actual_literal(
         &self,
-        component: &str,
+        collection: &str,
         identifier: &str,
         language_tag: &RefCount<LanguageTag>,
-        fallback: bool, // true = fallback to default language, None = use the Localiser default.
-        caching: bool, // true = cache the resultant Formatter for repeating use with different values.
+        // true = fallback to default language, None = use the Localiser default.
+        fallback: bool,
+        // true = cache the resultant Formatter for repeating use with different values.
+        caching: bool,
     ) -> Result<(RefCount<String>, RefCount<LanguageTag>), LocaliserError> {
-        let mut combined = component.to_string();
+        let mut combined = collection.to_string();
         combined.push('/');
         combined.push_str(identifier);
         let mut _language_entry = false;
@@ -1157,7 +1185,7 @@ impl Localiser {
                             Ok((RefCount::clone(string), RefCount::clone(tag)))
                         } //lstring.clone()),
                         CacheData::Formatter(_formatter) => Err(LocaliserError::CacheEntry(
-                            component.to_string(),
+                            collection.to_string(),
                             identifier.to_string(),
                         )),
                     };
@@ -1166,17 +1194,18 @@ impl Localiser {
         }
 
         // Not in cache.
-        // Get pattern string for specified language, though returned `(String, RefCount<LanguageTag>)` may be for another language.
+        // Get pattern string for specified language, though returned
+        // `(String, RefCount<LanguageTag>)` may be for another language.
         let localised =
             match self
                 .localisation_provider
-                .string(component, identifier, language_tag)?
+                .string(collection, identifier, language_tag)?
             {
                 Some(result) => result,
                 None => {
                     if !fallback {
                         return Err(LocaliserError::StringNotFound(
-                            component.to_string(),
+                            collection.to_string(),
                             identifier.to_string(),
                             language_tag.as_str().to_string(),
                             false,
@@ -1184,17 +1213,17 @@ impl Localiser {
                     }
                     let default_language = &self
                         .localisation_provider
-                        .component_details(component.as_ref())?
+                        .collection_details(collection.as_ref())?
                         .default;
                     match self.localisation_provider.string(
-                        component.as_ref(),
+                        collection.as_ref(),
                         identifier.as_ref(),
                         default_language,
                     )? {
                         Some(result) => result,
                         None => {
                             return Err(LocaliserError::StringNotFound(
-                                component.to_string(),
+                                collection.to_string(),
                                 identifier.to_string(),
                                 language_tag.as_str().to_owned(),
                                 true,
@@ -1204,7 +1233,8 @@ impl Localiser {
                 }
             };
 
-        // Since pattern string is treated as literal, simply cache (if allowed) and return the string.
+        // Since pattern string is treated as literal, simply cache (if allowed) and
+        // return the string.
         let string = RefCount::new(localised.0);
         if caching {
             self.add_string_to_cache(_language_entry, combined, &string, &localised.1);
@@ -1216,12 +1246,14 @@ impl Localiser {
         &self,
         data: &LocalisationData,
         language_tag: &RefCount<LanguageTag>,
-        fallback: bool, // true = fallback to default language
-        caching: bool, // true = cache the resultant Formatter for repeating use with different values.
+        // true = fallback to default language
+        fallback: bool,
+        // true = cache the resultant Formatter for repeating use with different values.
+        caching: bool,
     ) -> Result<(RefCount<String>, RefCount<LanguageTag>), LocaliserError> {
         Ok(if data.values.is_none() {
             self.actual_literal(
-                data.component.as_str(),
+                data.collection.as_str(),
                 data.identifier.as_str(),
                 language_tag,
                 fallback,
@@ -1249,7 +1281,7 @@ impl Localiser {
                 }
             }
             self.actual_format(
-                data.component.as_str(),
+                data.collection.as_str(),
                 data.identifier.as_str(),
                 &values_new,
                 language_tag,
@@ -1266,7 +1298,7 @@ impl Localiser {
         string: &RefCount<String>,
         tag: &RefCount<LanguageTag>,
     ) {
-        #[cfg(feature = "logging")]
+        #[cfg(feature = "log")]
         debug!("Caching literal string.");
 
         if !language_exists {

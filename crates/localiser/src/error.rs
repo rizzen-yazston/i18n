@@ -1,12 +1,15 @@
-// This file is part of `i18n_localiser-rizzen-yazston` crate. For the terms of use, please see the file
-// called `LICENSE-BSD-3-Clause` at the top level of the `i18n_localiser-rizzen-yazston` crate.
+// This file is part of `i18n_localiser-rizzen-yazston` crate.
+//
+// For the terms of use, please see the file called `LICENSE-BSD-3-Clause` at
+// the top level of the `i18n_localiser-rizzen-yazston` crate.
 
 use crate::{NodeType, ParserState};
 use fixed_decimal::Error as FixedDecimalError;
 use i18n_lexer::LexerError;
 use i18n_provider::ProviderError;
 use i18n_utility::{
-    LocalisationData, LocalisationErrorTrait, LocalisationTrait, PlaceholderValue, RegistryError,
+    IsoDateTimeError, LocalisationData, LocalisationErrorTrait, LocalisationTrait,
+    PlaceholderValue, RegistryError,
 };
 use icu_calendar::CalendarError;
 use icu_datetime::DateTimeError;
@@ -70,14 +73,14 @@ impl LocalisationTrait for TreeError {
                     PlaceholderValue::LocalisationData(error.localisation_data()),
                 );
                 LocalisationData {
-                    component: "i18n_localiser".to_string(),
+                    collection: "i18n_localiser".to_string(),
                     identifier: "error_format_enum_embedded".to_string(),
                     values: Some(values),
                 }
             }
             TreeError::EndedAbruptly => {
                 let message = LocalisationData {
-                    component: "i18n_pattern".to_string(),
+                    collection: "i18n_pattern".to_string(),
                     identifier: "string_ended_abruptly".to_string(),
                     values: None,
                 };
@@ -92,7 +95,7 @@ impl LocalisationTrait for TreeError {
                     PlaceholderValue::LocalisationData(message),
                 );
                 LocalisationData {
-                    component: "i18n_localiser".to_string(),
+                    collection: "i18n_localiser".to_string(),
                     identifier: "error_format_enum".to_string(),
                     values: Some(values),
                 }
@@ -109,7 +112,7 @@ impl LocalisationTrait for TreeError {
                 );
                 message_values.insert("token".to_string(), PlaceholderValue::String(token.clone()));
                 let message = LocalisationData {
-                    component: "i18n_pattern".to_string(),
+                    collection: "i18n_pattern".to_string(),
                     identifier: "invalid_token".to_string(),
                     values: Some(message_values),
                 };
@@ -124,7 +127,7 @@ impl LocalisationTrait for TreeError {
                     PlaceholderValue::LocalisationData(message),
                 );
                 LocalisationData {
-                    component: "i18n_localiser".to_string(),
+                    collection: "i18n_localiser".to_string(),
                     identifier: "error_format_enum".to_string(),
                     values: Some(values),
                 }
@@ -136,7 +139,7 @@ impl LocalisationTrait for TreeError {
                     PlaceholderValue::String(identifier.clone()),
                 );
                 let message = LocalisationData {
-                    component: "i18n_pattern".to_string(),
+                    collection: "i18n_pattern".to_string(),
                     identifier: "unique_pattern".to_string(),
                     values: Some(message_values),
                 };
@@ -151,7 +154,7 @@ impl LocalisationTrait for TreeError {
                     PlaceholderValue::LocalisationData(message),
                 );
                 LocalisationData {
-                    component: "i18n_localiser".to_string(),
+                    collection: "i18n_localiser".to_string(),
                     identifier: "error_format_enum".to_string(),
                     values: Some(values),
                 }
@@ -163,7 +166,7 @@ impl LocalisationTrait for TreeError {
                     PlaceholderValue::Unsigned(*position as u128),
                 );
                 let message = LocalisationData {
-                    component: "i18n_pattern".to_string(),
+                    collection: "i18n_pattern".to_string(),
                     identifier: "multi_number_sign".to_string(),
                     values: Some(message_values),
                 };
@@ -178,7 +181,7 @@ impl LocalisationTrait for TreeError {
                     PlaceholderValue::LocalisationData(message),
                 );
                 LocalisationData {
-                    component: "i18n_localiser".to_string(),
+                    collection: "i18n_localiser".to_string(),
                     identifier: "error_format_enum".to_string(),
                     values: Some(values),
                 }
@@ -190,7 +193,7 @@ impl LocalisationTrait for TreeError {
                     PlaceholderValue::String(identifier.clone()),
                 );
                 let message = LocalisationData {
-                    component: "i18n_pattern".to_string(),
+                    collection: "i18n_pattern".to_string(),
                     identifier: "unique_named".to_string(),
                     values: Some(message_values),
                 };
@@ -205,7 +208,7 @@ impl LocalisationTrait for TreeError {
                     PlaceholderValue::LocalisationData(message),
                 );
                 LocalisationData {
-                    component: "i18n_localiser".to_string(),
+                    collection: "i18n_localiser".to_string(),
                     identifier: "error_format_enum".to_string(),
                     values: Some(values),
                 }
@@ -217,33 +220,35 @@ impl LocalisationTrait for TreeError {
 impl Display for TreeError {
     fn fmt(&self, formatter: &mut Formatter) -> Result {
         match self {
-            TreeError::Lexer(ref error) => write!(
-                formatter, "TreeError::LexerError: [{}].", error
-            ),
+            TreeError::Lexer(ref error) => write!(formatter, "TreeError::LexerError: [{}].", error),
             TreeError::EndedAbruptly => write!(
-                formatter, "TreeError::EndedAbruptly: The string ended abruptly."
-            ),
-            TreeError::InvalidToken( state, position, token ) => write!(
                 formatter,
-                "TreeError::InvalidToken: In the parser state ‘{}’ an invalid token ‘{}’ was found at the position {} of the string.",
+                "TreeError::EndedAbruptly: The string ended abruptly."
+            ),
+            TreeError::InvalidToken(state, position, token) => write!(
+                formatter,
+                "TreeError::InvalidToken: In the parser state ‘{}’ an invalid token ‘{}’ was found \
+                at the position {} of the string.",
                 state,
                 token,
                 position
             ),
-            TreeError::UniquePattern( identifier) => write!(
+            TreeError::UniquePattern(identifier) => write!(
                 formatter,
-                "TreeError::UniquePattern: Pattern identifiers must be unique. The identifier ‘{}’ already exists.",
+                "TreeError::UniquePattern: Pattern identifiers must be unique. The identifier ‘{}’ \
+                already exists.",
                 identifier
             ),
-            TreeError::MultiNumberSign( position ) => write!(
+            TreeError::MultiNumberSign(position) => write!(
                 formatter,
-                "TreeError::MultiNumberSign: Found sequential number signs at the position {} of the string.",
+                "TreeError::MultiNumberSign: Found sequential number signs at the position {} of \
+                the string.",
                 position
             ),
-            TreeError::UniqueNamed( identifier) => write!(
+            TreeError::UniqueNamed(identifier) => write!(
                 formatter,
-                "TreeError::UniqueNamed: Named substrings must have unique identifiers. The identifier ‘{}’ already \
-                exists.",
+                "TreeError::UniqueNamed: Named substrings must have unique identifiers. The \
+                identifier ‘{}’ already exists.",
                 identifier
             ),
         }
@@ -272,7 +277,8 @@ impl From<LexerError> for TreeError {
 #[derive(Debug, Clone)]
 #[non_exhaustive]
 pub enum CommandError {
-    Custom(RefCount<Box<dyn LocalisationErrorTrait>>), // For custom commands returning errors not of this enum.
+    // For custom commands returning errors not of this enum.
+    Custom(RefCount<Box<dyn LocalisationErrorTrait>>),
     AlreadyExists(String),
     NotFound(String),
     ParameterMissing(String, usize),
@@ -297,7 +303,7 @@ impl LocalisationTrait for CommandError {
                     PlaceholderValue::LocalisationData(error.localisation_data()),
                 );
                 LocalisationData {
-                    component: "i18n_localiser".to_string(),
+                    collection: "i18n_localiser".to_string(),
                     identifier: "error_format_enum_embedded".to_string(),
                     values: Some(values),
                 }
@@ -309,7 +315,7 @@ impl LocalisationTrait for CommandError {
                     PlaceholderValue::String(command.to_string()),
                 );
                 let message = LocalisationData {
-                    component: "i18n_pattern".to_string(),
+                    collection: "i18n_pattern".to_string(),
                     identifier: "already_exists".to_string(),
                     values: Some(message_values),
                 };
@@ -324,7 +330,7 @@ impl LocalisationTrait for CommandError {
                     PlaceholderValue::LocalisationData(message),
                 );
                 LocalisationData {
-                    component: "i18n_localiser".to_string(),
+                    collection: "i18n_localiser".to_string(),
                     identifier: "error_format_enum".to_string(),
                     values: Some(values),
                 }
@@ -336,7 +342,7 @@ impl LocalisationTrait for CommandError {
                     PlaceholderValue::String(command.to_string()),
                 );
                 let message = LocalisationData {
-                    component: "i18n_pattern".to_string(),
+                    collection: "i18n_pattern".to_string(),
                     identifier: "command_not_found".to_string(),
                     values: Some(message_values),
                 };
@@ -351,7 +357,7 @@ impl LocalisationTrait for CommandError {
                     PlaceholderValue::LocalisationData(message),
                 );
                 LocalisationData {
-                    component: "i18n_localiser".to_string(),
+                    collection: "i18n_localiser".to_string(),
                     identifier: "error_format_enum".to_string(),
                     values: Some(values),
                 }
@@ -367,7 +373,7 @@ impl LocalisationTrait for CommandError {
                     PlaceholderValue::Unsigned(*index as u128),
                 );
                 let message = LocalisationData {
-                    component: "i18n_pattern".to_string(),
+                    collection: "i18n_pattern".to_string(),
                     identifier: "parameter_missing".to_string(),
                     values: Some(message_values),
                 };
@@ -382,7 +388,7 @@ impl LocalisationTrait for CommandError {
                     PlaceholderValue::LocalisationData(message),
                 );
                 LocalisationData {
-                    component: "i18n_localiser".to_string(),
+                    collection: "i18n_localiser".to_string(),
                     identifier: "error_format_enum".to_string(),
                     values: Some(values),
                 }
@@ -398,7 +404,7 @@ impl LocalisationTrait for CommandError {
                     PlaceholderValue::Unsigned(*index as u128),
                 );
                 let message = LocalisationData {
-                    component: "i18n_pattern".to_string(),
+                    collection: "i18n_pattern".to_string(),
                     identifier: "invalid_type".to_string(),
                     values: Some(message_values),
                 };
@@ -413,7 +419,7 @@ impl LocalisationTrait for CommandError {
                     PlaceholderValue::LocalisationData(message),
                 );
                 LocalisationData {
-                    component: "i18n_localiser".to_string(),
+                    collection: "i18n_localiser".to_string(),
                     identifier: "error_format_enum".to_string(),
                     values: Some(values),
                 }
@@ -425,30 +431,32 @@ impl LocalisationTrait for CommandError {
 impl Display for CommandError {
     fn fmt(&self, formatter: &mut Formatter) -> Result {
         match self {
-            CommandError::Custom( ref error ) => write!(
-                formatter, "CommandError::Custom: [{}].", error
-            ),
-            CommandError::AlreadyExists( command ) => write!(
+            CommandError::Custom(ref error) => {
+                write!(formatter, "CommandError::Custom: [{}].", error)
+            }
+            CommandError::AlreadyExists(command) => write!(
                 formatter,
-                "CommandError::AlreadyExists: The command ‘{}’ already exists in the CommandRegistry.",
+                "CommandError::AlreadyExists: The command ‘{}’ already exists in the \
+                CommandRegistry.",
                 command
             ),
-            CommandError::NotFound( command ) => write!(
+            CommandError::NotFound(command) => write!(
                 formatter,
-                "CommandError::NotFound: The command ‘{}’ was not found in the CommandRegistry.",
+                "CommandError::NotFound: The command ‘{}’ was not found in the \
+                CommandRegistry.",
                 command
             ),
-            CommandError::ParameterMissing( command, index ) => write!(
+            CommandError::ParameterMissing(command, index) => write!(
                 formatter,
-                "CommandError::ParameterMissing: The parameter number {} is missing for the command ‘{}’.",
-                index,
-                command
+                "CommandError::ParameterMissing: The parameter number {} is missing for the \
+                command ‘{}’.",
+                index, command
             ),
-            CommandError::InvalidType( command, index ) => write!(
+            CommandError::InvalidType(command, index) => write!(
                 formatter,
-                "CommandError::InvalidType: The parameter number {} has invalid type for the command ‘{}’.",
-                index,
-                command
+                "CommandError::InvalidType: The parameter number {} has invalid type for the \
+                command ‘{}’.",
+                index, command
             ),
         }
     }
@@ -464,7 +472,8 @@ impl Error for CommandError {}
 ///
 /// * `Provider`: Wraps the `LocalisationProviderTrait`'s [`ProviderError`],
 ///
-/// * `StringNotFound`: Indicates the pattern string was not found in localisation repository,
+/// * `StringNotFound`: Indicates the pattern string was not found in
+///     localisation repository,
 ///
 /// * `CacheEntry`: Indicates error occurred when accessing internal cache.
 #[derive(Debug, Clone)]
@@ -473,7 +482,8 @@ pub enum LocaliserError {
     Registry(RegistryError),
     Formatter(FormatterError),
     Provider(ProviderError),
-    StringNotFound(String, String, String, bool), // component, identifier, language_tag, fallback
+    // collection, identifier, language_tag, fallback
+    StringNotFound(String, String, String, bool),
     CacheEntry(String, String),
     NeverReached,
 }
@@ -496,7 +506,7 @@ impl LocalisationTrait for LocaliserError {
                     PlaceholderValue::LocalisationData(error.localisation_data()),
                 );
                 LocalisationData {
-                    component: "i18n_localiser".to_string(),
+                    collection: "i18n_localiser".to_string(),
                     identifier: "error_format_enum_embedded".to_string(),
                     values: Some(values),
                 }
@@ -513,7 +523,7 @@ impl LocalisationTrait for LocaliserError {
                     PlaceholderValue::LocalisationData(error.localisation_data()),
                 );
                 LocalisationData {
-                    component: "i18n_localiser".to_string(),
+                    collection: "i18n_localiser".to_string(),
                     identifier: "error_format_enum_embedded".to_string(),
                     values: Some(values),
                 }
@@ -530,20 +540,20 @@ impl LocalisationTrait for LocaliserError {
                     PlaceholderValue::LocalisationData(error.localisation_data()),
                 );
                 LocalisationData {
-                    component: "i18n_localiser".to_string(),
+                    collection: "i18n_localiser".to_string(),
                     identifier: "error_format_enum_embedded".to_string(),
                     values: Some(values),
                 }
             }
-            LocaliserError::StringNotFound(component, identifier, language_tag, fallback) => {
+            LocaliserError::StringNotFound(collection, identifier, language_tag, fallback) => {
                 let string = match fallback {
                     true => "true".to_string(),
                     false => "false".to_string(),
                 };
                 let mut message_values = HashMap::<String, PlaceholderValue>::new();
                 message_values.insert(
-                    "component".to_string(),
-                    PlaceholderValue::String(component.clone()),
+                    "collection".to_string(),
+                    PlaceholderValue::String(collection.clone()),
                 );
                 message_values.insert(
                     "identifier".to_string(),
@@ -555,7 +565,7 @@ impl LocalisationTrait for LocaliserError {
                 );
                 message_values.insert("fallback".to_string(), PlaceholderValue::String(string));
                 let message = LocalisationData {
-                    component: "i18n_localiser".to_string(),
+                    collection: "i18n_localiser".to_string(),
                     identifier: "string_not_found".to_string(),
                     values: Some(message_values),
                 };
@@ -570,23 +580,23 @@ impl LocalisationTrait for LocaliserError {
                     PlaceholderValue::LocalisationData(message),
                 );
                 LocalisationData {
-                    component: "i18n_localiser".to_string(),
+                    collection: "i18n_localiser".to_string(),
                     identifier: "error_format_enum".to_string(),
                     values: Some(values),
                 }
             }
-            LocaliserError::CacheEntry(component, identifier) => {
+            LocaliserError::CacheEntry(collection, identifier) => {
                 let mut message_values = HashMap::<String, PlaceholderValue>::new();
                 message_values.insert(
-                    "component".to_string(),
-                    PlaceholderValue::String(component.clone()),
+                    "collection".to_string(),
+                    PlaceholderValue::String(collection.clone()),
                 );
                 message_values.insert(
                     "identifier".to_string(),
                     PlaceholderValue::String(identifier.clone()),
                 );
                 let message = LocalisationData {
-                    component: "i18n_localiser".to_string(),
+                    collection: "i18n_localiser".to_string(),
                     identifier: "cache_entry".to_string(),
                     values: Some(message_values),
                 };
@@ -601,14 +611,14 @@ impl LocalisationTrait for LocaliserError {
                     PlaceholderValue::LocalisationData(message),
                 );
                 LocalisationData {
-                    component: "i18n_localiser".to_string(),
+                    collection: "i18n_localiser".to_string(),
                     identifier: "error_format_enum".to_string(),
                     values: Some(values),
                 }
             }
             LocaliserError::NeverReached => {
                 let message = LocalisationData {
-                    component: "i18n_localiser".to_string(),
+                    collection: "i18n_localiser".to_string(),
                     identifier: "never_reach".to_string(),
                     values: None,
                 };
@@ -623,7 +633,7 @@ impl LocalisationTrait for LocaliserError {
                     PlaceholderValue::LocalisationData(message),
                 );
                 LocalisationData {
-                    component: "i18n_localiser".to_string(),
+                    collection: "i18n_localiser".to_string(),
                     identifier: "error_format_enum".to_string(),
                     values: Some(values),
                 }
@@ -635,41 +645,39 @@ impl LocalisationTrait for LocaliserError {
 impl Display for LocaliserError {
     fn fmt(&self, formatter: &mut Formatter) -> Result {
         match self {
-            LocaliserError::Registry( ref error ) => write!(
-                formatter, "LocaliserError::Registry: [{}].", error
-            ),
-            LocaliserError::Formatter( ref error ) => write!(
-                formatter, "LocaliserError::Formatter: [{}].", error
-            ),
-            LocaliserError::Provider( ref error ) => write!(
-                formatter, "LocaliserError::Provider: [{}].", error
-            ),
-            LocaliserError::StringNotFound(
-                component, identifier, language_tag, fallback
-            ) => {
+            LocaliserError::Registry(ref error) => {
+                write!(formatter, "LocaliserError::Registry: [{}].", error)
+            }
+            LocaliserError::Formatter(ref error) => {
+                write!(formatter, "LocaliserError::Formatter: [{}].", error)
+            }
+            LocaliserError::Provider(ref error) => {
+                write!(formatter, "LocaliserError::Provider: [{}].", error)
+            }
+            LocaliserError::StringNotFound(collection, identifier, language_tag, fallback) => {
                 let string = match fallback {
                     true => "True".to_string(),
-                    false => "False".to_string()
+                    false => "False".to_string(),
                 };
                 write!(
                     formatter,
-                    "LocaliserError::StringNotFound: No string was found for the component ‘{}’ with identifier ‘{}’ \
-                    for the language tag ‘{}’. Fallback was used: {}.",
-                    component,
-                    identifier,
-                    language_tag,
-                    string,
+                    "LocaliserError::StringNotFound: No string was found for the collection ‘{}’ \
+                    with identifier ‘{}’ for the language tag ‘{}’. Fallback was used: {}.",
+                    collection, identifier, language_tag, string,
                 )
-            },
-            LocaliserError::CacheEntry( component, identifier ) => write!(
+            }
+            LocaliserError::CacheEntry(collection, identifier) => write!(
                 formatter,
-                "LocaliserError::CacheEntry: Unable to get the string for the component ‘{}’ with the identifier
-                ‘{}’ as the cache entry requires values for formatting.",
-                component,
+                "LocaliserError::CacheEntry: Unable to get the string for the collection ‘{}’ with \
+                the identifier ‘{}’ as the cache entry requires values for formatting.",
+                collection,
                 identifier
             ),
-            LocaliserError::NeverReached =>
-                write!( formatter, "LocaliserError::NeverReached: Build error: Should never have reached this match branch." ),
+            LocaliserError::NeverReached => write!(
+                formatter,
+                "LocaliserError::NeverReached: Build error: Should never have \
+                reached this match branch."
+            ),
         }
     }
 }
@@ -707,7 +715,7 @@ impl From<ProviderError> for LocaliserError {
 ///
 /// * `Decimal`: Wraps the ICU4X decimal error [`DecimalError`],
 ///
-/// * `DateTime`: Wraps the ICU4X date time error [`DateTimeError`],
+/// * `IcuDateTime`: Wraps the ICU4X date time error [`IcuDateTimeError`],
 ///
 /// * `PluralRules`: Wraps the ICU4X plural error [`PluralError`],
 ///
@@ -715,7 +723,8 @@ impl From<ProviderError> for LocaliserError {
 ///
 /// * `Command`: Wraps the `i18n_pattern`'s command error [`CommandError`],
 ///
-/// * `InvalidRoot`: Indicates the token tree did not have a `NodeType::Root` node for the root,
+/// * `InvalidRoot`: Indicates the token tree did not have a `NodeType::Root`
+///     node for the root,
 ///
 /// * `RetrieveChildren`: Indicates not children was retrieved,
 ///
@@ -731,39 +740,55 @@ impl From<ProviderError> for LocaliserError {
 ///
 /// * `InvalidNode`: Indicates the child not is invalid,
 ///
-/// * `PatternNamed`: Indicates the pattern substring was not retrieved for the named string,
+/// * `PatternNamed`: Indicates the pattern substring was not retrieved for the
+///     named string,
 ///
-/// * `PatternPart`: Indicates a part of the pattern substring was not retrieved for the named string,
+/// * `PatternPart`: Indicates a part of the pattern substring was not retrieved
+///     for the named string,
 ///
 /// * `InvalidOptionValue`: Indicates the value for the option is invalid,
 ///
-/// * `InvalidKeyword`: Indicates an invalid keyword was found for the pattern substring,
+/// * `InvalidKeyword`: Indicates an invalid keyword was found for the pattern
+///     substring,
 ///
-/// * `SelectorNamed`: Indicates the named string identifier was not found for placeholder,
+/// * `SelectorNamed`: Indicates the named string identifier was not found for
+///     placeholder,
 ///
-/// * `SelectorOther`: Indicates the required `other` selector was not found in the pattern substring,
+/// * `SelectorOther`: Indicates the required `other` selector was not found in
+///     the pattern substring,
 ///
 /// * `NoChildren`: Indicates no children was found for the node,
 ///
-/// * `InvalidOption`: Indicates an invalid option was found for the pattern substring,
+/// * `InvalidOption`: Indicates an invalid option was found for the pattern
+///     substring,
 ///
-/// * `InvalidSelector`: Indicates an invalid selector was found for the pattern substring,
+/// * `InvalidSelector`: Indicates an invalid selector was found for the pattern
+///     substring,
 ///
-/// * `NumberSignString`: Indicates the formatted string was not retrieved for the number sign index,
+/// * `NumberSignString`: Indicates the formatted string was not retrieved for
+///     the number sign index,
 ///
-/// * `SelectorsIndex`: Indicates the index was not found in the collected selectors,
+/// * `SelectorsIndex`: Indicates the index was not found in the collected
+///     selectors,
 ///
-/// * `SelectorsIndexNamed`: Indicates the named string was not found for the selector index,
+/// * `SelectorsIndexNamed`: Indicates the named string was not found for the
+///     selector index,
 ///
-/// * `PlaceholderValue`: Indicates the placeholder value was not found for the placeholder of the pattern,
+/// * `PlaceholderValue`: Indicates the placeholder value was not found for the
+///     placeholder of the pattern,
 ///
-/// * `InvalidValue`: Indicates an invalid value type for the placeholder of the pattern,
+/// * `InvalidValue`: Indicates an invalid value type for the placeholder of the
+///     pattern,
 ///
-/// * `NamedStringIdentifier`: Indicates the named string identifiers must be unique,
+/// * `NamedStringIdentifier`: Indicates the named string identifiers must be
+///     unique,
 ///
 /// * `NoIcuProvider`: Indicates no ICU4X data provider was provided,
 ///
-/// * `NeverReached`: Indicates this branch should never be reached. A serious bug has occurred.
+/// * `NeverReached`: Indicates this branch should never be reached. A serious
+///     bug has occurred.
+///
+/// * `DateTime`: Indicates parsing error of ISO date-time strings.
 #[derive(Debug, Clone)]
 #[non_exhaustive]
 pub enum FormatterError {
@@ -803,6 +828,7 @@ pub enum FormatterError {
     NamedStringIdentifier(String),
     NoIcuProvider,
     NeverReached,
+    IsoDateTime(IsoDateTimeError),
 }
 
 impl LocalisationErrorTrait for FormatterError {}
@@ -824,7 +850,7 @@ impl LocalisationTrait for FormatterError {
                     PlaceholderValue::String(error.to_string()),
                 );
                 LocalisationData {
-                    component: "i18n_localiser".to_string(),
+                    collection: "i18n_localiser".to_string(),
                     identifier: "error_format_enum_embedded".to_string(),
                     values: Some(values),
                 }
@@ -842,7 +868,7 @@ impl LocalisationTrait for FormatterError {
                     PlaceholderValue::String(error.to_string()),
                 );
                 LocalisationData {
-                    component: "i18n_localiser".to_string(),
+                    collection: "i18n_localiser".to_string(),
                     identifier: "error_format_enum_embedded".to_string(),
                     values: Some(values),
                 }
@@ -860,7 +886,7 @@ impl LocalisationTrait for FormatterError {
                     PlaceholderValue::String(error.to_string()),
                 );
                 LocalisationData {
-                    component: "i18n_localiser".to_string(),
+                    collection: "i18n_localiser".to_string(),
                     identifier: "error_format_enum_embedded".to_string(),
                     values: Some(values),
                 }
@@ -878,7 +904,7 @@ impl LocalisationTrait for FormatterError {
                     PlaceholderValue::String(error.to_string()),
                 );
                 LocalisationData {
-                    component: "i18n_localiser".to_string(),
+                    collection: "i18n_localiser".to_string(),
                     identifier: "error_format_enum_embedded".to_string(),
                     values: Some(values),
                 }
@@ -896,7 +922,7 @@ impl LocalisationTrait for FormatterError {
                     PlaceholderValue::String(error.to_string()),
                 );
                 LocalisationData {
-                    component: "i18n_localiser".to_string(),
+                    collection: "i18n_localiser".to_string(),
                     identifier: "error_format_enum_embedded".to_string(),
                     values: Some(values),
                 }
@@ -914,7 +940,7 @@ impl LocalisationTrait for FormatterError {
                     PlaceholderValue::String(error.to_string()),
                 );
                 LocalisationData {
-                    component: "i18n_localiser".to_string(),
+                    collection: "i18n_localiser".to_string(),
                     identifier: "error_format_enum_embedded".to_string(),
                     values: Some(values),
                 }
@@ -932,7 +958,7 @@ impl LocalisationTrait for FormatterError {
                     PlaceholderValue::String(error.to_string()),
                 );
                 LocalisationData {
-                    component: "i18n_localiser".to_string(),
+                    collection: "i18n_localiser".to_string(),
                     identifier: "error_format_enum_embedded".to_string(),
                     values: Some(values),
                 }
@@ -950,13 +976,14 @@ impl LocalisationTrait for FormatterError {
                     PlaceholderValue::String(error.to_string()),
                 );
                 LocalisationData {
-                    component: "i18n_localiser".to_string(),
+                    collection: "i18n_localiser".to_string(),
                     identifier: "error_format_enum_embedded".to_string(),
                     values: Some(values),
                 }
             }
             FormatterError::FixedDecimal(ref error) => {
-                // Currently no localisation is available for this error type: FixedDecimalError.
+                // Currently no localisation is available for this error type:
+                // FixedDecimalError.
                 let mut values = HashMap::<String, PlaceholderValue>::new();
                 values.insert("type".to_string(), type_string);
                 values.insert(
@@ -968,7 +995,7 @@ impl LocalisationTrait for FormatterError {
                     PlaceholderValue::String(error.to_string()),
                 );
                 LocalisationData {
-                    component: "i18n_localiser".to_string(),
+                    collection: "i18n_localiser".to_string(),
                     identifier: "error_format_enum_embedded".to_string(),
                     values: Some(values),
                 }
@@ -985,14 +1012,14 @@ impl LocalisationTrait for FormatterError {
                     PlaceholderValue::LocalisationData(error.localisation_data()),
                 );
                 LocalisationData {
-                    component: "i18n_localiser".to_string(),
+                    collection: "i18n_localiser".to_string(),
                     identifier: "error_format_enum_embedded".to_string(),
                     values: Some(values),
                 }
             }
             FormatterError::InvalidRoot => {
                 let message = LocalisationData {
-                    component: "i18n_localiser".to_string(),
+                    collection: "i18n_localiser".to_string(),
                     identifier: "invalid_root".to_string(),
                     values: None,
                 };
@@ -1007,14 +1034,14 @@ impl LocalisationTrait for FormatterError {
                     PlaceholderValue::LocalisationData(message),
                 );
                 LocalisationData {
-                    component: "i18n_localiser".to_string(),
+                    collection: "i18n_localiser".to_string(),
                     identifier: "error_format_enum".to_string(),
                     values: Some(values),
                 }
             }
             FormatterError::NoGrammar => {
                 let message = LocalisationData {
-                    component: "i18n_localiser".to_string(),
+                    collection: "i18n_localiser".to_string(),
                     identifier: "no_grammar".to_string(),
                     values: None,
                 };
@@ -1029,7 +1056,7 @@ impl LocalisationTrait for FormatterError {
                     PlaceholderValue::LocalisationData(message),
                 );
                 LocalisationData {
-                    component: "i18n_localiser".to_string(),
+                    collection: "i18n_localiser".to_string(),
                     identifier: "error_format_enum".to_string(),
                     values: Some(values),
                 }
@@ -1041,7 +1068,7 @@ impl LocalisationTrait for FormatterError {
                     PlaceholderValue::String(node_type.to_string()),
                 );
                 let message = LocalisationData {
-                    component: "i18n_localiser".to_string(),
+                    collection: "i18n_localiser".to_string(),
                     identifier: "retrieve_children".to_string(),
                     values: Some(message_values),
                 };
@@ -1056,7 +1083,7 @@ impl LocalisationTrait for FormatterError {
                     PlaceholderValue::LocalisationData(message),
                 );
                 LocalisationData {
-                    component: "i18n_localiser".to_string(),
+                    collection: "i18n_localiser".to_string(),
                     identifier: "error_format_enum".to_string(),
                     values: Some(values),
                 }
@@ -1068,7 +1095,7 @@ impl LocalisationTrait for FormatterError {
                     PlaceholderValue::String(node_type.to_string()),
                 );
                 let message = LocalisationData {
-                    component: "i18n_localiser".to_string(),
+                    collection: "i18n_localiser".to_string(),
                     identifier: "node_not_found".to_string(),
                     values: Some(message_values),
                 };
@@ -1083,7 +1110,7 @@ impl LocalisationTrait for FormatterError {
                     PlaceholderValue::LocalisationData(message),
                 );
                 LocalisationData {
-                    component: "i18n_localiser".to_string(),
+                    collection: "i18n_localiser".to_string(),
                     identifier: "error_format_enum".to_string(),
                     values: Some(values),
                 }
@@ -1095,7 +1122,7 @@ impl LocalisationTrait for FormatterError {
                     PlaceholderValue::String(node_type.to_string()),
                 );
                 let message = LocalisationData {
-                    component: "i18n_localiser".to_string(),
+                    collection: "i18n_localiser".to_string(),
                     identifier: "first_child".to_string(),
                     values: Some(message_values),
                 };
@@ -1110,7 +1137,7 @@ impl LocalisationTrait for FormatterError {
                     PlaceholderValue::LocalisationData(message),
                 );
                 LocalisationData {
-                    component: "i18n_localiser".to_string(),
+                    collection: "i18n_localiser".to_string(),
                     identifier: "error_format_enum".to_string(),
                     values: Some(values),
                 }
@@ -1122,7 +1149,7 @@ impl LocalisationTrait for FormatterError {
                     PlaceholderValue::String(node_type.to_string()),
                 );
                 let message = LocalisationData {
-                    component: "i18n_localiser".to_string(),
+                    collection: "i18n_localiser".to_string(),
                     identifier: "retrieve_node_data".to_string(),
                     values: Some(message_values),
                 };
@@ -1137,7 +1164,7 @@ impl LocalisationTrait for FormatterError {
                     PlaceholderValue::LocalisationData(message),
                 );
                 LocalisationData {
-                    component: "i18n_localiser".to_string(),
+                    collection: "i18n_localiser".to_string(),
                     identifier: "error_format_enum".to_string(),
                     values: Some(values),
                 }
@@ -1149,7 +1176,7 @@ impl LocalisationTrait for FormatterError {
                     PlaceholderValue::String(node_type.to_string()),
                 );
                 let message = LocalisationData {
-                    component: "i18n_localiser".to_string(),
+                    collection: "i18n_localiser".to_string(),
                     identifier: "retrieve_node_token".to_string(),
                     values: Some(message_values),
                 };
@@ -1164,7 +1191,7 @@ impl LocalisationTrait for FormatterError {
                     PlaceholderValue::LocalisationData(message),
                 );
                 LocalisationData {
-                    component: "i18n_localiser".to_string(),
+                    collection: "i18n_localiser".to_string(),
                     identifier: "error_format_enum".to_string(),
                     values: Some(values),
                 }
@@ -1176,7 +1203,7 @@ impl LocalisationTrait for FormatterError {
                     PlaceholderValue::String(node_type.to_string()),
                 );
                 let message = LocalisationData {
-                    component: "i18n_localiser".to_string(),
+                    collection: "i18n_localiser".to_string(),
                     identifier: "last_child".to_string(),
                     values: Some(message_values),
                 };
@@ -1191,7 +1218,7 @@ impl LocalisationTrait for FormatterError {
                     PlaceholderValue::LocalisationData(message),
                 );
                 LocalisationData {
-                    component: "i18n_localiser".to_string(),
+                    collection: "i18n_localiser".to_string(),
                     identifier: "error_format_enum".to_string(),
                     values: Some(values),
                 }
@@ -1203,7 +1230,7 @@ impl LocalisationTrait for FormatterError {
                     PlaceholderValue::String(node_type.to_string()),
                 );
                 let message = LocalisationData {
-                    component: "i18n_localiser".to_string(),
+                    collection: "i18n_localiser".to_string(),
                     identifier: "invalid_node".to_string(),
                     values: Some(message_values),
                 };
@@ -1218,7 +1245,7 @@ impl LocalisationTrait for FormatterError {
                     PlaceholderValue::LocalisationData(message),
                 );
                 LocalisationData {
-                    component: "i18n_localiser".to_string(),
+                    collection: "i18n_localiser".to_string(),
                     identifier: "error_format_enum".to_string(),
                     values: Some(values),
                 }
@@ -1230,7 +1257,7 @@ impl LocalisationTrait for FormatterError {
                     PlaceholderValue::String(identifier.to_string()),
                 );
                 let message = LocalisationData {
-                    component: "i18n_localiser".to_string(),
+                    collection: "i18n_localiser".to_string(),
                     identifier: "pattern_named".to_string(),
                     values: Some(message_values),
                 };
@@ -1245,7 +1272,7 @@ impl LocalisationTrait for FormatterError {
                     PlaceholderValue::LocalisationData(message),
                 );
                 LocalisationData {
-                    component: "i18n_localiser".to_string(),
+                    collection: "i18n_localiser".to_string(),
                     identifier: "error_format_enum".to_string(),
                     values: Some(values),
                 }
@@ -1261,7 +1288,7 @@ impl LocalisationTrait for FormatterError {
                     PlaceholderValue::Unsigned(*index as u128),
                 );
                 let message = LocalisationData {
-                    component: "i18n_localiser".to_string(),
+                    collection: "i18n_localiser".to_string(),
                     identifier: "pattern_part".to_string(),
                     values: Some(message_values),
                 };
@@ -1276,7 +1303,7 @@ impl LocalisationTrait for FormatterError {
                     PlaceholderValue::LocalisationData(message),
                 );
                 LocalisationData {
-                    component: "i18n_localiser".to_string(),
+                    collection: "i18n_localiser".to_string(),
                     identifier: "error_format_enum".to_string(),
                     values: Some(values),
                 }
@@ -1296,7 +1323,7 @@ impl LocalisationTrait for FormatterError {
                     PlaceholderValue::String(keyword.to_string()),
                 );
                 let message = LocalisationData {
-                    component: "i18n_localiser".to_string(),
+                    collection: "i18n_localiser".to_string(),
                     identifier: "invalid_option_value".to_string(),
                     values: Some(message_values),
                 };
@@ -1311,7 +1338,7 @@ impl LocalisationTrait for FormatterError {
                     PlaceholderValue::LocalisationData(message),
                 );
                 LocalisationData {
-                    component: "i18n_localiser".to_string(),
+                    collection: "i18n_localiser".to_string(),
                     identifier: "error_format_enum".to_string(),
                     values: Some(values),
                 }
@@ -1327,7 +1354,7 @@ impl LocalisationTrait for FormatterError {
                     PlaceholderValue::String(placeholder.to_string()),
                 );
                 let message = LocalisationData {
-                    component: "i18n_localiser".to_string(),
+                    collection: "i18n_localiser".to_string(),
                     identifier: "invalid_keyword".to_string(),
                     values: Some(message_values),
                 };
@@ -1342,7 +1369,7 @@ impl LocalisationTrait for FormatterError {
                     PlaceholderValue::LocalisationData(message),
                 );
                 LocalisationData {
-                    component: "i18n_localiser".to_string(),
+                    collection: "i18n_localiser".to_string(),
                     identifier: "error_format_enum".to_string(),
                     values: Some(values),
                 }
@@ -1362,7 +1389,7 @@ impl LocalisationTrait for FormatterError {
                     PlaceholderValue::String(identifier.to_string()),
                 );
                 let message = LocalisationData {
-                    component: "i18n_localiser".to_string(),
+                    collection: "i18n_localiser".to_string(),
                     identifier: "selector_named".to_string(),
                     values: Some(message_values),
                 };
@@ -1377,7 +1404,7 @@ impl LocalisationTrait for FormatterError {
                     PlaceholderValue::LocalisationData(message),
                 );
                 LocalisationData {
-                    component: "i18n_localiser".to_string(),
+                    collection: "i18n_localiser".to_string(),
                     identifier: "error_format_enum".to_string(),
                     values: Some(values),
                 }
@@ -1393,7 +1420,7 @@ impl LocalisationTrait for FormatterError {
                     PlaceholderValue::String(placeholder.to_string()),
                 );
                 let message = LocalisationData {
-                    component: "i18n_localiser".to_string(),
+                    collection: "i18n_localiser".to_string(),
                     identifier: "selector_other".to_string(),
                     values: Some(message_values),
                 };
@@ -1408,7 +1435,7 @@ impl LocalisationTrait for FormatterError {
                     PlaceholderValue::LocalisationData(message),
                 );
                 LocalisationData {
-                    component: "i18n_localiser".to_string(),
+                    collection: "i18n_localiser".to_string(),
                     identifier: "error_format_enum".to_string(),
                     values: Some(values),
                 }
@@ -1420,7 +1447,7 @@ impl LocalisationTrait for FormatterError {
                     PlaceholderValue::String(node_type.to_string()),
                 );
                 let message = LocalisationData {
-                    component: "i18n_localiser".to_string(),
+                    collection: "i18n_localiser".to_string(),
                     identifier: "no_children".to_string(),
                     values: Some(message_values),
                 };
@@ -1435,7 +1462,7 @@ impl LocalisationTrait for FormatterError {
                     PlaceholderValue::LocalisationData(message),
                 );
                 LocalisationData {
-                    component: "i18n_localiser".to_string(),
+                    collection: "i18n_localiser".to_string(),
                     identifier: "error_format_enum".to_string(),
                     values: Some(values),
                 }
@@ -1455,7 +1482,7 @@ impl LocalisationTrait for FormatterError {
                     PlaceholderValue::String(placeholder.to_string()),
                 );
                 let message = LocalisationData {
-                    component: "i18n_localiser".to_string(),
+                    collection: "i18n_localiser".to_string(),
                     identifier: "invalid_option".to_string(),
                     values: Some(message_values),
                 };
@@ -1470,7 +1497,7 @@ impl LocalisationTrait for FormatterError {
                     PlaceholderValue::LocalisationData(message),
                 );
                 LocalisationData {
-                    component: "i18n_localiser".to_string(),
+                    collection: "i18n_localiser".to_string(),
                     identifier: "error_format_enum".to_string(),
                     values: Some(values),
                 }
@@ -1490,7 +1517,7 @@ impl LocalisationTrait for FormatterError {
                     PlaceholderValue::String(placeholder.to_string()),
                 );
                 let message = LocalisationData {
-                    component: "i18n_localiser".to_string(),
+                    collection: "i18n_localiser".to_string(),
                     identifier: "invalid_selector".to_string(),
                     values: Some(message_values),
                 };
@@ -1505,7 +1532,7 @@ impl LocalisationTrait for FormatterError {
                     PlaceholderValue::LocalisationData(message),
                 );
                 LocalisationData {
-                    component: "i18n_localiser".to_string(),
+                    collection: "i18n_localiser".to_string(),
                     identifier: "error_format_enum".to_string(),
                     values: Some(values),
                 }
@@ -1517,7 +1544,7 @@ impl LocalisationTrait for FormatterError {
                     PlaceholderValue::Unsigned(*index as u128),
                 );
                 let message = LocalisationData {
-                    component: "i18n_localiser".to_string(),
+                    collection: "i18n_localiser".to_string(),
                     identifier: "number_sign_string".to_string(),
                     values: Some(message_values),
                 };
@@ -1532,7 +1559,7 @@ impl LocalisationTrait for FormatterError {
                     PlaceholderValue::LocalisationData(message),
                 );
                 LocalisationData {
-                    component: "i18n_localiser".to_string(),
+                    collection: "i18n_localiser".to_string(),
                     identifier: "error_format_enum".to_string(),
                     values: Some(values),
                 }
@@ -1544,7 +1571,7 @@ impl LocalisationTrait for FormatterError {
                     PlaceholderValue::Unsigned(*index as u128),
                 );
                 let message = LocalisationData {
-                    component: "i18n_localiser".to_string(),
+                    collection: "i18n_localiser".to_string(),
                     identifier: "selectors_index".to_string(),
                     values: Some(message_values),
                 };
@@ -1559,7 +1586,7 @@ impl LocalisationTrait for FormatterError {
                     PlaceholderValue::LocalisationData(message),
                 );
                 LocalisationData {
-                    component: "i18n_localiser".to_string(),
+                    collection: "i18n_localiser".to_string(),
                     identifier: "error_format_enum".to_string(),
                     values: Some(values),
                 }
@@ -1575,7 +1602,7 @@ impl LocalisationTrait for FormatterError {
                     PlaceholderValue::Unsigned(*index as u128),
                 );
                 let message = LocalisationData {
-                    component: "i18n_localiser".to_string(),
+                    collection: "i18n_localiser".to_string(),
                     identifier: "selectors_index_named".to_string(),
                     values: Some(message_values),
                 };
@@ -1590,7 +1617,7 @@ impl LocalisationTrait for FormatterError {
                     PlaceholderValue::LocalisationData(message),
                 );
                 LocalisationData {
-                    component: "i18n_localiser".to_string(),
+                    collection: "i18n_localiser".to_string(),
                     identifier: "error_format_enum".to_string(),
                     values: Some(values),
                 }
@@ -1606,7 +1633,7 @@ impl LocalisationTrait for FormatterError {
                     PlaceholderValue::String(placeholder.to_string()),
                 );
                 let message = LocalisationData {
-                    component: "i18n_localiser".to_string(),
+                    collection: "i18n_localiser".to_string(),
                     identifier: "placeholder_value".to_string(),
                     values: Some(message_values),
                 };
@@ -1621,7 +1648,7 @@ impl LocalisationTrait for FormatterError {
                     PlaceholderValue::LocalisationData(message),
                 );
                 LocalisationData {
-                    component: "i18n_localiser".to_string(),
+                    collection: "i18n_localiser".to_string(),
                     identifier: "error_format_enum".to_string(),
                     values: Some(values),
                 }
@@ -1633,7 +1660,7 @@ impl LocalisationTrait for FormatterError {
                     PlaceholderValue::String(part.to_string()),
                 );
                 let message = LocalisationData {
-                    component: "i18n_localiser".to_string(),
+                    collection: "i18n_localiser".to_string(),
                     identifier: "invalid_value".to_string(),
                     values: Some(message_values),
                 };
@@ -1648,7 +1675,7 @@ impl LocalisationTrait for FormatterError {
                     PlaceholderValue::LocalisationData(message),
                 );
                 LocalisationData {
-                    component: "i18n_localiser".to_string(),
+                    collection: "i18n_localiser".to_string(),
                     identifier: "error_format_enum".to_string(),
                     values: Some(values),
                 }
@@ -1660,7 +1687,7 @@ impl LocalisationTrait for FormatterError {
                     PlaceholderValue::String(identifier.to_string()),
                 );
                 let message = LocalisationData {
-                    component: "i18n_localiser".to_string(),
+                    collection: "i18n_localiser".to_string(),
                     identifier: "named_string_identifier".to_string(),
                     values: Some(message_values),
                 };
@@ -1675,14 +1702,14 @@ impl LocalisationTrait for FormatterError {
                     PlaceholderValue::LocalisationData(message),
                 );
                 LocalisationData {
-                    component: "i18n_localiser".to_string(),
+                    collection: "i18n_localiser".to_string(),
                     identifier: "error_format_enum".to_string(),
                     values: Some(values),
                 }
             }
             FormatterError::NoIcuProvider => {
                 let message = LocalisationData {
-                    component: "i18n_localiser".to_string(),
+                    collection: "i18n_localiser".to_string(),
                     identifier: "no_icu_provider".to_string(),
                     values: None,
                 };
@@ -1697,14 +1724,14 @@ impl LocalisationTrait for FormatterError {
                     PlaceholderValue::LocalisationData(message),
                 );
                 LocalisationData {
-                    component: "i18n_localiser".to_string(),
+                    collection: "i18n_localiser".to_string(),
                     identifier: "error_format_enum".to_string(),
                     values: Some(values),
                 }
             }
             FormatterError::NeverReached => {
                 let message = LocalisationData {
-                    component: "i18n_localiser".to_string(),
+                    collection: "i18n_localiser".to_string(),
                     identifier: "never_reach".to_string(),
                     values: None,
                 };
@@ -1719,8 +1746,26 @@ impl LocalisationTrait for FormatterError {
                     PlaceholderValue::LocalisationData(message),
                 );
                 LocalisationData {
-                    component: "i18n_localiser".to_string(),
+                    collection: "i18n_localiser".to_string(),
                     identifier: "error_format_enum".to_string(),
+                    values: Some(values),
+                }
+            }
+            FormatterError::IsoDateTime(ref error) => {
+                // Currently no localisation is available for this error type: DateTimeError.
+                let mut values = HashMap::<String, PlaceholderValue>::new();
+                values.insert("type".to_string(), type_string);
+                values.insert(
+                    "variant".to_string(),
+                    PlaceholderValue::String("IsoDateTime".to_string()),
+                );
+                values.insert(
+                    "error".to_string(),
+                    PlaceholderValue::String(error.to_string()),
+                );
+                LocalisationData {
+                    collection: "i18n_localiser".to_string(),
+                    identifier: "error_format_enum_embedded".to_string(),
                     values: Some(values),
                 }
             }
@@ -1731,126 +1776,183 @@ impl LocalisationTrait for FormatterError {
 impl Display for FormatterError {
     fn fmt(&self, formatter: &mut Formatter) -> Result {
         match self {
-            FormatterError::Localiser( ref error ) => write!(
-                formatter, "FormatterError::Localiser: [{}].", error
+            FormatterError::Localiser(ref error) => {
+                write!(formatter, "FormatterError::Localiser: [{}].", error)
+            }
+            FormatterError::Tree(ref error) => {
+                write!(formatter, "FormatterError::Tree: [{}].", error)
+            }
+            FormatterError::Locale(ref error) => {
+                write!(formatter, "FormatterError::Locale: [{}].", error)
+            }
+            FormatterError::Calendar(ref error) => {
+                write!(formatter, "FormatterError::Calendar: [{}].", error)
+            }
+            FormatterError::ParseInt(ref error) => {
+                write!(formatter, "FormatterError::ParseInt: [{}].", error)
+            }
+            FormatterError::Decimal(ref error) => {
+                write!(formatter, "FormatterError::Decimal: [{}].", error)
+            }
+            FormatterError::DateTime(ref error) => {
+                write!(formatter, "FormatterError::DateTime: [{}].", error)
+            }
+            FormatterError::PluralRules(ref error) => {
+                write!(formatter, "FormatterError::PluralRules: [{}].", error)
+            }
+            FormatterError::FixedDecimal(ref error) => {
+                write!(formatter, "FormatterError::FixedDecimal: [{}].", error)
+            }
+            FormatterError::Command(ref error) => {
+                write!(formatter, "FormatterError::Command: [{}].", error)
+            }
+            FormatterError::InvalidRoot => write!(
+                formatter,
+                "FormatterError::InvalidRoot: The tree root must be a ‘Root’ node."
             ),
-            FormatterError::Tree( ref error ) => write!(
-                formatter, "FormatterError::Tree: [{}].", error
+            FormatterError::NoGrammar => write!(
+                formatter,
+                "FormatterError::NoGrammar: No grammar syntax characters was found in the provided \
+                localisation string."
             ),
-            FormatterError::Locale( ref error ) => write!(
-                formatter, "FormatterError::Locale: [{}].", error
+            FormatterError::RetrieveChildren(node_type) => write!(
+                formatter,
+                "FormatterError::RetrieveChildren: Failed to retrieve the children for the ‘{}’ \
+                node.",
+                node_type
             ),
-            FormatterError::Calendar( ref error ) => write!(
-                formatter, "FormatterError::Calendar: [{}].", error
+            FormatterError::NodeNotFound(node_type) => write!(
+                formatter,
+                "FormatterError::NodeNotFound: The expected node ‘{}’ was not found.",
+                node_type
             ),
-            FormatterError::ParseInt( ref error ) => write!(
-                formatter, "FormatterError::ParseInt: [{}].", error
+            FormatterError::FirstChild(node_type) => write!(
+                formatter,
+                "FormatterError::FirstChild: The first child of the ‘{}’ node was not found.",
+                node_type
             ),
-            FormatterError::Decimal( ref error ) => write!(
-                formatter, "FormatterError::Decimal: [{}].", error
+            FormatterError::RetrieveNodeData(node_type) => write!(
+                formatter,
+                "FormatterError::RetrieveNodeData: Failed to retrieve the data for the ‘{}’ node.",
+                node_type
             ),
-            FormatterError::DateTime( ref error ) => write!(
-                formatter, "FormatterError::DateTime: [{}].", error
+            FormatterError::RetrieveNodeToken(node_type) => write!(
+                formatter,
+                "FormatterError::RetrieveNodeToken: Failed to retrieve the token for the ‘{}’ \
+                node.",
+                node_type
             ),
-            FormatterError::PluralRules( ref error ) => write!(
-                formatter, "FormatterError::PluralRules: [{}].", error
+            FormatterError::LastChild(node_type) => write!(
+                formatter,
+                "FormatterError::LastChild: The last child of the ‘{}’ node was not found.",
+                node_type
             ),
-            FormatterError::FixedDecimal( ref error ) => write!(
-                formatter, "FormatterError::FixedDecimal: [{}].", error
+            FormatterError::InvalidNode(node_type) => write!(
+                formatter,
+                "FormatterError::InvalidNode: Invalid child node found in the ‘{}’ node.",
+                node_type
             ),
-            FormatterError::Command( ref error ) => write!(
-                formatter, "FormatterError::Command: [{}].", error
+            FormatterError::PatternNamed(identifier) => write!(
+                formatter,
+                "FormatterError::PatternNamed: Failed to retrieve the pattern for the named string \
+                ‘{}’.",
+                identifier
             ),
-            FormatterError::InvalidRoot => write!( formatter, "FormatterError::InvalidRoot: The tree root must be a ‘Root’ node." ),
-            FormatterError::NoGrammar => write!( formatter, "FormatterError::NoGrammar: No grammar syntax characters was found in the provided localisation string." ),
-            FormatterError::RetrieveChildren( node_type ) =>
-                write!( formatter, "FormatterError::RetrieveChildren: Failed to retrieve the children for the ‘{}’ node.", node_type ),
-            FormatterError::NodeNotFound( node_type ) =>
-                write!( formatter, "FormatterError::NodeNotFound: The expected node ‘{}’ was not found.", node_type ),
-            FormatterError::FirstChild( node_type ) =>
-                write!( formatter, "FormatterError::FirstChild: The first child of the ‘{}’ node was not found.", node_type ),
-            FormatterError::RetrieveNodeData( node_type ) =>
-                write!( formatter, "FormatterError::RetrieveNodeData: Failed to retrieve the data for the ‘{}’ node.", node_type ),
-            FormatterError::RetrieveNodeToken( node_type ) =>
-                write!( formatter, "FormatterError::RetrieveNodeToken: Failed to retrieve the token for the ‘{}’ node.", node_type ),
-            FormatterError::LastChild( node_type ) =>
-                write!( formatter, "FormatterError::LastChild: The last child of the ‘{}’ node was not found.", node_type ),
-            FormatterError::InvalidNode( node_type ) =>
-                write!( formatter, "FormatterError::InvalidNode: Invalid child node found in the ‘{}’ node.", node_type ),
-            FormatterError::PatternNamed( identifier ) =>
-                write!( formatter, "FormatterError::PatternNamed: Failed to retrieve the pattern for the named string ‘{}’.", identifier ),
-            FormatterError::PatternPart( identifier, index ) =>
-                write!(
-                    formatter,
-                    "FormatterError::PatternPart: Failed to retrieve the part ‘{}’ of the pattern for the named string ‘{}’.",
-                    identifier, index
-                ),
-            FormatterError::InvalidOptionValue( value, option, keyword ) =>
-                write!(
-                    formatter,
-                    "FormatterError::InvalidOptionValue: The value ‘{}’ is invalid for the option ‘{}’ for the keyword ‘{}’.",
-                    value, option, keyword
-                ),
-            FormatterError::InvalidKeyword( keyword, placeholder ) =>
-                write!( formatter, "FormatterError::InvalidKeyword: Invalid keyword ‘{}’ for the placeholder ‘{}’.", keyword, placeholder ),
-            FormatterError::SelectorNamed( named, selector, identifier ) =>
-                write!(
-                    formatter,
-                    "FormatterError::SelectorNamed: The named string identifier ‘{}’ was not found for the selector ‘{}’ of the placeholder ‘{}’.",
-                    named, selector, identifier
-                ),
-            FormatterError::SelectorOther( keyword, placeholder ) =>
-                write!(
-                    formatter,
-                    "FormatterError::SelectorOther: The required ‘other’ selector was not found for the keyword ‘{}’ of the placeholder ‘{}’.",
-                    keyword, placeholder
-                ),
-            FormatterError::NoChildren( node_type) =>
-                write!( formatter, "FormatterError::NoChildren: No children nodes was found for ‘{}’ node.", node_type ),
-            FormatterError::InvalidOption( option, keyword, placeholder ) =>
-                write!(
-                    formatter,
-                    "FormatterError::InvalidOption: Invalid option ‘{}’ for the keyword ‘{}’ of the placeholder ‘{}’.",
-                    option, keyword, placeholder
-                ),
-            FormatterError::InvalidSelector( option, keyword, placeholder ) =>
-                write!(
-                    formatter,
-                    "FormatterError::InvalidSelector: Invalid selector ‘{}’ for the keyword ‘{}’ of the placeholder ‘{}’.",
-                    option, keyword, placeholder
-                ),
-            FormatterError::NumberSignString( index ) =>
-                write!( formatter, "FormatterError::NumberSignString: Unable to retrieve the formatted string for the NumberSign index {}.", index ),
-            FormatterError::SelectorsIndex( index ) =>
-                write!( formatter, "FormatterError::SelectorsIndex: The index {} is not found in the collected selectors.", index ),
-            FormatterError::SelectorsIndexNamed( identifier, index ) =>
-                write!(
-                    formatter,
-                    "FormatterError::SelectorsIndexNamed: Failed to retrieve the string for the named string ‘{}’ of the selectors index {}.",
-                    identifier, index
-                ),
-            FormatterError::PlaceholderValue( part, placeholder ) =>
-                write!(
-                    formatter,
-                    "FormatterError::PlaceholderValue: The placeholder value was not found for the pattern part ‘{}’ of the placeholder ‘{}’.",
-                    part,
-                    placeholder,
-                ),
-            FormatterError::InvalidValue( part ) =>
-                write!( formatter, "FormatterError::InvalidValue: Invalid value type was provided for the pattern part ‘{}’.", part ),
-            FormatterError::NamedStringIdentifier( identifier ) =>
-                write!(
-                    formatter,
-                    "FormatterError::NamedStringIdentifier: The named string identifier ‘{}’ already exists. The identifiers must be unique and not ‘_’.",
-                    identifier
-                ),
+            FormatterError::PatternPart(identifier, index) => write!(
+                formatter,
+                "FormatterError::PatternPart: Failed to retrieve the part ‘{}’ of the pattern \
+                for the named string ‘{}’.",
+                identifier, index
+            ),
+            FormatterError::InvalidOptionValue(value, option, keyword) => write!(
+                formatter,
+                "FormatterError::InvalidOptionValue: The value ‘{}’ is invalid for the option ‘{}’ \
+                for the keyword ‘{}’.",
+                value, option, keyword
+            ),
+            FormatterError::InvalidKeyword(keyword, placeholder) => write!(
+                formatter,
+                "FormatterError::InvalidKeyword: Invalid keyword ‘{}’ for the placeholder ‘{}’.",
+                keyword, placeholder
+            ),
+            FormatterError::SelectorNamed(named, selector, identifier) => write!(
+                formatter,
+                "FormatterError::SelectorNamed: The named string identifier ‘{}’ was not found \
+                for the selector ‘{}’ of the placeholder ‘{}’.",
+                named, selector, identifier
+            ),
+            FormatterError::SelectorOther(keyword, placeholder) => write!(
+                formatter,
+                "FormatterError::SelectorOther: The required ‘other’ selector was not found \
+                for the keyword ‘{}’ of the placeholder ‘{}’.",
+                keyword, placeholder
+            ),
+            FormatterError::NoChildren(node_type) => write!(
+                formatter,
+                "FormatterError::NoChildren: No children nodes was found for ‘{}’ node.",
+                node_type
+            ),
+            FormatterError::InvalidOption(option, keyword, placeholder) => write!(
+                formatter,
+                "FormatterError::InvalidOption: Invalid option ‘{}’ for the keyword ‘{}’ of the \
+                placeholder ‘{}’.",
+                option, keyword, placeholder
+            ),
+            FormatterError::InvalidSelector(option, keyword, placeholder) => write!(
+                formatter,
+                "FormatterError::InvalidSelector: Invalid selector ‘{}’ for the keyword ‘{}’ \
+                of the placeholder ‘{}’.",
+                option, keyword, placeholder
+            ),
+            FormatterError::NumberSignString(index) => write!(
+                formatter,
+                "FormatterError::NumberSignString: Unable to retrieve the formatted string for the \
+                NumberSign index {}.",
+                index
+            ),
+            FormatterError::SelectorsIndex(index) => write!(
+                formatter,
+                "FormatterError::SelectorsIndex: The index {} is not found in the collected \
+                selectors.",
+                index
+            ),
+            FormatterError::SelectorsIndexNamed(identifier, index) => write!(
+                formatter,
+                "FormatterError::SelectorsIndexNamed: Failed to retrieve the string for the named \
+                string ‘{}’ of the selectors index {}.",
+                identifier, index
+            ),
+            FormatterError::PlaceholderValue(part, placeholder) => write!(
+                formatter,
+                "FormatterError::PlaceholderValue: The placeholder value was not found for the \
+                pattern part ‘{}’ of the placeholder ‘{}’.",
+                part, placeholder,
+            ),
+            FormatterError::InvalidValue(part) => write!(
+                formatter,
+                "FormatterError::InvalidValue: Invalid value type was provided for the pattern \
+                part ‘{}’.",
+                part
+            ),
+            FormatterError::NamedStringIdentifier(identifier) => write!(
+                formatter,
+                "FormatterError::NamedStringIdentifier: The named string identifier ‘{}’ already \
+                exists. The identifiers must be unique and not ‘_’.",
+                identifier
+            ),
             FormatterError::NoIcuProvider => write!(
                 formatter,
-                "FormatterError::NoIcuProvider: Build error: At least one ICU4X data provider must be specified for the crate ‘i18n_icu’ using the \
-                    crate's features."
+                "FormatterError::NoIcuProvider: Build error: At least one ICU4X data provider must \
+                be specified for the crate ‘i18n_icu’ using the crate's features."
             ),
-            FormatterError::NeverReached =>
-                write!( formatter, "FormatterError::NeverReached: Build error: Should never have reached this match branch." ),
+            FormatterError::NeverReached => write!(
+                formatter,
+                "FormatterError::NeverReached: Build error: Should never have reached this match \
+                branch."
+            ),
+            FormatterError::IsoDateTime(ref error) => {
+                write!(formatter, "FormatterError::IsoDateTime: [{}].", error)
+            }
         }
     }
 }
@@ -1914,5 +2016,11 @@ impl From<CommandError> for FormatterError {
 impl From<TreeError> for FormatterError {
     fn from(error: TreeError) -> FormatterError {
         FormatterError::Tree(error)
+    }
+}
+
+impl From<IsoDateTimeError> for FormatterError {
+    fn from(error: IsoDateTimeError) -> FormatterError {
+        FormatterError::IsoDateTime(error)
     }
 }

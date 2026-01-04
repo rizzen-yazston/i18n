@@ -1,7 +1,10 @@
-// This file is part of `i18n_localiser-rizzen-yazston` crate. For the terms of use, please see the file
-// called LICENSE-BSD-3-Clause at the top level of the `i18n_localiser-rizzen-yazston` crate.
+// This file is part of `i18n_localiser-rizzen-yazston` crate.
+//
+// For the terms of use, please see the file called LICENSE-BSD-3-Clause at
+// the top level of the `i18n_localiser-rizzen-yazston` crate.
 
-//! Welcome to the **`i18n_localiser`** crate of the *Internationalisation* (i18n) project.
+//! Welcome to the **`i18n_localiser`** crate of the *Internationalisation*
+//! (i18n) project.
 //!
 //! This crate consists of five modules:
 //!
@@ -19,22 +22,28 @@
 //!
 //! Available features for `i18n_localiser` crate:
 //!
-//! * `icu_blob`: Allow for instances of `BlobDataProvider` to be used various ICU4X components that supports
-//!   [`BufferProvider`]. An alternative provider when the internal data of ICU4X components are insufficient for a
-//!   particular use case.
+//! * `editor`: To provide additional functionality for localisation editors.
 //!
-//! * `icu_compiled_data` \[default\]: Allow for the internal data of the various ICU4X components.
+//! * `icu_blob`: Allow for instances of `BlobDataProvider` to be used various
+//!     ICU4X components that supports [`BufferProvider`]. An alternative
+//!     provider when the internal data of ICU4X components are insufficient for
+//!     a particular use case.
 //!
-//! * `icu_extended`: Use the more detailed ICU information structs, types, and methods.
+//! * `icu_compiled_data` \[default\]: Allow for the internal data of the
+//!     various ICU4X components.
 //!
-//! * `icu_fs`: Allow for instances of `FsDataProvider` to be used various ICU4X components that supports
-//!   `BufferProvider`. An alternative provider when the internal data of ICU4X components are insufficient for a
-//!   particular use case.
+//! * `icu_extended`: Use the more detailed ICU information structs, types, and
+//!     methods.
 //!
-//! * `logging`: To provide some logging information.
+//! * `icu_fs`: Allow for instances of `FsDataProvider` to be used various ICU4X
+//!     components that supports `BufferProvider`. An alternative provider when
+//!     the internal data of ICU4X components are insufficient for a
+//!     particular use case.
 //!
-//! * `sync`: Allow for rust's concurrency capabilities to be used. Use of `Arc` and `Mutex` instead `Rc` and
-//!   `RefCell`.
+//! * `log`: To provide some logging information.
+//!
+//! * `sync`: Allow for rust's concurrency capabilities to be used. Use of `Arc`
+//!     and `Mutex` instead `Rc` and `RefCell`.
 //!
 //! # Modules
 //!
@@ -46,19 +55,24 @@
 //!
 //! ## `formatter`: Formatter (Private)
 //!
-//! The `Formatter` is the formatter state created by parsing a pattern string. The `Formatter` is used to create
-//! localised strings for the provided placeholder values.
+//! The `Formatter` is the formatter state created by parsing a pattern string.
+//! The `Formatter` is used to create localised strings for the provided
+//! placeholder values.
 //!
 //! ## `localiser`: The Localiser
 //!
-//! A localiser that connects to a localisation string data store, to obtain strings for the specified language using
-//! a string identifier, and formatting the string to replace any placeholders within the string with provided values.
+//! A localiser that connects to a localisation string data store, to obtain
+//! strings for the specified language using a string identifier, and formatting
+//! the string to replace any placeholders within the string with provided
+//! values.
 //!
-//! The localiser is capable of caching retrieved strings that are prepared for placeholder replacement, thus can be
-//! reused without the need to parse the string for placeholders.
+//! The localiser is capable of caching retrieved strings that are prepared for
+//! placeholder replacement, thus can be reused without the need to parse the
+//! string for placeholders.
 //!
-//! The localiser makes use of all the other component crates that make up the `i18n` project. Ideally one only
-//! needs to use the meta crate `i18n`, as it includes all the crates including this `i18n_localiser` crate.
+//! The localiser makes use of all the other component crates that make up the
+//! `i18n` project. Ideally one only needs to use the meta crate `i18n`, as it
+//! includes all the crates including this `i18n_localiser` crate.
 //!
 //! ### Examples
 //!
@@ -84,7 +98,7 @@
 //!     let tag = language_tag_registry.tag("en-ZA").expect("Failed to canonicalise language tag.");
 //!     let mut values = HashMap::<String, PlaceholderValue>::new();
 //!     values.insert(
-//!         "component".to_string(),
+//!         "collection".to_string(),
 //!         PlaceholderValue::String( "i18n_localiser".to_string() )
 //!     );
 //!     values.insert(
@@ -109,7 +123,7 @@
 //!     )?;
 //!     assert_eq!(
 //!         lstring.0.as_str(),
-//!         "No string was found for the component ‘i18n_localiser’ with identifier ‘string_not_found’ for the \
+//!         "No string was found for the collection ‘i18n_localiser’ with identifier ‘string_not_found’ for the \
 //!             language tag ‘en-ZA’. Fallback was used: True.",
 //!         "Check placeholder values."
 //!     );
@@ -119,11 +133,13 @@
 //!
 //! ## `tree`: Tree (Private)
 //!
-//! A custom tree that is used internally of the formatter. The tree is created by parsing the provided string, then
-//! used to create the formatter state, that is used for creating the formatted localised string from provided
+//! A custom tree that is used internally of the formatter. The tree is created
+//! by parsing the provided string, then used to create the formatter state,
+//! that is used for creating the formatted localised string from provided
 //! placeholder values.
 //!
-//! See `pattern strings.asciidoc` in `docs` of `i18n_lexer` crate for the pattern formatting specification.
+//! See `pattern strings.asciidoc` in `docs` of `i18n_lexer` crate for the
+//! pattern formatting specification.
 //!
 //! [`BufferProvider`]: https://docs.rs/icu_provider/1.2.0/icu_provider/buf/trait.BufferProvider.html
 

@@ -1,5 +1,7 @@
-// This file is part of `i18n_localiser-rizzen-yazston` crate. For the terms of use, please see the file
-// called `LICENSE-BSD-3-Clause` at the top level of the `i18n_localiser-rizzen-yazston` crate.
+// This file is part of `i18n_localiser-rizzen-yazston` crate.
+//
+// For the terms of use, please see the file called `LICENSE-BSD-3-Clause` at
+// the top level of the `i18n_localiser-rizzen-yazston` crate.
 
 // Future feature option: language tag wrapping
 
@@ -9,11 +11,8 @@ use crate::{CommandRegistry, FormatterError, Localiser, NodeType, Tree};
 use fixed_decimal::{DoublePrecision, FixedDecimal, SignDisplay};
 #[allow(unused_imports)]
 use i18n_lexer::{DataProvider, IcuDataProvider, Token, TokenType};
-use i18n_utility::{LanguageTag, PlaceholderValue};
-use icu_calendar::{
-    types::{IsoHour, IsoMinute, IsoSecond, NanoSecond, Time},
-    Date, DateTime, Iso,
-};
+use i18n_utility::{parse_iso_date_time, LanguageTag, PlaceholderValue};
+use icu_calendar::{types::Time, Date, DateTime, Iso};
 use icu_datetime::{
     options::length::{Bag, Date as DateLength, Time as TimeLength},
     DateFormatter, DateTimeFormatter, TimeFormatter,
@@ -28,7 +27,7 @@ use icu_locid::LanguageIdentifier as IcuLanguage;
 #[cfg(feature = "extend")]
 use icu_locid::Locale as IcuLanguage;
 
-#[cfg(feature = "logging")]
+#[cfg(feature = "log")]
 use log::{debug, trace};
 
 use std::collections::HashMap;
@@ -40,8 +39,6 @@ use std::rc::Rc as RefCount;
 #[cfg(target_has_atomic = "ptr")]
 use std::sync::Arc as RefCount;
 
-use std::str::FromStr;
-
 pub(crate) struct Formatter {
     language_tag: RefCount<LanguageTag>,
     icu_language: RefCount<IcuLanguage>,
@@ -51,25 +48,26 @@ pub(crate) struct Formatter {
 }
 
 impl Formatter {
-    /// Creates a Formatter for a language string using parsing results.
-    /// During the creation of the formatter for the supplied string, the semantic analyse is done.
+    /// Creates a Formatter for a language string using parsing results. During the
+    /// creation of the formatter for the supplied string, the semantic analyse is
+    /// done.
     pub fn try_new(
         localiser: &Localiser,
         string: &str,
         language_tag: &RefCount<LanguageTag>,
     ) -> Result<Formatter, FormatterError> {
-        #[cfg(feature = "logging")]
+        #[cfg(feature = "log")]
         debug!(
             "Creating formatter for language tag '{}'",
             language_tag.as_str()
         );
 
-        #[cfg(feature = "logging")]
+        #[cfg(feature = "log")]
         trace!("String: {}", string);
 
         let tree = Tree::try_new(string, localiser.grammar(), localiser.icu_data_provider())?;
 
-        #[cfg(feature = "logging")]
+        #[cfg(feature = "log")]
         trace!("Resulting Tree: {:?}", tree);
 
         if !tree.has_grammar() {
@@ -97,9 +95,10 @@ impl Formatter {
         }
 
         // Process substrings first if present.
-        let root_children = tree.children(&0); // Root has String and optional NamedGroup
+        // Root has String and optional NamedGroup
+        let root_children = tree.children(&0);
         if root_children.len() > 1 {
-            #[cfg(feature = "logging")]
+            #[cfg(feature = "log")]
             trace!("Processing NamedGroup.");
 
             let named_strings = tree.children(&root_children[1]);
@@ -151,7 +150,7 @@ impl Formatter {
         };
 
         // Now process main string.
-        #[cfg(feature = "logging")]
+        #[cfg(feature = "log")]
         trace!("Processing main string");
 
         let mut pattern = Vec::<PatternPart>::new();
@@ -186,7 +185,8 @@ impl Formatter {
         })
     }
 
-    /// Format the language string with supplied values as [`HashMap`]`<`[`String`]`, `[`PlaceholderValue`]`>`.
+    /// Format the language string with supplied values as
+    /// [`HashMap`]`<`[`String`]`, `[`PlaceholderValue`]`>`.
     pub fn format(
         &mut self,
         localiser: &Localiser,
@@ -228,13 +228,13 @@ impl Formatter {
             };
             match part {
                 PatternPart::Text(text) => {
-                    #[cfg(feature = "logging")]
+                    #[cfg(feature = "log")]
                     trace!("Formatting PatternPart::Text");
 
                     string.push_str(text.as_str());
                 }
                 PatternPart::PatternString(placeholder) => {
-                    #[cfg(feature = "logging")]
+                    #[cfg(feature = "log")]
                     trace!("Formatting PatternPart::PatternString");
 
                     let Some(value) = values.get(placeholder) else {
@@ -255,7 +255,7 @@ impl Formatter {
                     sign,
                     group,
                 } => {
-                    #[cfg(feature = "logging")]
+                    #[cfg(feature = "log")]
                     trace!("Formatting PatternPart::PatternDecimal");
 
                     let Some(value) = values.get(placeholder) else {
@@ -296,7 +296,8 @@ impl Formatter {
                             string.push_str(number_string.as_str());
                         }
                         PlaceholderValue::Float(number) => {
-                            // Precision is always Floating, for other precisions options use PlaceholderFixedDecimal
+                            // Precision is always Floating, for other precisions options use
+                            // PlaceholderFixedDecimal
                             let mut fixed_decimal =
                                 FixedDecimal::try_from_f64(*number, DoublePrecision::Floating)?;
                             if sign.is_some() {
@@ -316,7 +317,7 @@ impl Formatter {
                     length_time,
                     calendar,
                 } => {
-                    #[cfg(feature = "logging")]
+                    #[cfg(feature = "log")]
                     trace!("Formatting PatternPart::PatternDateTime");
 
                     // TODO: add more options as they become non-experimental.
@@ -357,31 +358,47 @@ impl Formatter {
                             string.push_str(date_string.as_str());
                         }
                         PlaceholderValue::String(value) => {
-                            let date_time_strings: Vec<&str> = value.split('T').collect();
-                            if date_time_strings.len() == 2 {
-                                if date_time_strings[0].is_empty() {
-                                    // time only
-                                    let time: Time = decompose_iso_time(date_time_strings[1])?;
-                                    let tf =
-                                        self.time_formatter(localiser, &data_locale, length_time)?;
-                                    let date_string = tf.format_to_string(&time);
-                                    string.push_str(date_string.as_str());
-                                } else {
+                            // At least either the date or time must be specified, else error is
+                            //returned.
+                            let (_, _, year, month, day, _, hour, minute, second, nanosecond, _) =
+                                parse_iso_date_time(value)?;
+                            if year.is_some() {
+                                let date: Date<Iso> = Date::try_new_iso_date(
+                                    year.unwrap(),
+                                    month.unwrap_or(1),
+                                    day.unwrap_or(1),
+                                )?;
+                                if hour.is_some() {
                                     // date and time
-                                    let date: Date<Iso> = decompose_iso_date(date_time_strings[0])?;
-                                    let time: Time = decompose_iso_time(date_time_strings[1])?;
+                                    let time: Time = Time::try_new(
+                                        hour.unwrap(),
+                                        minute.unwrap_or(0),
+                                        second.unwrap_or(0),
+                                        nanosecond.unwrap_or(0),
+                                    )?;
                                     let date_time = DateTime::<Iso>::new(date, time);
                                     let dtf =
                                         self.date_time_formatter(localiser, &data_locale, options)?;
                                     let date_string = dtf.format_to_string(&date_time.to_any())?;
                                     string.push_str(date_string.as_str());
+                                } else {
+                                    // date only
+                                    let df =
+                                        self.date_formatter(localiser, &data_locale, length_date)?;
+                                    let date_string = df.format_to_string(&date.to_any())?;
+                                    string.push_str(date_string.as_str());
                                 }
-                            } else {
-                                // date only
-                                let date: Date<Iso> = decompose_iso_date(date_time_strings[0])?;
-                                let df =
-                                    self.date_formatter(localiser, &data_locale, length_date)?;
-                                let date_string = df.format_to_string(&date.to_any())?;
+                            } else if hour.is_some() {
+                                // time only
+                                let time: Time = Time::try_new(
+                                    hour.unwrap(),
+                                    minute.unwrap_or(0),
+                                    second.unwrap_or(0),
+                                    nanosecond.unwrap_or(0),
+                                )?;
+                                let tf =
+                                    self.time_formatter(localiser, &data_locale, length_time)?;
+                                let date_string = tf.format_to_string(&time);
                                 string.push_str(date_string.as_str());
                             }
                         }
@@ -395,7 +412,7 @@ impl Formatter {
                     complex,
                     selectors,
                 } => {
-                    #[cfg(feature = "logging")]
+                    #[cfg(feature = "log")]
                     trace!("Formatting PatternPart::PatternComplex");
 
                     let Some(value) = values.get(placeholder) else {
@@ -500,7 +517,8 @@ impl Formatter {
                                     )?;
                                 }
                                 PlaceholderValue::TaggedString(value) => {
-                                    // LanguageTag is not used, and TaggedString is just treated as String for the selector
+                                    // LanguageTag is not used, and TaggedString is just treated as
+                                    // String for the selector
                                     self.select(
                                         localiser,
                                         values,
@@ -510,7 +528,8 @@ impl Formatter {
                                     )?;
                                 }
                                 PlaceholderValue::Localised(localised, _) => {
-                                    // LanguageTag is not used, and TaggedString is just treated as String for the selector
+                                    // LanguageTag is not used, and TaggedString is just treated as
+                                    // String for the selector
                                     self.select(
                                         localiser,
                                         values,
@@ -529,7 +548,7 @@ impl Formatter {
                     }
                 }
                 PatternPart::NumberSign(index) => {
-                    #[cfg(feature = "logging")]
+                    #[cfg(feature = "log")]
                     trace!("Formatting PatternPart::NumberSign");
 
                     let Some(number_string) = self.numbers.get(*index) else {
@@ -538,7 +557,7 @@ impl Formatter {
                     string.push_str(number_string.as_str());
                 }
                 PatternPart::Command { strings } => {
-                    #[cfg(feature = "logging")]
+                    #[cfg(feature = "log")]
                     trace!("Formatting PatternPart::Command");
 
                     let mut parameters = Vec::<PlaceholderValue>::new();
@@ -858,164 +877,6 @@ impl Formatter {
     }
 }
 
-/// Decomposes an ISO 8601 date string into a [`Date`]`<`[`Iso`]`>` struct.
-///
-/// Supported ISO 8601 extended and basic formats:
-///   YYYY-MM-DD or YYYYMMDD
-///   YYYY-MM
-///   YYYY
-/// where:
-///   YYYY refers to a zero-padded year, range of 0000 to 9999 (1 BC to 9999 AD).
-///   MM refers to a zero-padded month, range of 01 to 12, and defaults to 01 when not present.
-///   DD refers to a zero-padded day, range of 01 to 31, and defaults to 01 when not present.
-///
-/// Currently ISO 8601 does not allow the YYYYMM format due to historical data using the obsolete YYMMDD format.
-///
-/// Supported ISO 8601 expanded formats:
-///   -YYYY-MM-DD
-///   -YYYY-MM
-///   -YYYY
-///   ±YYYYY-MM-DD
-///   ±YYYYY-MM
-///   ±YYYYY
-/// where:
-///   ± refers to either + or -.
-///   YYYY refers to zero-padded year with - prefix, range of -0001 to -9999 (2 BC to 10000 BC).
-///   YYYYY refers to 5 or more digits with either + or - prefix, range before -9999 (10000 BC) or after 9999.
-///   MM refers to a zero-padded month, range of 01 to 12, and defaults to 01 when not present.
-///   DD refers to a zero-padded day, range of 01 to 31, and defaults to 01 when not present.
-///
-/// ICU4X `Date` supports the year to be in the range of `-2_147_483_648` to `2_147_483_647`.
-///
-/// ISO 8601 _Week_ and _Ordinal date_ formats are not supported as there are currently no methods available for
-/// ICU4X `Date<Iso>` for creating structs using the week number or the ordinal day of the year.
-pub fn decompose_iso_date(string: &str) -> Result<Date<Iso>, FormatterError> {
-    #[cfg(feature = "logging")]
-    trace!("Decompose ISO date string into ICU Date<Iso> instance.");
-
-    let no_plus = string.trim_start_matches('+');
-    let mut year: i32 = 0;
-    let mut month: u8 = 1;
-    let mut day: u8 = 1;
-    if no_plus.is_empty() {
-        // no year
-        let date = Date::try_new_iso_date(year, month, day)?;
-        return Ok(date);
-    }
-    let parts: Vec<&str> = no_plus.split('-').collect();
-    if parts.len() == 1 {
-        // YYYYMMDD or YYYY. ISO 8601 may re-add YYYYMM in the future, once most historical data has been
-        // converted from YYMMDD.
-        if let Some(slice) = parts[0].get(..4) {
-            year = i32::from_str(slice)?;
-
-            // try month
-            if let Some(slice) = parts[0].get(4..6) {
-                month = u8::from_str(slice)?;
-
-                // try day
-                if let Some(slice) = parts[0].get(6..8) {
-                    day = u8::from_str(slice)?;
-                }
-            }
-        }
-    } else {
-        let mut index = 0usize;
-        let mut year_string = String::new();
-        if parts[0].is_empty() {
-            // negative dates
-            year_string.push('-');
-            index = 1;
-        }
-        year_string.push_str(parts[index]);
-        year = i32::from_str(&year_string)?;
-
-        // try month
-        index += 1;
-        if let Some(slice) = parts.get(index) {
-            month = u8::from_str(slice)?;
-
-            // try day
-            index += 1;
-            if let Some(slice) = parts.get(index) {
-                day = u8::from_str(slice)?;
-            }
-        }
-    }
-    let result = Date::try_new_iso_date(year, month, day)?;
-    Ok(result)
-}
-
-/// Decomposes an ISO time string into a [`Time`] struct.
-///
-/// Supported ISO 8601 extended and basic formats:
-///   Thh:mm:ss.nnn or Thhmmss.nnn
-///   Thh:mm:ss or Thhmmss
-///   Thh:mm or Thhmm
-///   Thh
-///   T
-/// where:
-///   T refers to the time separator from date. Even though required by ISO 8601, it is optional here.
-///   hh refers to a zero-padded hour, range of 00 to 24 (24 used to represent last instance of the day 24:00:00).
-///   mm refers to a zero-padded minute, range of 00 to 59.
-///   ss refers to a zero-padded second, range of 00 to 60 (where 60 is only used to denote an added leap second).
-///   nnn refers to a nanosecond, range of 000 to 999.
-///
-/// All time components not included are treated as zero.
-///
-/// Time zones are not supported by ICU4X `Time`, thus will be ignored.
-/// - time zones ( Z (for UCT 00:00), +hh:mm, -hh:mm, +hhmm, -hhmm ).
-///   -00:00 or -0000 are not supported by ISO 8601.
-pub fn decompose_iso_time(string: &str) -> Result<Time, FormatterError> {
-    #[cfg(feature = "logging")]
-    trace!("Decompose ISO time string into ICU Time instance.");
-
-    let no_t = string.trim_start_matches('T');
-    let no_plus = match no_t.find('+') {
-        None => no_t,
-        Some(pos) => &no_t[..pos],
-    };
-    let trimmed = match no_plus.find('-') {
-        None => no_plus,
-        Some(pos) => &no_plus[..pos],
-    };
-    if trimmed.is_empty() {
-        return Ok(Time::new(
-            IsoHour::zero(),
-            IsoMinute::zero(),
-            IsoSecond::zero(),
-            NanoSecond::zero(),
-        ));
-    }
-    let mut hour = IsoHour::zero();
-    let mut minute = IsoMinute::zero();
-    let mut second = IsoSecond::zero();
-    let mut nano = NanoSecond::zero();
-    if let Some(slice) = trimmed.get(..2) {
-        hour = IsoHour::from_str(slice)?;
-
-        // try minute
-        let mut no_hour = &trimmed[2..];
-        no_hour = no_hour.trim_start_matches(':');
-        if let Some(slice) = no_hour.get(..2) {
-            minute = IsoMinute::from_str(slice)?;
-
-            // try second
-            let mut no_minute = &no_hour[2..];
-            no_minute = no_minute.trim_start_matches(':');
-            if let Some(slice) = no_minute.get(..2) {
-                second = IsoSecond::from_str(slice)?;
-
-                // try nanosecond
-                let mut no_second = &no_minute[2..];
-                no_second = no_second.trim_start_matches('.');
-                nano = NanoSecond::from_str(no_second)?;
-            }
-        }
-    }
-    Ok(Time::new(hour, minute, second, nano))
-}
-
 // Internal structures, enums, etc.
 
 fn part_text(
@@ -1023,7 +884,7 @@ fn part_text(
     tree: &Tree,
     index: &usize,
 ) -> Result<(), FormatterError> {
-    #[cfg(feature = "logging")]
+    #[cfg(feature = "log")]
     trace!("Processing text node.");
 
     let mut string = String::new();
@@ -1043,7 +904,7 @@ fn part_pattern(
     option_selectors: &OptionSelectors,
     icu_language: &RefCount<IcuLanguage>,
 ) -> Result<(), FormatterError> {
-    #[cfg(feature = "logging")]
+    #[cfg(feature = "log")]
     trace!("Processing pattern node.");
 
     let children = tree.children(index);
@@ -1129,7 +990,8 @@ fn part_pattern(
                         let mut hyphens = locale_string.match_indices('-');
                         while let Some(pair) = hyphens.next() {
                             if pair.0 == tag_position {
-                                hyphens.next(); // There is an experimental advance_by( 2 ) to replace two next()
+                                // There is an experimental advance_by(2) to replace two next()
+                                hyphens.next();
                                 hyphens.next();
                                 match hyphens.next() {
                                     None => {
@@ -1272,7 +1134,7 @@ fn part_command(
     index: &usize,
     command_registry: &RefCount<CommandRegistry>,
 ) -> Result<(), FormatterError> {
-    #[cfg(feature = "logging")]
+    #[cfg(feature = "log")]
     trace!("Processing command node.");
 
     let mut delay = false;
@@ -1331,10 +1193,11 @@ fn pattern_selectors(
     tree: &Tree,
     index: &usize,
 ) -> Result<HashMap<String, String>, FormatterError> {
-    #[cfg(feature = "logging")]
+    #[cfg(feature = "log")]
     trace!("Processing pattern selectors.");
 
-    // Work around for inability to pass iterators, thus the iterator needs to be recreated.
+    // Work around for inability to pass iterators, thus the iterator needs to be
+    // recreated.
     let children = tree.children(index);
     let iterator = children.iter().skip(2);
     let mut pairs = HashMap::<String, String>::new();

@@ -1,8 +1,11 @@
-# This file is part of `i18n-rizzen-yazston` crate. For the terms of use, please see the file
-# called `LICENSE-BSD-3-Clause` at the top level of the `i18n-rizzen-yazston` crate.
+# This file is part of `i18n-rizzen-yazston` crate.
+
+# For the terms of use, please see the file called `LICENSE-BSD-3-Clause` at
+# the top level of the `i18n-rizzen-yazston` crate.
 
 [package]
-# suffix '-rizzen-yazston' appended to prevent package name clashes on 'crates.io'
+# suffix '-rizzen-yazston' appended to prevent package name clashes on
+# 'crates.io'
 name = "i18n-rizzen-yazston"
 description = "The `i18n` crate of the Internationalisation project."
 license = "BSD-3-Clause"
@@ -25,6 +28,9 @@ all-features = true
 default = [
     "i18n_lexer-rizzen-yazston/default",
 ]
+editor = [
+    "i18n_provider_sqlite3-rizzen-yazston/editor",
+]
 icu_blob = [
     "i18n_lexer-rizzen-yazston/icu_blob",
     "i18n_localiser-rizzen-yazston/icu_blob",
@@ -41,10 +47,11 @@ icu_fs = [
     "i18n_lexer-rizzen-yazston/icu_fs",
     "i18n_localiser-rizzen-yazston/icu_fs",
 ]
-logging = [
-    "i18n_lexer-rizzen-yazston/logging",
-    "i18n_provider_sqlite3-rizzen-yazston/logging",
-    "i18n_localiser-rizzen-yazston/logging",
+log = [
+    "i18n_utility-rizzen-yazston/log",
+    "i18n_lexer-rizzen-yazston/log",
+    "i18n_provider_sqlite3-rizzen-yazston/log",
+    "i18n_localiser-rizzen-yazston/log",
 ]
 sync = [
     "i18n_lexer-rizzen-yazston/sync",

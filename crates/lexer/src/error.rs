@@ -1,5 +1,7 @@
-// This file is part of `i18n_lexer-rizzen-yazston` crate. For the terms of use, please see the file
-// called `LICENSE-BSD-3-Clause` at the top level of the `i18n_lexer-rizzen-yazston` crate.
+// This file is part of `i18n_lexer-rizzen-yazston` crate.
+
+// For the terms of use, please see the file called `LICENSE-BSD-3-Clause` at
+// the top level of the `i18n_lexer-rizzen-yazston` crate.
 
 use i18n_utility::{LocalisationData, LocalisationErrorTrait, LocalisationTrait, PlaceholderValue};
 
@@ -29,9 +31,11 @@ use std::{
 
 /// The `IcuError` type consists of the follow:
 ///
-/// * `Properties`: Requires `buffer` feature. Wraps the ICU4X [`PropertiesError`],
+/// * `Properties`: Requires `buffer` feature. Wraps the ICU4X
+///     [`PropertiesError`],
 ///
-/// * `Segmenter`: Requires `buffer` feature. Wraps the ICU4X [`SegmenterError`],
+/// * `Segmenter`: Requires `buffer` feature. Wraps the ICU4X
+///     [`SegmenterError`],
 ///
 /// * `Data`: Requires `buffer` feature. Wraps the ICU4X [`DataError`],
 ///
@@ -77,7 +81,7 @@ impl LocalisationTrait for IcuError {
                     PlaceholderValue::String(error.to_string()),
                 );
                 LocalisationData {
-                    component: "i18n_localiser".to_string(),
+                    collection: "i18n_localiser".to_string(),
                     identifier: "error_format_enum_embedded".to_string(),
                     values: Some(values),
                 }
@@ -97,7 +101,7 @@ impl LocalisationTrait for IcuError {
                     PlaceholderValue::String(error.to_string()),
                 );
                 LocalisationData {
-                    component: "i18n_localiser".to_string(),
+                    collection: "i18n_localiser".to_string(),
                     identifier: "error_format_enum_embedded".to_string(),
                     values: Some(values),
                 }
@@ -117,7 +121,7 @@ impl LocalisationTrait for IcuError {
                     PlaceholderValue::String(error.to_string()),
                 );
                 LocalisationData {
-                    component: "i18n_localiser".to_string(),
+                    collection: "i18n_localiser".to_string(),
                     identifier: "error_format_enum_embedded".to_string(),
                     values: Some(values),
                 }
@@ -125,7 +129,7 @@ impl LocalisationTrait for IcuError {
 
             IcuError::Grapheme => {
                 let message = LocalisationData {
-                    component: "i18n_icu".to_string(),
+                    collection: "i18n_icu".to_string(),
                     identifier: "grapheme".to_string(),
                     values: None,
                 };
@@ -140,14 +144,14 @@ impl LocalisationTrait for IcuError {
                     PlaceholderValue::LocalisationData(message),
                 );
                 LocalisationData {
-                    component: "i18n_localiser".to_string(),
+                    collection: "i18n_localiser".to_string(),
                     identifier: "error_format_enum".to_string(),
                     values: Some(values),
                 }
             }
             IcuError::Syntax => {
                 let message = LocalisationData {
-                    component: "i18n_icu".to_string(),
+                    collection: "i18n_icu".to_string(),
                     identifier: "syntax".to_string(),
                     values: None,
                 };
@@ -162,14 +166,14 @@ impl LocalisationTrait for IcuError {
                     PlaceholderValue::LocalisationData(message),
                 );
                 LocalisationData {
-                    component: "i18n_localiser".to_string(),
+                    collection: "i18n_localiser".to_string(),
                     identifier: "error_format_enum".to_string(),
                     values: Some(values),
                 }
             }
             IcuError::WhiteSpace => {
                 let message = LocalisationData {
-                    component: "i18n_icu".to_string(),
+                    collection: "i18n_icu".to_string(),
                     identifier: "white_space".to_string(),
                     values: None,
                 };
@@ -184,7 +188,7 @@ impl LocalisationTrait for IcuError {
                     PlaceholderValue::LocalisationData(message),
                 );
                 LocalisationData {
-                    component: "i18n_localiser".to_string(),
+                    collection: "i18n_localiser".to_string(),
                     identifier: "error_format_enum".to_string(),
                     values: Some(values),
                 }
@@ -271,7 +275,7 @@ impl LocalisationTrait for LexerError {
         match self {
             LexerError::NoGrammar => {
                 let message = LocalisationData {
-                    component: "i18n_lexer".to_string(),
+                    collection: "i18n_lexer".to_string(),
                     identifier: "no_grammar_syntax".to_string(),
                     values: None,
                 };
@@ -286,14 +290,14 @@ impl LocalisationTrait for LexerError {
                     PlaceholderValue::LocalisationData(message),
                 );
                 LocalisationData {
-                    component: "i18n_localiser".to_string(),
+                    collection: "i18n_localiser".to_string(),
                     identifier: "error_format_enum".to_string(),
                     values: Some(values),
                 }
             }
             LexerError::EmptyString => {
                 let message = LocalisationData {
-                    component: "i18n_lexer".to_string(),
+                    collection: "i18n_lexer".to_string(),
                     identifier: "empty_string".to_string(),
                     values: None,
                 };
@@ -308,7 +312,7 @@ impl LocalisationTrait for LexerError {
                     PlaceholderValue::LocalisationData(message),
                 );
                 LocalisationData {
-                    component: "i18n_localiser".to_string(),
+                    collection: "i18n_localiser".to_string(),
                     identifier: "error_format_enum".to_string(),
                     values: Some(values),
                 }

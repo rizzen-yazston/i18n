@@ -1,105 +1,75 @@
-// This file is part of `i18n_utility-rizzen-yazston` crate. For the terms of use, please see the file
-// called `LICENSE-BSD-3-Clause` at the top level of the `i18n_utility-rizzen-yazston` crate.
+// This file is part of `i18n_utility-rizzen-yazston` crate.
+//
+// For the terms of use, please see the file called `LICENSE-BSD-3-Clause` at
+// the top level of the `i18n_utility-rizzen-yazston` crate.
 
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Default, Debug, Clone, PartialEq)]
 pub enum Direction {
-    TopToBottom,
-    BottomToTop,
-    LeftToRight,
-    RightToLeft,
+    Left,
+    #[default]
+    Right,
+    Up,
+    Down,
 }
 
 impl Direction {
     #[allow(dead_code)]
     fn as_str(&self) -> &str {
         match self {
-            Direction::TopToBottom => "TopToBottom",
-            Direction::BottomToTop => "BottomToTop",
-            Direction::LeftToRight => "LeftToRight",
-            Direction::RightToLeft => "RightToLeft",
+            Direction::Left => "Left",
+            Direction::Right => "Right",
+            Direction::Up => "Up",
+            Direction::Down => "Down",
         }
     }
 }
 
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Default, Debug, Clone, PartialEq)]
 pub enum ScriptDirection {
-    TopToBottomLeftToRight,
-    TopToBottomRightToLeft,
-    BottomToTopLeftToRight,
-    BottomToTopRightToLeft,
-    LeftToRightTopToBottom,
-    LeftToRightBottomToTop,
-    RightToLeftTopToBottom,
-    RightToLeftBottomToTop,
+    #[default]
+    DownRight,
+    DownLeft,
+    UpRight,
+    UpLeft,
+    RightDown,
+    RightUp,
+    LeftDown,
+    LeftUp,
 }
 
 impl ScriptDirection {
     pub fn directions(&self) -> (Direction, Direction) {
         match self {
-            ScriptDirection::TopToBottomLeftToRight => {
-                (Direction::TopToBottom, Direction::LeftToRight)
-            }
-            ScriptDirection::TopToBottomRightToLeft => {
-                (Direction::TopToBottom, Direction::RightToLeft)
-            }
-            ScriptDirection::BottomToTopLeftToRight => {
-                (Direction::BottomToTop, Direction::LeftToRight)
-            }
-            ScriptDirection::BottomToTopRightToLeft => {
-                (Direction::BottomToTop, Direction::RightToLeft)
-            }
-            ScriptDirection::LeftToRightTopToBottom => {
-                (Direction::LeftToRight, Direction::TopToBottom)
-            }
-            ScriptDirection::LeftToRightBottomToTop => {
-                (Direction::LeftToRight, Direction::BottomToTop)
-            }
-            ScriptDirection::RightToLeftTopToBottom => {
-                (Direction::RightToLeft, Direction::TopToBottom)
-            }
-            ScriptDirection::RightToLeftBottomToTop => {
-                (Direction::RightToLeft, Direction::BottomToTop)
-            }
+            ScriptDirection::DownRight => (Direction::Down, Direction::Right),
+            ScriptDirection::DownLeft => (Direction::Down, Direction::Left),
+            ScriptDirection::UpRight => (Direction::Up, Direction::Right),
+            ScriptDirection::UpLeft => (Direction::Up, Direction::Left),
+            ScriptDirection::RightDown => (Direction::Right, Direction::Down),
+            ScriptDirection::RightUp => (Direction::Right, Direction::Up),
+            ScriptDirection::LeftDown => (Direction::Left, Direction::Down),
+            ScriptDirection::LeftUp => (Direction::Left, Direction::Up),
         }
     }
 
     pub fn line(&self) -> Direction {
-        match self {
-            ScriptDirection::TopToBottomLeftToRight => Direction::TopToBottom,
-            ScriptDirection::TopToBottomRightToLeft => Direction::TopToBottom,
-            ScriptDirection::BottomToTopLeftToRight => Direction::BottomToTop,
-            ScriptDirection::BottomToTopRightToLeft => Direction::BottomToTop,
-            ScriptDirection::LeftToRightTopToBottom => Direction::LeftToRight,
-            ScriptDirection::LeftToRightBottomToTop => Direction::LeftToRight,
-            ScriptDirection::RightToLeftTopToBottom => Direction::RightToLeft,
-            ScriptDirection::RightToLeftBottomToTop => Direction::RightToLeft,
-        }
+        self.directions().0
     }
 
     pub fn grapheme(&self) -> Direction {
-        match self {
-            ScriptDirection::TopToBottomLeftToRight => Direction::LeftToRight,
-            ScriptDirection::TopToBottomRightToLeft => Direction::RightToLeft,
-            ScriptDirection::BottomToTopLeftToRight => Direction::LeftToRight,
-            ScriptDirection::BottomToTopRightToLeft => Direction::RightToLeft,
-            ScriptDirection::LeftToRightTopToBottom => Direction::TopToBottom,
-            ScriptDirection::LeftToRightBottomToTop => Direction::BottomToTop,
-            ScriptDirection::RightToLeftTopToBottom => Direction::TopToBottom,
-            ScriptDirection::RightToLeftBottomToTop => Direction::BottomToTop,
-        }
+        self.directions().1
     }
 
     #[allow(dead_code)]
     fn as_str(&self) -> &str {
         match self {
-            ScriptDirection::TopToBottomLeftToRight => "TopToBottomLeftToRight",
-            ScriptDirection::TopToBottomRightToLeft => "TopToBottomRightToLeft",
-            ScriptDirection::BottomToTopLeftToRight => "BottomToTopLeftToRight",
-            ScriptDirection::BottomToTopRightToLeft => "BottomToTopRightToLeft",
-            ScriptDirection::LeftToRightTopToBottom => "LeftToRightTopToBottom",
-            ScriptDirection::LeftToRightBottomToTop => "LeftToRightBottomToTop",
-            ScriptDirection::RightToLeftTopToBottom => "RightToLeftTopToBottom",
-            ScriptDirection::RightToLeftBottomToTop => "RightToLeftBottomToTop",
+            ScriptDirection::DownRight => "DownRight",
+            ScriptDirection::DownLeft => "DownLeft",
+            ScriptDirection::UpRight => "UpRight",
+            ScriptDirection::UpLeft => "UpLeft",
+            ScriptDirection::RightDown => "RightDown",
+            ScriptDirection::RightUp => "RightUp",
+            ScriptDirection::LeftDown => "LeftDown",
+            ScriptDirection::LeftUp => "LeftUp",
         }
     }
 }

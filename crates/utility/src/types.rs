@@ -1,5 +1,7 @@
-// This file is part of `i18n_utility-rizzen-yazston` crate. For the terms of use, please see the file
-// called `LICENSE-BSD-3-Clause` at the top level of the `i18n_utility-rizzen-yazston` crate.
+// This file is part of `i18n_utility-rizzen-yazston` crate.
+//
+// For the terms of use, please see the file called `LICENSE-BSD-3-Clause` at
+// the top level of the `i18n_utility-rizzen-yazston` crate.
 
 use crate::{LanguageTag, TaggedString};
 use fixed_decimal::FixedDecimal;
@@ -13,25 +15,31 @@ use std::rc::Rc as RefCount;
 #[cfg(target_has_atomic = "ptr")]
 use std::sync::Arc as RefCount;
 
-/// A simple data structure containing the data for localisation of an enum or struct.
+/// A simple data structure containing the data for localisation of an enum or
+/// struct.
 ///
-/// `component`: Is the component identifier to use when retrieving a localisation string from a repository,
+/// `collection`: Is the collection identifier to use when retrieving a
+///     localisation string from a repository,
 ///
-/// `identifier`: Is the pattern string identifier to use when retrieving a localisation string from a repository,
+/// `identifier`: Is the pattern string identifier to use when retrieving a
+///     localisation string from a repository,
 ///
-/// `values`: Is the values to be used when localisation is carried out. A value of `None` indicates a literal string
-/// is being used.
+/// `values`: Is the values to be used when localisation is carried out. A value
+///     of `None` indicates a literal string is being used.
 #[derive(Debug, Clone)]
 pub struct LocalisationData {
-    pub component: String,
+    pub collection: String,
     pub identifier: String,
     pub values: Option<HashMap<String, PlaceholderValue>>,
 }
 
-/// An enum consists of a selection of Rust primitives, ICU4X types, and [`TaggedString`] for messages.
+/// An enum consists of a selection of Rust primitives, ICU4X types, and
+/// [`TaggedString`] for messages.
+///
 /// The following are types are available:
 ///
-/// * String( [`String`] ): Can also be used for date (ISO format), time (ISO format), fixed decimal,
+/// * String( [`String`] ): Can also be used for date (ISO format), time (ISO
+///     format), fixed decimal,
 ///
 /// * Integer( [`i128`] ),
 ///
@@ -49,7 +57,8 @@ pub struct LocalisationData {
 ///
 /// * Time( [`Time`] ),
 ///
-/// * LocalisationData( [`LocalisationData`] ): Indicates there is an inner localisation string.
+/// * LocalisationData( [`LocalisationData`] ): Indicates there is an inner
+///     localisation string.
 #[derive(Debug, Clone)]
 pub enum PlaceholderValue {
     String(String), // Can also be used for date (ISO format), time (ISO format), fixed decimal.

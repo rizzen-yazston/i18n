@@ -1,5 +1,7 @@
-// This file is part of `i18n_localiser-rizzen-yazston` crate. For the terms of use, please see the file
-// called `LICENSE-BSD-3-Clause` at the top level of the `i18n_localiser-rizzen-yazston` crate.
+// This file is part of `i18n_localiser-rizzen-yazston` crate.
+//
+// For the terms of use, please see the file called `LICENSE-BSD-3-Clause` at
+// the top level of the `i18n_localiser-rizzen-yazston` crate.
 
 //! Testing `Localiser`.
 
@@ -36,7 +38,7 @@ fn format() -> Result<(), Box<dyn Error>> {
     )?;
     let mut values = HashMap::<String, PlaceholderValue>::new();
     values.insert(
-        "component".to_string(),
+        "collection".to_string(),
         PlaceholderValue::String("i18n_localiser".to_string()),
     );
     values.insert(
@@ -61,8 +63,8 @@ fn format() -> Result<(), Box<dyn Error>> {
     )?;
     assert_eq!(
         lstring.0.as_str(),
-        "No string was found for the component ‘i18n_localiser’ with identifier ‘string_not_found’ for the language \
-        tag ‘en-ZA’. Fallback was used: True.",
+        "No string was found for the collection ‘i18n_localiser’ with identifier \
+        ‘string_not_found’ for the language tag ‘en-ZA’. Fallback was used: True.",
         "Check placeholder values."
     );
     Ok(())
@@ -86,7 +88,7 @@ fn format_with_defaults() -> Result<(), Box<dyn Error>> {
     )?;
     let mut values = HashMap::<String, PlaceholderValue>::new();
     values.insert(
-        "component".to_string(),
+        "collection".to_string(),
         PlaceholderValue::String("i18n_localiser".to_string()),
     );
     values.insert(
@@ -96,8 +98,8 @@ fn format_with_defaults() -> Result<(), Box<dyn Error>> {
     let lstring = localiser.format_with_defaults("i18n_localiser", "cache_entry", &values)?;
     assert_eq!(
         lstring.0.as_str(),
-        "Unable to get the string for the component ‘i18n_localiser’ with the identifier ‘cache_entry’ as the cache \
-        entry requires values for formatting.",
+        "Unable to get the string for the collection ‘i18n_localiser’ with the identifier \
+        ‘cache_entry’ as the cache entry requires values for formatting.",
         "Check placeholder values."
     );
     Ok(())
@@ -128,8 +130,8 @@ fn literal() -> Result<(), Box<dyn Error>> {
     )?;
     assert_eq!(
         lstring.0.as_str(),
-        "Unable to get the string for the component ‘{component}’ with the identifier ‘{identifier}’ as the cache \
-        entry requires values for formatting.",
+        "Unable to get the string for the collection ‘{collection}’ with the identifier \
+        ‘{identifier}’ as the cache entry requires values for formatting.",
         "Check placeholder values."
     );
     Ok(())
@@ -154,8 +156,8 @@ fn literal_with_defaults() -> Result<(), Box<dyn Error>> {
     let lstring = localiser.literal_with_defaults("i18n_localiser", "cache_entry")?;
     assert_eq!(
         lstring.0.as_str(),
-        "Unable to get the string for the component ‘{component}’ with the identifier ‘{identifier}’ as the cache \
-        entry requires values for formatting.",
+        "Unable to get the string for the collection ‘{collection}’ with the identifier \
+        ‘{identifier}’ as the cache entry requires values for formatting.",
         "Check placeholder values."
     );
     Ok(())
@@ -180,7 +182,7 @@ fn format_localisation_data() -> Result<(), Box<dyn Error>> {
     let language = language_tag_registry.tag("en-ZA").unwrap();
     let mut values = HashMap::<String, PlaceholderValue>::new();
     values.insert(
-        "component".to_string(),
+        "collection".to_string(),
         PlaceholderValue::String("i18n_localiser".to_string()),
     );
     values.insert(
@@ -196,15 +198,15 @@ fn format_localisation_data() -> Result<(), Box<dyn Error>> {
         PlaceholderValue::String("true".to_string()),
     );
     let data = LocalisationData {
-        component: "i18n_localiser".to_string(),
+        collection: "i18n_localiser".to_string(),
         identifier: "string_not_found".to_string(),
         values: Some(values),
     };
     let lstring = localiser.format_localisation_data(&data, &language, None, None)?;
     assert_eq!(
         lstring.0.as_str(),
-        "No string was found for the component ‘i18n_localiser’ with identifier ‘string_not_found’ for the language \
-        tag ‘en-ZA’. Fallback was used: True.",
+        "No string was found for the collection ‘i18n_localiser’ with identifier \
+        ‘string_not_found’ for the language tag ‘en-ZA’. Fallback was used: True.",
         "Check placeholder values."
     );
     Ok(())
@@ -228,7 +230,7 @@ fn format_localisation_data_with_defaults() -> Result<(), Box<dyn Error>> {
     )?;
     let mut values = HashMap::<String, PlaceholderValue>::new();
     values.insert(
-        "component".to_string(),
+        "collection".to_string(),
         PlaceholderValue::String("i18n_localiser".to_string()),
     );
     values.insert(
@@ -244,15 +246,15 @@ fn format_localisation_data_with_defaults() -> Result<(), Box<dyn Error>> {
         PlaceholderValue::String("true".to_string()),
     );
     let data = LocalisationData {
-        component: "i18n_localiser".to_string(),
+        collection: "i18n_localiser".to_string(),
         identifier: "string_not_found".to_string(),
         values: Some(values),
     };
     let lstring = localiser.format_localisation_data_with_defaults(&data)?;
     assert_eq!(
         lstring.0.as_str(),
-        "No string was found for the component ‘i18n_localiser’ with identifier ‘string_not_found’ for the language \
-        tag ‘en-ZA’. Fallback was used: True.",
+        "No string was found for the collection ‘i18n_localiser’ with identifier \
+        ‘string_not_found’ for the language tag ‘en-ZA’. Fallback was used: True.",
         "Check placeholder values."
     );
     Ok(())
@@ -286,8 +288,8 @@ fn format_error() -> Result<(), Box<dyn Error>> {
         .unwrap();
     assert_eq!(
         lstring.0.as_str(),
-        "LocaliserError::StringNotFound: ‘No string was found for the component ‘application’ with identifier \
-        ‘not_exists’ for the language tag ‘en-ZA’. Fallback was used: False.’.",
+        "LocaliserError::StringNotFound: ‘No string was found for the collection ‘application’ \
+        with identifier ‘not_exists’ for the language tag ‘en-ZA’. Fallback was used: False.’.",
         "Check placeholder values."
     );
     Ok(())
@@ -319,8 +321,8 @@ fn format_error_with_defaults() -> Result<(), Box<dyn Error>> {
     let lstring = localiser.format_error_with_defaults(&error).unwrap();
     assert_eq!(
         lstring.0.as_str(),
-        "LocaliserError::StringNotFound: ‘No string was found for the component ‘application’ with identifier \
-        ‘not_exists’ for the language tag ‘en-ZA’. Fallback was used: False.’.",
+        "LocaliserError::StringNotFound: ‘No string was found for the collection ‘application’ \
+        with identifier ‘not_exists’ for the language tag ‘en-ZA’. Fallback was used: False.’.",
         "Check placeholder values."
     );
     Ok(())

@@ -1,5 +1,7 @@
-# This file is part of `rust-i18n` project. For the terms of use, please see the file
-# called `LICENSE-BSD-3-Clause` at the top level of the `rust-i18n` project's Git repository.
+# This file is part of `rust-i18n` project.
+#
+# For the terms of use, please see the file called `LICENSE-BSD-3-Clause` at
+# the top level of the `rust-i18n` project's Git repository.
 
 [workspace]
 resolver = "2"
@@ -75,3 +77,4 @@ fixed_decimal = { version = "0.5.6", default-features = false, features = [ "ryu
 log = { version = "0.4.22", default-features = false }
 os_info = { version = "3.8.2", default-features = false }
 rusqlite = { version = "0.32.1", default-features = false }
+phf = { version = "0.11.3", features = ["macros"] } # Used for static hashmaps

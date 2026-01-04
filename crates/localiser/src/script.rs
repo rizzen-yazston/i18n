@@ -1,5 +1,7 @@
-// This file is part of `i18n_utility-rizzen-yazston` crate. For the terms of use, please see the file
-// called `LICENSE-BSD-3-Clause` at the top level of the `i18n_utility-rizzen-yazston` crate.
+// This file is part of `i18n_utility-rizzen-yazston` crate.
+//
+// For the terms of use, please see the file called `LICENSE-BSD-3-Clause` at
+// the top level of the `i18n_utility-rizzen-yazston` crate.
 
 use i18n_utility::{Category, ScriptData, ScriptDirection};
 use std::collections::HashMap;
@@ -15,7 +17,7 @@ impl DataProvider {
             "Adlm".to_string(),
             ScriptData {
                 category: Category::Alphabetic,
-                directions: vec![ScriptDirection::TopToBottomRightToLeft],
+                directions: vec![ScriptDirection::DownLeft],
                 historic: false,
             },
         );
@@ -23,7 +25,7 @@ impl DataProvider {
             "Aghb".to_string(),
             ScriptData {
                 category: Category::Alphabetic,
-                directions: vec![ScriptDirection::TopToBottomLeftToRight],
+                directions: vec![ScriptDirection::DownRight],
                 historic: true,
             },
         );
@@ -31,7 +33,7 @@ impl DataProvider {
             "Ahom".to_string(),
             ScriptData {
                 category: Category::Abugida,
-                directions: vec![ScriptDirection::TopToBottomLeftToRight],
+                directions: vec![ScriptDirection::DownRight],
                 historic: true,
             },
         );
@@ -39,7 +41,7 @@ impl DataProvider {
             "Arab".to_string(),
             ScriptData {
                 category: Category::Abjad,
-                directions: vec![ScriptDirection::TopToBottomRightToLeft],
+                directions: vec![ScriptDirection::DownLeft],
                 historic: false,
             },
         );
@@ -47,7 +49,7 @@ impl DataProvider {
             "Armi".to_string(),
             ScriptData {
                 category: Category::Abjad,
-                directions: vec![ScriptDirection::TopToBottomRightToLeft],
+                directions: vec![ScriptDirection::DownLeft],
                 historic: true,
             },
         );
@@ -55,7 +57,7 @@ impl DataProvider {
             "Armn".to_string(),
             ScriptData {
                 category: Category::Alphabetic,
-                directions: vec![ScriptDirection::TopToBottomRightToLeft],
+                directions: vec![ScriptDirection::DownLeft],
                 historic: false,
             },
         );
@@ -63,7 +65,7 @@ impl DataProvider {
             "Avst".to_string(),
             ScriptData {
                 category: Category::Alphabetic,
-                directions: vec![ScriptDirection::TopToBottomRightToLeft],
+                directions: vec![ScriptDirection::DownLeft],
                 historic: true,
             },
         );
@@ -71,7 +73,7 @@ impl DataProvider {
             "Bali".to_string(),
             ScriptData {
                 category: Category::Abugida,
-                directions: vec![ScriptDirection::TopToBottomLeftToRight],
+                directions: vec![ScriptDirection::DownRight],
                 historic: false,
             },
         );
@@ -79,7 +81,7 @@ impl DataProvider {
             "Bamu".to_string(),
             ScriptData {
                 category: Category::Syllabic,
-                directions: vec![ScriptDirection::TopToBottomLeftToRight],
+                directions: vec![ScriptDirection::DownRight],
                 historic: false,
             },
         );
@@ -87,7 +89,7 @@ impl DataProvider {
             "Bass".to_string(),
             ScriptData {
                 category: Category::Alphabetic,
-                directions: vec![ScriptDirection::TopToBottomLeftToRight],
+                directions: vec![ScriptDirection::DownRight],
                 historic: true,
             },
         );
@@ -95,7 +97,7 @@ impl DataProvider {
             "Batk".to_string(),
             ScriptData {
                 category: Category::Abugida,
-                directions: vec![ScriptDirection::TopToBottomLeftToRight],
+                directions: vec![ScriptDirection::DownRight],
                 historic: false,
             },
         );
@@ -103,7 +105,7 @@ impl DataProvider {
             "Beng".to_string(),
             ScriptData {
                 category: Category::Abugida,
-                directions: vec![ScriptDirection::TopToBottomLeftToRight],
+                directions: vec![ScriptDirection::DownRight],
                 historic: false,
             },
         );
@@ -111,7 +113,7 @@ impl DataProvider {
             "Bhks".to_string(),
             ScriptData {
                 category: Category::Abugida,
-                directions: vec![ScriptDirection::TopToBottomLeftToRight],
+                directions: vec![ScriptDirection::DownRight],
                 historic: true,
             },
         );
@@ -119,10 +121,7 @@ impl DataProvider {
             "Bopo".to_string(),
             ScriptData {
                 category: Category::Alphabetic,
-                directions: vec![
-                    ScriptDirection::TopToBottomLeftToRight,
-                    ScriptDirection::TopToBottomRightToLeft,
-                ],
+                directions: vec![ScriptDirection::DownRight, ScriptDirection::DownLeft],
                 historic: false,
             },
         );
@@ -130,7 +129,7 @@ impl DataProvider {
             "Brah".to_string(),
             ScriptData {
                 category: Category::Abugida,
-                directions: vec![ScriptDirection::TopToBottomLeftToRight],
+                directions: vec![ScriptDirection::DownRight],
                 historic: true,
             },
         );
@@ -138,7 +137,7 @@ impl DataProvider {
             "Brai".to_string(),
             ScriptData {
                 category: Category::Alphabetic,
-                directions: vec![ScriptDirection::TopToBottomLeftToRight],
+                directions: vec![ScriptDirection::DownRight],
                 historic: false,
             },
         );
@@ -146,7 +145,7 @@ impl DataProvider {
             "Bugi".to_string(),
             ScriptData {
                 category: Category::Abugida,
-                directions: vec![ScriptDirection::TopToBottomLeftToRight],
+                directions: vec![ScriptDirection::DownRight],
                 historic: false,
             },
         );
@@ -154,7 +153,7 @@ impl DataProvider {
             "Buhd".to_string(),
             ScriptData {
                 category: Category::Abugida,
-                directions: vec![ScriptDirection::TopToBottomLeftToRight],
+                directions: vec![ScriptDirection::DownRight],
                 historic: false,
             },
         );
@@ -162,7 +161,7 @@ impl DataProvider {
             "Cakm".to_string(),
             ScriptData {
                 category: Category::Abugida,
-                directions: vec![ScriptDirection::TopToBottomLeftToRight],
+                directions: vec![ScriptDirection::DownRight],
                 historic: false,
             },
         );
@@ -170,7 +169,7 @@ impl DataProvider {
             "Cans".to_string(),
             ScriptData {
                 category: Category::Abugida,
-                directions: vec![ScriptDirection::TopToBottomLeftToRight],
+                directions: vec![ScriptDirection::DownRight],
                 historic: false,
             },
         );
@@ -178,10 +177,7 @@ impl DataProvider {
             "Cari".to_string(),
             ScriptData {
                 category: Category::Alphabetic,
-                directions: vec![
-                    ScriptDirection::TopToBottomLeftToRight,
-                    ScriptDirection::TopToBottomRightToLeft,
-                ],
+                directions: vec![ScriptDirection::DownRight, ScriptDirection::DownLeft],
                 historic: true,
             },
         );
@@ -189,7 +185,7 @@ impl DataProvider {
             "Cham".to_string(),
             ScriptData {
                 category: Category::Abugida,
-                directions: vec![ScriptDirection::TopToBottomLeftToRight],
+                directions: vec![ScriptDirection::DownRight],
                 historic: false,
             },
         );
@@ -197,7 +193,7 @@ impl DataProvider {
             "Cher".to_string(),
             ScriptData {
                 category: Category::Syllabic,
-                directions: vec![ScriptDirection::TopToBottomLeftToRight],
+                directions: vec![ScriptDirection::DownRight],
                 historic: false,
             },
         );
@@ -205,7 +201,7 @@ impl DataProvider {
             "Chrs".to_string(),
             ScriptData {
                 category: Category::Abjad,
-                directions: vec![ScriptDirection::TopToBottomRightToLeft],
+                directions: vec![ScriptDirection::DownLeft],
                 historic: true,
             },
         );
@@ -213,7 +209,7 @@ impl DataProvider {
             "Copt".to_string(),
             ScriptData {
                 category: Category::Alphabetic,
-                directions: vec![ScriptDirection::TopToBottomLeftToRight],
+                directions: vec![ScriptDirection::DownRight],
                 historic: true,
             },
         );
@@ -221,7 +217,7 @@ impl DataProvider {
             "Cpmn".to_string(),
             ScriptData {
                 category: Category::Syllabic,
-                directions: vec![ScriptDirection::TopToBottomLeftToRight],
+                directions: vec![ScriptDirection::DownRight],
                 historic: true,
             },
         );
@@ -229,7 +225,7 @@ impl DataProvider {
             "Cprt".to_string(),
             ScriptData {
                 category: Category::Syllabic,
-                directions: vec![ScriptDirection::TopToBottomRightToLeft],
+                directions: vec![ScriptDirection::DownLeft],
                 historic: true,
             },
         );
@@ -237,7 +233,7 @@ impl DataProvider {
             "Cyrl".to_string(),
             ScriptData {
                 category: Category::Alphabetic,
-                directions: vec![ScriptDirection::TopToBottomLeftToRight],
+                directions: vec![ScriptDirection::DownRight],
                 historic: false,
             },
         );
@@ -245,7 +241,7 @@ impl DataProvider {
             "Cyrs".to_string(),
             ScriptData {
                 category: Category::Alphabetic,
-                directions: vec![ScriptDirection::TopToBottomLeftToRight],
+                directions: vec![ScriptDirection::DownRight],
                 historic: false,
             },
         );
@@ -253,7 +249,7 @@ impl DataProvider {
             "Deva".to_string(),
             ScriptData {
                 category: Category::Abugida,
-                directions: vec![ScriptDirection::TopToBottomLeftToRight],
+                directions: vec![ScriptDirection::DownRight],
                 historic: false,
             },
         );
@@ -261,7 +257,7 @@ impl DataProvider {
             "Diak".to_string(),
             ScriptData {
                 category: Category::Abugida,
-                directions: vec![ScriptDirection::TopToBottomLeftToRight],
+                directions: vec![ScriptDirection::DownRight],
                 historic: true,
             },
         );
@@ -269,7 +265,7 @@ impl DataProvider {
             "Dogr".to_string(),
             ScriptData {
                 category: Category::Abugida,
-                directions: vec![ScriptDirection::TopToBottomLeftToRight],
+                directions: vec![ScriptDirection::DownRight],
                 historic: true,
             },
         );
@@ -277,7 +273,7 @@ impl DataProvider {
             "Dsrt".to_string(),
             ScriptData {
                 category: Category::Alphabetic,
-                directions: vec![ScriptDirection::TopToBottomLeftToRight],
+                directions: vec![ScriptDirection::DownRight],
                 historic: false,
             },
         );
@@ -285,7 +281,7 @@ impl DataProvider {
             "Dupl".to_string(),
             ScriptData {
                 category: Category::Special,
-                directions: vec![ScriptDirection::TopToBottomLeftToRight],
+                directions: vec![ScriptDirection::DownRight],
                 historic: false,
             },
         );
@@ -294,8 +290,8 @@ impl DataProvider {
             ScriptData {
                 category: Category::Logographic,
                 directions: vec![
-                    ScriptDirection::TopToBottomLeftToRight,
-                    ScriptDirection::TopToBottomRightToLeft, // Boustrophedon
+                    ScriptDirection::DownRight,
+                    ScriptDirection::DownLeft, // Boustrophedon
                 ],
                 historic: true,
             },
@@ -304,7 +300,7 @@ impl DataProvider {
             "Elba".to_string(),
             ScriptData {
                 category: Category::Alphabetic,
-                directions: vec![ScriptDirection::TopToBottomLeftToRight],
+                directions: vec![ScriptDirection::DownRight],
                 historic: true,
             },
         );
@@ -312,7 +308,7 @@ impl DataProvider {
             "Elym".to_string(),
             ScriptData {
                 category: Category::Abjad,
-                directions: vec![ScriptDirection::TopToBottomRightToLeft],
+                directions: vec![ScriptDirection::DownLeft],
                 historic: true,
             },
         );
@@ -320,7 +316,7 @@ impl DataProvider {
             "Ethi".to_string(),
             ScriptData {
                 category: Category::Abugida,
-                directions: vec![ScriptDirection::TopToBottomLeftToRight],
+                directions: vec![ScriptDirection::DownRight],
                 historic: true,
             },
         );
@@ -328,7 +324,7 @@ impl DataProvider {
             "Gara".to_string(),
             ScriptData {
                 category: Category::Alphabetic,
-                directions: vec![ScriptDirection::TopToBottomRightToLeft],
+                directions: vec![ScriptDirection::DownLeft],
                 historic: false,
             },
         );
@@ -336,7 +332,7 @@ impl DataProvider {
             "Geok".to_string(),
             ScriptData {
                 category: Category::Alphabetic,
-                directions: vec![ScriptDirection::TopToBottomLeftToRight],
+                directions: vec![ScriptDirection::DownRight],
                 historic: false,
             },
         );
@@ -344,7 +340,7 @@ impl DataProvider {
             "Geor".to_string(),
             ScriptData {
                 category: Category::Alphabetic,
-                directions: vec![ScriptDirection::TopToBottomLeftToRight],
+                directions: vec![ScriptDirection::DownRight],
                 historic: false,
             },
         );
@@ -352,7 +348,7 @@ impl DataProvider {
             "Glag".to_string(),
             ScriptData {
                 category: Category::Alphabetic,
-                directions: vec![ScriptDirection::TopToBottomLeftToRight],
+                directions: vec![ScriptDirection::DownRight],
                 historic: true,
             },
         );
@@ -360,7 +356,7 @@ impl DataProvider {
             "Gong".to_string(),
             ScriptData {
                 category: Category::Abugida,
-                directions: vec![ScriptDirection::TopToBottomLeftToRight],
+                directions: vec![ScriptDirection::DownRight],
                 historic: false,
             },
         );
@@ -368,7 +364,7 @@ impl DataProvider {
             "Gonm".to_string(),
             ScriptData {
                 category: Category::Abugida,
-                directions: vec![ScriptDirection::TopToBottomLeftToRight],
+                directions: vec![ScriptDirection::DownRight],
                 historic: false,
             },
         );
@@ -376,7 +372,7 @@ impl DataProvider {
             "Goth".to_string(),
             ScriptData {
                 category: Category::Alphabetic,
-                directions: vec![ScriptDirection::TopToBottomLeftToRight],
+                directions: vec![ScriptDirection::DownRight],
                 historic: true,
             },
         );
@@ -384,7 +380,7 @@ impl DataProvider {
             "Gran".to_string(),
             ScriptData {
                 category: Category::Abugida,
-                directions: vec![ScriptDirection::TopToBottomLeftToRight],
+                directions: vec![ScriptDirection::DownRight],
                 historic: false,
             },
         );
@@ -393,8 +389,8 @@ impl DataProvider {
             ScriptData {
                 category: Category::Alphabetic,
                 directions: vec![
-                    ScriptDirection::TopToBottomLeftToRight,
-                    ScriptDirection::TopToBottomRightToLeft, // Boustrophedon
+                    ScriptDirection::DownRight,
+                    ScriptDirection::DownLeft, // Boustrophedon
                 ],
                 historic: false,
             },
@@ -403,7 +399,7 @@ impl DataProvider {
             "Gujr".to_string(),
             ScriptData {
                 category: Category::Abugida,
-                directions: vec![ScriptDirection::TopToBottomLeftToRight],
+                directions: vec![ScriptDirection::DownRight],
                 historic: false,
             },
         );
@@ -411,7 +407,7 @@ impl DataProvider {
             "Gukn".to_string(),
             ScriptData {
                 category: Category::Abugida,
-                directions: vec![ScriptDirection::TopToBottomLeftToRight],
+                directions: vec![ScriptDirection::DownRight],
                 historic: false,
             },
         );
@@ -419,7 +415,7 @@ impl DataProvider {
             "Guru".to_string(),
             ScriptData {
                 category: Category::Abugida,
-                directions: vec![ScriptDirection::TopToBottomLeftToRight],
+                directions: vec![ScriptDirection::DownRight],
                 historic: false,
             },
         );
@@ -428,10 +424,10 @@ impl DataProvider {
             ScriptData {
                 category: Category::Logographic,
                 directions: vec![
-                    ScriptDirection::TopToBottomLeftToRight,
-                    ScriptDirection::TopToBottomRightToLeft,
-                    ScriptDirection::RightToLeftTopToBottom,
-                    ScriptDirection::LeftToRightTopToBottom,
+                    ScriptDirection::DownRight,
+                    ScriptDirection::DownLeft,
+                    ScriptDirection::LeftDown,
+                    ScriptDirection::RightDown,
                 ],
                 historic: false,
             },
@@ -441,9 +437,9 @@ impl DataProvider {
             ScriptData {
                 category: Category::Alphabetic,
                 directions: vec![
-                    ScriptDirection::RightToLeftTopToBottom,
-                    ScriptDirection::TopToBottomLeftToRight,
-                    ScriptDirection::LeftToRightTopToBottom, // Historical
+                    ScriptDirection::LeftDown,
+                    ScriptDirection::DownRight,
+                    ScriptDirection::RightDown, // Historical
                 ],
                 historic: false,
             },
@@ -452,10 +448,7 @@ impl DataProvider {
             "Hani".to_string(),
             ScriptData {
                 category: Category::Logographic,
-                directions: vec![
-                    ScriptDirection::RightToLeftTopToBottom,
-                    ScriptDirection::TopToBottomLeftToRight,
-                ],
+                directions: vec![ScriptDirection::LeftDown, ScriptDirection::DownRight],
                 historic: false,
             },
         );
@@ -464,9 +457,9 @@ impl DataProvider {
             ScriptData {
                 category: Category::Abugida,
                 directions: vec![
-                    ScriptDirection::BottomToTopLeftToRight,
-                    ScriptDirection::BottomToTopRightToLeft,
-                    ScriptDirection::TopToBottomLeftToRight,
+                    ScriptDirection::UpRight,
+                    ScriptDirection::UpLeft,
+                    ScriptDirection::DownRight,
                 ],
                 historic: false,
             },
@@ -475,10 +468,7 @@ impl DataProvider {
             "Hans".to_string(),
             ScriptData {
                 category: Category::Logographic,
-                directions: vec![
-                    ScriptDirection::RightToLeftTopToBottom,
-                    ScriptDirection::TopToBottomLeftToRight,
-                ],
+                directions: vec![ScriptDirection::LeftDown, ScriptDirection::DownRight],
                 historic: false,
             },
         );
@@ -486,10 +476,7 @@ impl DataProvider {
             "Hant".to_string(),
             ScriptData {
                 category: Category::Logographic,
-                directions: vec![
-                    ScriptDirection::RightToLeftTopToBottom,
-                    ScriptDirection::TopToBottomLeftToRight,
-                ],
+                directions: vec![ScriptDirection::LeftDown, ScriptDirection::DownRight],
                 historic: false,
             },
         );
@@ -497,7 +484,7 @@ impl DataProvider {
             "Hatr".to_string(),
             ScriptData {
                 category: Category::Abjad,
-                directions: vec![ScriptDirection::TopToBottomRightToLeft],
+                directions: vec![ScriptDirection::DownLeft],
                 historic: true,
             },
         );
@@ -505,7 +492,7 @@ impl DataProvider {
             "Hebr".to_string(),
             ScriptData {
                 category: Category::Abjad,
-                directions: vec![ScriptDirection::TopToBottomRightToLeft],
+                directions: vec![ScriptDirection::DownLeft],
                 historic: false,
             },
         );
@@ -513,10 +500,7 @@ impl DataProvider {
             "Hira".to_string(),
             ScriptData {
                 category: Category::Syllabic,
-                directions: vec![
-                    ScriptDirection::RightToLeftTopToBottom,
-                    ScriptDirection::TopToBottomLeftToRight,
-                ],
+                directions: vec![ScriptDirection::LeftDown, ScriptDirection::DownRight],
                 historic: false,
             },
         );
@@ -525,9 +509,9 @@ impl DataProvider {
             ScriptData {
                 category: Category::Logographic,
                 directions: vec![
-                    ScriptDirection::TopToBottomLeftToRight,
-                    ScriptDirection::TopToBottomRightToLeft, // Boustrophedon
-                    ScriptDirection::LeftToRightTopToBottom, // Monuments
+                    ScriptDirection::DownRight,
+                    ScriptDirection::DownLeft,  // Boustrophedon
+                    ScriptDirection::RightDown, // Monuments
                 ],
                 historic: true,
             },
@@ -536,7 +520,7 @@ impl DataProvider {
             "Hmng".to_string(),
             ScriptData {
                 category: Category::Syllabic,
-                directions: vec![ScriptDirection::TopToBottomLeftToRight],
+                directions: vec![ScriptDirection::DownRight],
                 historic: false,
             },
         );
@@ -544,7 +528,7 @@ impl DataProvider {
             "Hmnp".to_string(),
             ScriptData {
                 category: Category::Syllabic,
-                directions: vec![ScriptDirection::TopToBottomLeftToRight],
+                directions: vec![ScriptDirection::DownRight],
                 historic: false,
             },
         );
@@ -552,10 +536,7 @@ impl DataProvider {
             "Hikt".to_string(),
             ScriptData {
                 category: Category::Syllabic,
-                directions: vec![
-                    ScriptDirection::RightToLeftTopToBottom,
-                    ScriptDirection::TopToBottomLeftToRight,
-                ],
+                directions: vec![ScriptDirection::LeftDown, ScriptDirection::DownRight],
                 historic: false,
             },
         );
@@ -563,7 +544,7 @@ impl DataProvider {
             "Hung".to_string(),
             ScriptData {
                 category: Category::Alphabetic,
-                directions: vec![ScriptDirection::TopToBottomRightToLeft],
+                directions: vec![ScriptDirection::DownLeft],
                 historic: true,
             },
         );
@@ -571,10 +552,7 @@ impl DataProvider {
             "Ital".to_string(),
             ScriptData {
                 category: Category::Alphabetic,
-                directions: vec![
-                    ScriptDirection::TopToBottomRightToLeft,
-                    ScriptDirection::TopToBottomLeftToRight,
-                ],
+                directions: vec![ScriptDirection::DownLeft, ScriptDirection::DownRight],
                 historic: true,
             },
         );
@@ -582,10 +560,7 @@ impl DataProvider {
             "Jamo".to_string(),
             ScriptData {
                 category: Category::Alphabetic,
-                directions: vec![
-                    ScriptDirection::RightToLeftTopToBottom,
-                    ScriptDirection::TopToBottomLeftToRight,
-                ],
+                directions: vec![ScriptDirection::LeftDown, ScriptDirection::DownRight],
                 historic: false,
             },
         );
@@ -593,7 +568,7 @@ impl DataProvider {
             "Java".to_string(),
             ScriptData {
                 category: Category::Abugida,
-                directions: vec![ScriptDirection::TopToBottomLeftToRight],
+                directions: vec![ScriptDirection::DownRight],
                 historic: false,
             },
         );
@@ -601,10 +576,7 @@ impl DataProvider {
             "Jpan".to_string(),
             ScriptData {
                 category: Category::Syllabic,
-                directions: vec![
-                    ScriptDirection::RightToLeftTopToBottom,
-                    ScriptDirection::TopToBottomLeftToRight,
-                ],
+                directions: vec![ScriptDirection::LeftDown, ScriptDirection::DownRight],
                 historic: false,
             },
         );
@@ -612,7 +584,7 @@ impl DataProvider {
             "Kali".to_string(),
             ScriptData {
                 category: Category::Alphabetic,
-                directions: vec![ScriptDirection::TopToBottomLeftToRight],
+                directions: vec![ScriptDirection::DownRight],
                 historic: false,
             },
         );
@@ -620,10 +592,7 @@ impl DataProvider {
             "Kana".to_string(),
             ScriptData {
                 category: Category::Syllabic,
-                directions: vec![
-                    ScriptDirection::RightToLeftTopToBottom,
-                    ScriptDirection::TopToBottomLeftToRight,
-                ],
+                directions: vec![ScriptDirection::LeftDown, ScriptDirection::DownRight],
                 historic: false,
             },
         );
@@ -631,7 +600,7 @@ impl DataProvider {
             "Kawi".to_string(),
             ScriptData {
                 category: Category::Abugida,
-                directions: vec![ScriptDirection::TopToBottomLeftToRight],
+                directions: vec![ScriptDirection::DownRight],
                 historic: true,
             },
         );
@@ -639,7 +608,7 @@ impl DataProvider {
             "Khar".to_string(),
             ScriptData {
                 category: Category::Abugida,
-                directions: vec![ScriptDirection::TopToBottomRightToLeft],
+                directions: vec![ScriptDirection::DownLeft],
                 historic: true,
             },
         );
@@ -647,7 +616,7 @@ impl DataProvider {
             "Khmr".to_string(),
             ScriptData {
                 category: Category::Abugida,
-                directions: vec![ScriptDirection::TopToBottomLeftToRight],
+                directions: vec![ScriptDirection::DownRight],
                 historic: false,
             },
         );
@@ -655,7 +624,7 @@ impl DataProvider {
             "Khoj".to_string(),
             ScriptData {
                 category: Category::Abugida,
-                directions: vec![ScriptDirection::TopToBottomRightToLeft],
+                directions: vec![ScriptDirection::DownLeft],
                 historic: true,
             },
         );
@@ -663,7 +632,7 @@ impl DataProvider {
             "Kits".to_string(),
             ScriptData {
                 category: Category::Logographic,
-                directions: vec![ScriptDirection::RightToLeftTopToBottom],
+                directions: vec![ScriptDirection::LeftDown],
                 historic: true,
             },
         );
@@ -671,7 +640,7 @@ impl DataProvider {
             "Knda".to_string(),
             ScriptData {
                 category: Category::Abugida,
-                directions: vec![ScriptDirection::TopToBottomRightToLeft],
+                directions: vec![ScriptDirection::DownLeft],
                 historic: true,
             },
         );
@@ -680,9 +649,9 @@ impl DataProvider {
             ScriptData {
                 category: Category::Alphabetic,
                 directions: vec![
-                    ScriptDirection::RightToLeftTopToBottom,
-                    ScriptDirection::TopToBottomLeftToRight,
-                    ScriptDirection::LeftToRightTopToBottom, // Historical
+                    ScriptDirection::LeftDown,
+                    ScriptDirection::DownRight,
+                    ScriptDirection::RightDown, // Historical
                 ],
                 historic: false,
             },
@@ -691,7 +660,7 @@ impl DataProvider {
             "Krai".to_string(),
             ScriptData {
                 category: Category::Abugida,
-                directions: vec![ScriptDirection::TopToBottomLeftToRight],
+                directions: vec![ScriptDirection::DownRight],
                 historic: false,
             },
         );
@@ -699,7 +668,7 @@ impl DataProvider {
             "Kthi".to_string(),
             ScriptData {
                 category: Category::Abugida,
-                directions: vec![ScriptDirection::TopToBottomRightToLeft],
+                directions: vec![ScriptDirection::DownLeft],
                 historic: true,
             },
         );
@@ -707,7 +676,7 @@ impl DataProvider {
             "Lana".to_string(),
             ScriptData {
                 category: Category::Abugida,
-                directions: vec![ScriptDirection::TopToBottomLeftToRight],
+                directions: vec![ScriptDirection::DownRight],
                 historic: false,
             },
         );
@@ -715,7 +684,7 @@ impl DataProvider {
             "Laoo".to_string(),
             ScriptData {
                 category: Category::Abugida,
-                directions: vec![ScriptDirection::TopToBottomLeftToRight],
+                directions: vec![ScriptDirection::DownRight],
                 historic: false,
             },
         );
@@ -723,7 +692,7 @@ impl DataProvider {
             "Latf".to_string(),
             ScriptData {
                 category: Category::Alphabetic,
-                directions: vec![ScriptDirection::TopToBottomLeftToRight],
+                directions: vec![ScriptDirection::DownRight],
                 historic: false,
             },
         );
@@ -731,7 +700,7 @@ impl DataProvider {
             "Latg".to_string(),
             ScriptData {
                 category: Category::Alphabetic,
-                directions: vec![ScriptDirection::TopToBottomLeftToRight],
+                directions: vec![ScriptDirection::DownRight],
                 historic: false,
             },
         );
@@ -739,7 +708,7 @@ impl DataProvider {
             "Latn".to_string(),
             ScriptData {
                 category: Category::Alphabetic,
-                directions: vec![ScriptDirection::TopToBottomLeftToRight],
+                directions: vec![ScriptDirection::DownRight],
                 historic: false,
             },
         );
@@ -747,7 +716,7 @@ impl DataProvider {
             "Lepc".to_string(),
             ScriptData {
                 category: Category::Abugida,
-                directions: vec![ScriptDirection::TopToBottomLeftToRight],
+                directions: vec![ScriptDirection::DownRight],
                 historic: false,
             },
         );
@@ -755,7 +724,7 @@ impl DataProvider {
             "Limb".to_string(),
             ScriptData {
                 category: Category::Abugida,
-                directions: vec![ScriptDirection::TopToBottomLeftToRight],
+                directions: vec![ScriptDirection::DownRight],
                 historic: false,
             },
         );
@@ -763,7 +732,7 @@ impl DataProvider {
             "Lina".to_string(),
             ScriptData {
                 category: Category::Syllabic,
-                directions: vec![ScriptDirection::TopToBottomLeftToRight],
+                directions: vec![ScriptDirection::DownRight],
                 historic: true,
             },
         );
@@ -771,7 +740,7 @@ impl DataProvider {
             "Linb".to_string(),
             ScriptData {
                 category: Category::Syllabic,
-                directions: vec![ScriptDirection::TopToBottomLeftToRight],
+                directions: vec![ScriptDirection::DownRight],
                 historic: true,
             },
         );
@@ -779,7 +748,7 @@ impl DataProvider {
             "Lisu".to_string(),
             ScriptData {
                 category: Category::Alphabetic,
-                directions: vec![ScriptDirection::TopToBottomLeftToRight],
+                directions: vec![ScriptDirection::DownRight],
                 historic: false,
             },
         );
@@ -787,7 +756,7 @@ impl DataProvider {
             "Lyci".to_string(),
             ScriptData {
                 category: Category::Alphabetic,
-                directions: vec![ScriptDirection::TopToBottomLeftToRight],
+                directions: vec![ScriptDirection::DownRight],
                 historic: true,
             },
         );
@@ -795,7 +764,7 @@ impl DataProvider {
             "Lydi".to_string(),
             ScriptData {
                 category: Category::Alphabetic,
-                directions: vec![ScriptDirection::TopToBottomRightToLeft],
+                directions: vec![ScriptDirection::DownLeft],
                 historic: true,
             },
         );
@@ -803,7 +772,7 @@ impl DataProvider {
             "Mahj".to_string(),
             ScriptData {
                 category: Category::Abugida,
-                directions: vec![ScriptDirection::TopToBottomLeftToRight],
+                directions: vec![ScriptDirection::DownRight],
                 historic: true,
             },
         );
@@ -811,7 +780,7 @@ impl DataProvider {
             "Maka".to_string(),
             ScriptData {
                 category: Category::Abugida,
-                directions: vec![ScriptDirection::TopToBottomLeftToRight],
+                directions: vec![ScriptDirection::DownRight],
                 historic: true,
             },
         );
@@ -819,7 +788,7 @@ impl DataProvider {
             "Mand".to_string(),
             ScriptData {
                 category: Category::Alphabetic,
-                directions: vec![ScriptDirection::TopToBottomRightToLeft],
+                directions: vec![ScriptDirection::DownLeft],
                 historic: false,
             },
         );
@@ -827,7 +796,7 @@ impl DataProvider {
             "Mani".to_string(),
             ScriptData {
                 category: Category::Abjad,
-                directions: vec![ScriptDirection::TopToBottomRightToLeft],
+                directions: vec![ScriptDirection::DownLeft],
                 historic: true,
             },
         );
@@ -835,7 +804,7 @@ impl DataProvider {
             "Marc".to_string(),
             ScriptData {
                 category: Category::Abugida,
-                directions: vec![ScriptDirection::TopToBottomLeftToRight],
+                directions: vec![ScriptDirection::DownRight],
                 historic: true,
             },
         );
@@ -843,7 +812,7 @@ impl DataProvider {
             "Medf".to_string(),
             ScriptData {
                 category: Category::Alphabetic,
-                directions: vec![ScriptDirection::TopToBottomLeftToRight],
+                directions: vec![ScriptDirection::DownRight],
                 historic: false,
             },
         );
@@ -851,7 +820,7 @@ impl DataProvider {
             "Mend".to_string(),
             ScriptData {
                 category: Category::Syllabic,
-                directions: vec![ScriptDirection::TopToBottomRightToLeft],
+                directions: vec![ScriptDirection::DownLeft],
                 historic: false,
             },
         );
@@ -859,7 +828,7 @@ impl DataProvider {
             "Merc".to_string(),
             ScriptData {
                 category: Category::Abugida,
-                directions: vec![ScriptDirection::TopToBottomRightToLeft],
+                directions: vec![ScriptDirection::DownLeft],
                 historic: true,
             },
         );
@@ -867,7 +836,7 @@ impl DataProvider {
             "Mero".to_string(),
             ScriptData {
                 category: Category::Abugida,
-                directions: vec![ScriptDirection::TopToBottomRightToLeft],
+                directions: vec![ScriptDirection::DownLeft],
                 historic: true,
             },
         );
@@ -875,7 +844,7 @@ impl DataProvider {
             "Mlym".to_string(),
             ScriptData {
                 category: Category::Abugida,
-                directions: vec![ScriptDirection::TopToBottomLeftToRight],
+                directions: vec![ScriptDirection::DownRight],
                 historic: false,
             },
         );
@@ -883,7 +852,7 @@ impl DataProvider {
             "Modi".to_string(),
             ScriptData {
                 category: Category::Abugida,
-                directions: vec![ScriptDirection::TopToBottomLeftToRight],
+                directions: vec![ScriptDirection::DownRight],
                 historic: true,
             },
         );
@@ -891,10 +860,7 @@ impl DataProvider {
             "Mong".to_string(),
             ScriptData {
                 category: Category::Alphabetic,
-                directions: vec![
-                    ScriptDirection::LeftToRightTopToBottom,
-                    ScriptDirection::TopToBottomLeftToRight,
-                ],
+                directions: vec![ScriptDirection::RightDown, ScriptDirection::DownRight],
                 historic: false,
             },
         );
@@ -902,7 +868,7 @@ impl DataProvider {
             "Mroo".to_string(),
             ScriptData {
                 category: Category::Alphabetic,
-                directions: vec![ScriptDirection::TopToBottomLeftToRight],
+                directions: vec![ScriptDirection::DownRight],
                 historic: false,
             },
         );
@@ -910,7 +876,7 @@ impl DataProvider {
             "Mtei".to_string(),
             ScriptData {
                 category: Category::Abugida,
-                directions: vec![ScriptDirection::TopToBottomLeftToRight],
+                directions: vec![ScriptDirection::DownRight],
                 historic: false,
             },
         );
@@ -918,7 +884,7 @@ impl DataProvider {
             "Mult".to_string(),
             ScriptData {
                 category: Category::Abugida,
-                directions: vec![ScriptDirection::TopToBottomLeftToRight],
+                directions: vec![ScriptDirection::DownRight],
                 historic: true,
             },
         );
@@ -926,7 +892,7 @@ impl DataProvider {
             "Mymr".to_string(),
             ScriptData {
                 category: Category::Abugida,
-                directions: vec![ScriptDirection::TopToBottomLeftToRight],
+                directions: vec![ScriptDirection::DownRight],
                 historic: false,
             },
         );
@@ -934,7 +900,7 @@ impl DataProvider {
             "Nagm".to_string(),
             ScriptData {
                 category: Category::Alphabetic,
-                directions: vec![ScriptDirection::TopToBottomLeftToRight],
+                directions: vec![ScriptDirection::DownRight],
                 historic: false,
             },
         );
@@ -942,7 +908,7 @@ impl DataProvider {
             "Nand".to_string(),
             ScriptData {
                 category: Category::Abugida,
-                directions: vec![ScriptDirection::TopToBottomLeftToRight],
+                directions: vec![ScriptDirection::DownRight],
                 historic: true,
             },
         );
@@ -950,7 +916,7 @@ impl DataProvider {
             "Narb".to_string(),
             ScriptData {
                 category: Category::Abjad,
-                directions: vec![ScriptDirection::TopToBottomRightToLeft],
+                directions: vec![ScriptDirection::DownLeft],
                 historic: true,
             },
         );
@@ -958,7 +924,7 @@ impl DataProvider {
             "Nbat".to_string(),
             ScriptData {
                 category: Category::Abjad,
-                directions: vec![ScriptDirection::TopToBottomRightToLeft],
+                directions: vec![ScriptDirection::DownLeft],
                 historic: true,
             },
         );
@@ -966,7 +932,7 @@ impl DataProvider {
             "Newa".to_string(),
             ScriptData {
                 category: Category::Abugida,
-                directions: vec![ScriptDirection::TopToBottomLeftToRight],
+                directions: vec![ScriptDirection::DownRight],
                 historic: true,
             },
         );
@@ -974,7 +940,7 @@ impl DataProvider {
             "Nkoo".to_string(),
             ScriptData {
                 category: Category::Alphabetic,
-                directions: vec![ScriptDirection::TopToBottomRightToLeft],
+                directions: vec![ScriptDirection::DownLeft],
                 historic: false,
             },
         );
@@ -982,7 +948,7 @@ impl DataProvider {
             "Nshu".to_string(),
             ScriptData {
                 category: Category::Syllabic,
-                directions: vec![ScriptDirection::RightToLeftTopToBottom],
+                directions: vec![ScriptDirection::LeftDown],
                 historic: true,
             },
         );
@@ -990,10 +956,7 @@ impl DataProvider {
             "Ogam".to_string(),
             ScriptData {
                 category: Category::Alphabetic,
-                directions: vec![
-                    ScriptDirection::BottomToTopLeftToRight,
-                    ScriptDirection::TopToBottomLeftToRight,
-                ],
+                directions: vec![ScriptDirection::UpRight, ScriptDirection::DownRight],
                 historic: true,
             },
         );
@@ -1001,7 +964,7 @@ impl DataProvider {
             "Olck".to_string(),
             ScriptData {
                 category: Category::Alphabetic,
-                directions: vec![ScriptDirection::TopToBottomLeftToRight],
+                directions: vec![ScriptDirection::DownRight],
                 historic: false,
             },
         );
@@ -1009,7 +972,7 @@ impl DataProvider {
             "Onao".to_string(),
             ScriptData {
                 category: Category::Alphabetic,
-                directions: vec![ScriptDirection::TopToBottomLeftToRight],
+                directions: vec![ScriptDirection::DownRight],
                 historic: false,
             },
         );
@@ -1017,7 +980,7 @@ impl DataProvider {
             "Orkh".to_string(),
             ScriptData {
                 category: Category::Alphabetic,
-                directions: vec![ScriptDirection::TopToBottomRightToLeft],
+                directions: vec![ScriptDirection::DownLeft],
                 historic: true,
             },
         );
@@ -1025,7 +988,7 @@ impl DataProvider {
             "Orya".to_string(),
             ScriptData {
                 category: Category::Abugida,
-                directions: vec![ScriptDirection::TopToBottomLeftToRight],
+                directions: vec![ScriptDirection::DownRight],
                 historic: false,
             },
         );
@@ -1033,7 +996,7 @@ impl DataProvider {
             "Osge".to_string(),
             ScriptData {
                 category: Category::Alphabetic,
-                directions: vec![ScriptDirection::TopToBottomLeftToRight],
+                directions: vec![ScriptDirection::DownRight],
                 historic: false,
             },
         );
@@ -1041,7 +1004,7 @@ impl DataProvider {
             "Osma".to_string(),
             ScriptData {
                 category: Category::Alphabetic,
-                directions: vec![ScriptDirection::TopToBottomLeftToRight],
+                directions: vec![ScriptDirection::DownRight],
                 historic: true,
             },
         );
@@ -1049,10 +1012,7 @@ impl DataProvider {
             "Ougr".to_string(),
             ScriptData {
                 category: Category::Alphabetic,
-                directions: vec![
-                    ScriptDirection::LeftToRightTopToBottom,
-                    ScriptDirection::TopToBottomRightToLeft,
-                ],
+                directions: vec![ScriptDirection::RightDown, ScriptDirection::DownLeft],
                 historic: true,
             },
         );
@@ -1060,7 +1020,7 @@ impl DataProvider {
             "Palm".to_string(),
             ScriptData {
                 category: Category::Abjad,
-                directions: vec![ScriptDirection::TopToBottomRightToLeft],
+                directions: vec![ScriptDirection::DownLeft],
                 historic: true,
             },
         );
@@ -1068,7 +1028,7 @@ impl DataProvider {
             "Pauc".to_string(),
             ScriptData {
                 category: Category::Alphabetic,
-                directions: vec![ScriptDirection::TopToBottomLeftToRight],
+                directions: vec![ScriptDirection::DownRight],
                 historic: true,
             },
         );
@@ -1076,7 +1036,7 @@ impl DataProvider {
             "Perm".to_string(),
             ScriptData {
                 category: Category::Alphabetic,
-                directions: vec![ScriptDirection::TopToBottomLeftToRight],
+                directions: vec![ScriptDirection::DownRight],
                 historic: true,
             },
         );
@@ -1084,7 +1044,7 @@ impl DataProvider {
             "Phag".to_string(),
             ScriptData {
                 category: Category::Alphabetic,
-                directions: vec![ScriptDirection::LeftToRightTopToBottom],
+                directions: vec![ScriptDirection::RightDown],
                 historic: true,
             },
         );
@@ -1092,7 +1052,7 @@ impl DataProvider {
             "Phli".to_string(),
             ScriptData {
                 category: Category::Abjad,
-                directions: vec![ScriptDirection::TopToBottomRightToLeft],
+                directions: vec![ScriptDirection::DownLeft],
                 historic: true,
             },
         );
@@ -1100,7 +1060,7 @@ impl DataProvider {
             "Phlp".to_string(),
             ScriptData {
                 category: Category::Abjad,
-                directions: vec![ScriptDirection::TopToBottomRightToLeft],
+                directions: vec![ScriptDirection::DownLeft],
                 historic: true,
             },
         );
@@ -1108,7 +1068,7 @@ impl DataProvider {
             "Phlv".to_string(),
             ScriptData {
                 category: Category::Abjad,
-                directions: vec![ScriptDirection::TopToBottomRightToLeft],
+                directions: vec![ScriptDirection::DownLeft],
                 historic: true,
             },
         );
@@ -1116,7 +1076,7 @@ impl DataProvider {
             "Phnx".to_string(),
             ScriptData {
                 category: Category::Abjad,
-                directions: vec![ScriptDirection::TopToBottomRightToLeft],
+                directions: vec![ScriptDirection::DownLeft],
                 historic: true,
             },
         );
@@ -1124,7 +1084,7 @@ impl DataProvider {
             "Plrd".to_string(),
             ScriptData {
                 category: Category::Abugida,
-                directions: vec![ScriptDirection::TopToBottomLeftToRight],
+                directions: vec![ScriptDirection::DownRight],
                 historic: false,
             },
         );
@@ -1132,7 +1092,7 @@ impl DataProvider {
             "Prti".to_string(),
             ScriptData {
                 category: Category::Abjad,
-                directions: vec![ScriptDirection::TopToBottomRightToLeft],
+                directions: vec![ScriptDirection::DownLeft],
                 historic: true,
             },
         );
@@ -1140,7 +1100,7 @@ impl DataProvider {
             "Rjng".to_string(),
             ScriptData {
                 category: Category::Abugida,
-                directions: vec![ScriptDirection::TopToBottomLeftToRight],
+                directions: vec![ScriptDirection::DownRight],
                 historic: false,
             },
         );
@@ -1148,7 +1108,7 @@ impl DataProvider {
             "Rohg".to_string(),
             ScriptData {
                 category: Category::Alphabetic,
-                directions: vec![ScriptDirection::TopToBottomRightToLeft],
+                directions: vec![ScriptDirection::DownLeft],
                 historic: false,
             },
         );
@@ -1157,8 +1117,8 @@ impl DataProvider {
             ScriptData {
                 category: Category::Alphabetic,
                 directions: vec![
-                    ScriptDirection::TopToBottomLeftToRight,
-                    ScriptDirection::TopToBottomRightToLeft, // Boustrophedon
+                    ScriptDirection::DownRight,
+                    ScriptDirection::DownLeft, // Boustrophedon
                 ],
                 historic: true,
             },
@@ -1167,7 +1127,7 @@ impl DataProvider {
             "Samr".to_string(),
             ScriptData {
                 category: Category::Abjad,
-                directions: vec![ScriptDirection::TopToBottomRightToLeft],
+                directions: vec![ScriptDirection::DownLeft],
                 historic: true,
             },
         );
@@ -1175,7 +1135,7 @@ impl DataProvider {
             "Sarb".to_string(),
             ScriptData {
                 category: Category::Abjad,
-                directions: vec![ScriptDirection::TopToBottomRightToLeft],
+                directions: vec![ScriptDirection::DownLeft],
                 historic: true,
             },
         );
@@ -1183,7 +1143,7 @@ impl DataProvider {
             "Saur".to_string(),
             ScriptData {
                 category: Category::Abugida,
-                directions: vec![ScriptDirection::TopToBottomLeftToRight],
+                directions: vec![ScriptDirection::DownRight],
                 historic: false,
             },
         );
@@ -1191,10 +1151,7 @@ impl DataProvider {
             "Sgnw".to_string(),
             ScriptData {
                 category: Category::Logographic,
-                directions: vec![
-                    ScriptDirection::TopToBottomLeftToRight,
-                    ScriptDirection::LeftToRightTopToBottom,
-                ],
+                directions: vec![ScriptDirection::DownRight, ScriptDirection::RightDown],
                 historic: false,
             },
         );
@@ -1202,7 +1159,7 @@ impl DataProvider {
             "Shaw".to_string(),
             ScriptData {
                 category: Category::Alphabetic,
-                directions: vec![ScriptDirection::TopToBottomLeftToRight],
+                directions: vec![ScriptDirection::DownRight],
                 historic: false,
             },
         );
@@ -1210,7 +1167,7 @@ impl DataProvider {
             "Shrd".to_string(),
             ScriptData {
                 category: Category::Abugida,
-                directions: vec![ScriptDirection::TopToBottomLeftToRight],
+                directions: vec![ScriptDirection::DownRight],
                 historic: false,
             },
         );
@@ -1218,7 +1175,7 @@ impl DataProvider {
             "Sidd".to_string(),
             ScriptData {
                 category: Category::Abugida,
-                directions: vec![ScriptDirection::TopToBottomLeftToRight],
+                directions: vec![ScriptDirection::DownRight],
                 historic: true,
             },
         );
@@ -1226,7 +1183,7 @@ impl DataProvider {
             "Shrd".to_string(),
             ScriptData {
                 category: Category::Abugida,
-                directions: vec![ScriptDirection::TopToBottomLeftToRight],
+                directions: vec![ScriptDirection::DownRight],
                 historic: false,
             },
         );
@@ -1234,7 +1191,7 @@ impl DataProvider {
             "Sind".to_string(),
             ScriptData {
                 category: Category::Abugida,
-                directions: vec![ScriptDirection::TopToBottomLeftToRight],
+                directions: vec![ScriptDirection::DownRight],
                 historic: false,
             },
         );
@@ -1242,7 +1199,7 @@ impl DataProvider {
             "Sinh".to_string(),
             ScriptData {
                 category: Category::Abugida,
-                directions: vec![ScriptDirection::TopToBottomLeftToRight],
+                directions: vec![ScriptDirection::DownRight],
                 historic: false,
             },
         );
@@ -1250,10 +1207,7 @@ impl DataProvider {
             "Sogd".to_string(),
             ScriptData {
                 category: Category::Abjad,
-                directions: vec![
-                    ScriptDirection::LeftToRightTopToBottom,
-                    ScriptDirection::TopToBottomRightToLeft,
-                ],
+                directions: vec![ScriptDirection::RightDown, ScriptDirection::DownLeft],
                 historic: true,
             },
         );
@@ -1261,10 +1215,7 @@ impl DataProvider {
             "Sogo".to_string(),
             ScriptData {
                 category: Category::Abjad,
-                directions: vec![
-                    ScriptDirection::LeftToRightTopToBottom,
-                    ScriptDirection::TopToBottomRightToLeft,
-                ],
+                directions: vec![ScriptDirection::RightDown, ScriptDirection::DownLeft],
                 historic: true,
             },
         );
@@ -1272,7 +1223,7 @@ impl DataProvider {
             "Sora".to_string(),
             ScriptData {
                 category: Category::Alphabetic,
-                directions: vec![ScriptDirection::TopToBottomLeftToRight],
+                directions: vec![ScriptDirection::DownRight],
                 historic: false,
             },
         );
@@ -1280,7 +1231,7 @@ impl DataProvider {
             "Soyo".to_string(),
             ScriptData {
                 category: Category::Abugida,
-                directions: vec![ScriptDirection::TopToBottomLeftToRight],
+                directions: vec![ScriptDirection::DownRight],
                 historic: true,
             },
         );
@@ -1288,7 +1239,7 @@ impl DataProvider {
             "Sund".to_string(),
             ScriptData {
                 category: Category::Abugida,
-                directions: vec![ScriptDirection::TopToBottomLeftToRight],
+                directions: vec![ScriptDirection::DownRight],
                 historic: false,
             },
         );
@@ -1296,7 +1247,7 @@ impl DataProvider {
             "Sunu".to_string(),
             ScriptData {
                 category: Category::Alphabetic,
-                directions: vec![ScriptDirection::TopToBottomLeftToRight],
+                directions: vec![ScriptDirection::DownRight],
                 historic: false,
             },
         );
@@ -1304,7 +1255,7 @@ impl DataProvider {
             "Sylo".to_string(),
             ScriptData {
                 category: Category::Abugida,
-                directions: vec![ScriptDirection::TopToBottomLeftToRight],
+                directions: vec![ScriptDirection::DownRight],
                 historic: false,
             },
         );
@@ -1312,7 +1263,7 @@ impl DataProvider {
             "Syrc".to_string(),
             ScriptData {
                 category: Category::Abjad,
-                directions: vec![ScriptDirection::TopToBottomRightToLeft],
+                directions: vec![ScriptDirection::DownLeft],
                 historic: false,
             },
         );
@@ -1320,7 +1271,7 @@ impl DataProvider {
             "Syre".to_string(),
             ScriptData {
                 category: Category::Abjad,
-                directions: vec![ScriptDirection::TopToBottomRightToLeft],
+                directions: vec![ScriptDirection::DownLeft],
                 historic: false,
             },
         );
@@ -1328,7 +1279,7 @@ impl DataProvider {
             "Syrj".to_string(),
             ScriptData {
                 category: Category::Abjad,
-                directions: vec![ScriptDirection::TopToBottomRightToLeft],
+                directions: vec![ScriptDirection::DownLeft],
                 historic: false,
             },
         );
@@ -1336,7 +1287,7 @@ impl DataProvider {
             "Syrn".to_string(),
             ScriptData {
                 category: Category::Abjad,
-                directions: vec![ScriptDirection::TopToBottomRightToLeft],
+                directions: vec![ScriptDirection::DownLeft],
                 historic: false,
             },
         );
@@ -1344,7 +1295,7 @@ impl DataProvider {
             "Tagb".to_string(),
             ScriptData {
                 category: Category::Abugida,
-                directions: vec![ScriptDirection::TopToBottomLeftToRight],
+                directions: vec![ScriptDirection::DownRight],
                 historic: false,
             },
         );
@@ -1352,7 +1303,7 @@ impl DataProvider {
             "Takr".to_string(),
             ScriptData {
                 category: Category::Abugida,
-                directions: vec![ScriptDirection::TopToBottomLeftToRight],
+                directions: vec![ScriptDirection::DownRight],
                 historic: false,
             },
         );
@@ -1360,7 +1311,7 @@ impl DataProvider {
             "Tale".to_string(),
             ScriptData {
                 category: Category::Abugida,
-                directions: vec![ScriptDirection::TopToBottomLeftToRight],
+                directions: vec![ScriptDirection::DownRight],
                 historic: false,
             },
         );
@@ -1368,7 +1319,7 @@ impl DataProvider {
             "Talu".to_string(),
             ScriptData {
                 category: Category::Abugida,
-                directions: vec![ScriptDirection::TopToBottomLeftToRight],
+                directions: vec![ScriptDirection::DownRight],
                 historic: false,
             },
         );
@@ -1376,7 +1327,7 @@ impl DataProvider {
             "Taml".to_string(),
             ScriptData {
                 category: Category::Abugida,
-                directions: vec![ScriptDirection::TopToBottomLeftToRight],
+                directions: vec![ScriptDirection::DownRight],
                 historic: false,
             },
         );
@@ -1384,10 +1335,7 @@ impl DataProvider {
             "Tang".to_string(),
             ScriptData {
                 category: Category::Logographic,
-                directions: vec![
-                    ScriptDirection::RightToLeftTopToBottom,
-                    ScriptDirection::TopToBottomLeftToRight,
-                ],
+                directions: vec![ScriptDirection::LeftDown, ScriptDirection::DownRight],
                 historic: true,
             },
         );
@@ -1395,7 +1343,7 @@ impl DataProvider {
             "Tavt".to_string(),
             ScriptData {
                 category: Category::Abugida,
-                directions: vec![ScriptDirection::TopToBottomLeftToRight],
+                directions: vec![ScriptDirection::DownRight],
                 historic: false,
             },
         );
@@ -1403,10 +1351,7 @@ impl DataProvider {
             "Tayo".to_string(),
             ScriptData {
                 category: Category::Abugida,
-                directions: vec![
-                    ScriptDirection::RightToLeftTopToBottom,
-                    ScriptDirection::TopToBottomLeftToRight,
-                ],
+                directions: vec![ScriptDirection::LeftDown, ScriptDirection::DownRight],
                 historic: true,
             },
         );
@@ -1414,7 +1359,7 @@ impl DataProvider {
             "Telu".to_string(),
             ScriptData {
                 category: Category::Abugida,
-                directions: vec![ScriptDirection::TopToBottomLeftToRight],
+                directions: vec![ScriptDirection::DownRight],
                 historic: false,
             },
         );
@@ -1423,11 +1368,11 @@ impl DataProvider {
             ScriptData {
                 category: Category::Abjad,
                 directions: vec![
-                    ScriptDirection::RightToLeftBottomToTop,
-                    ScriptDirection::RightToLeftTopToBottom,
-                    ScriptDirection::BottomToTopRightToLeft,
-                    ScriptDirection::TopToBottomRightToLeft,
-                    ScriptDirection::TopToBottomLeftToRight,
+                    ScriptDirection::LeftUp,
+                    ScriptDirection::LeftDown,
+                    ScriptDirection::UpLeft,
+                    ScriptDirection::DownLeft,
+                    ScriptDirection::DownRight,
                 ],
                 historic: false,
             },
@@ -1436,7 +1381,7 @@ impl DataProvider {
             "Tglg".to_string(),
             ScriptData {
                 category: Category::Abugida,
-                directions: vec![ScriptDirection::TopToBottomLeftToRight],
+                directions: vec![ScriptDirection::DownRight],
                 historic: false,
             },
         );
@@ -1444,7 +1389,7 @@ impl DataProvider {
             "Thaa".to_string(),
             ScriptData {
                 category: Category::Abugida,
-                directions: vec![ScriptDirection::TopToBottomRightToLeft],
+                directions: vec![ScriptDirection::DownLeft],
                 historic: false,
             },
         );
@@ -1452,7 +1397,7 @@ impl DataProvider {
             "Thai".to_string(),
             ScriptData {
                 category: Category::Abugida,
-                directions: vec![ScriptDirection::TopToBottomLeftToRight],
+                directions: vec![ScriptDirection::DownRight],
                 historic: false,
             },
         );
@@ -1460,7 +1405,7 @@ impl DataProvider {
             "Tibt".to_string(),
             ScriptData {
                 category: Category::Abugida,
-                directions: vec![ScriptDirection::TopToBottomLeftToRight],
+                directions: vec![ScriptDirection::DownRight],
                 historic: false,
             },
         );
@@ -1468,7 +1413,7 @@ impl DataProvider {
             "Tirh".to_string(),
             ScriptData {
                 category: Category::Abugida,
-                directions: vec![ScriptDirection::TopToBottomLeftToRight],
+                directions: vec![ScriptDirection::DownRight],
                 historic: false,
             },
         );
@@ -1476,7 +1421,7 @@ impl DataProvider {
             "Tnsa".to_string(),
             ScriptData {
                 category: Category::Alphabetic,
-                directions: vec![ScriptDirection::TopToBottomLeftToRight],
+                directions: vec![ScriptDirection::DownRight],
                 historic: false,
             },
         );
@@ -1484,7 +1429,7 @@ impl DataProvider {
             "Todr".to_string(),
             ScriptData {
                 category: Category::Alphabetic,
-                directions: vec![ScriptDirection::TopToBottomRightToLeft],
+                directions: vec![ScriptDirection::DownLeft],
                 historic: false,
             },
         );
@@ -1492,7 +1437,7 @@ impl DataProvider {
             "Toto".to_string(),
             ScriptData {
                 category: Category::Alphabetic,
-                directions: vec![ScriptDirection::TopToBottomLeftToRight],
+                directions: vec![ScriptDirection::DownRight],
                 historic: false,
             },
         );
@@ -1500,7 +1445,7 @@ impl DataProvider {
             "Tutg".to_string(),
             ScriptData {
                 category: Category::Abugida,
-                directions: vec![ScriptDirection::TopToBottomLeftToRight],
+                directions: vec![ScriptDirection::DownRight],
                 historic: false,
             },
         );
@@ -1508,7 +1453,7 @@ impl DataProvider {
             "Ugar".to_string(),
             ScriptData {
                 category: Category::Abjad,
-                directions: vec![ScriptDirection::TopToBottomLeftToRight],
+                directions: vec![ScriptDirection::DownRight],
                 historic: true,
             },
         );
@@ -1516,7 +1461,7 @@ impl DataProvider {
             "Vaii".to_string(),
             ScriptData {
                 category: Category::Syllabic,
-                directions: vec![ScriptDirection::TopToBottomLeftToRight],
+                directions: vec![ScriptDirection::DownRight],
                 historic: false,
             },
         );
@@ -1524,7 +1469,7 @@ impl DataProvider {
             "Vith".to_string(),
             ScriptData {
                 category: Category::Alphabetic,
-                directions: vec![ScriptDirection::TopToBottomLeftToRight],
+                directions: vec![ScriptDirection::DownRight],
                 historic: true,
             },
         );
@@ -1532,7 +1477,7 @@ impl DataProvider {
             "Wara".to_string(),
             ScriptData {
                 category: Category::Alphabetic,
-                directions: vec![ScriptDirection::TopToBottomLeftToRight],
+                directions: vec![ScriptDirection::DownRight],
                 historic: false,
             },
         );
@@ -1540,7 +1485,7 @@ impl DataProvider {
             "Wcho".to_string(),
             ScriptData {
                 category: Category::Alphabetic,
-                directions: vec![ScriptDirection::TopToBottomLeftToRight],
+                directions: vec![ScriptDirection::DownRight],
                 historic: false,
             },
         );
@@ -1548,7 +1493,7 @@ impl DataProvider {
             "Xpeo".to_string(),
             ScriptData {
                 category: Category::Syllabic,
-                directions: vec![ScriptDirection::TopToBottomLeftToRight],
+                directions: vec![ScriptDirection::DownRight],
                 historic: true,
             },
         );
@@ -1556,7 +1501,7 @@ impl DataProvider {
             "Xsux".to_string(),
             ScriptData {
                 category: Category::Logographic,
-                directions: vec![ScriptDirection::TopToBottomLeftToRight],
+                directions: vec![ScriptDirection::DownRight],
                 historic: true,
             },
         );
@@ -1564,7 +1509,7 @@ impl DataProvider {
             "Yezi".to_string(),
             ScriptData {
                 category: Category::Abjad,
-                directions: vec![ScriptDirection::TopToBottomRightToLeft],
+                directions: vec![ScriptDirection::DownLeft],
                 historic: false,
             },
         );
@@ -1572,7 +1517,7 @@ impl DataProvider {
             "Yezi".to_string(),
             ScriptData {
                 category: Category::Syllabic,
-                directions: vec![ScriptDirection::TopToBottomRightToLeft],
+                directions: vec![ScriptDirection::DownLeft],
                 historic: false,
             },
         );
@@ -1580,7 +1525,7 @@ impl DataProvider {
             "Zand".to_string(),
             ScriptData {
                 category: Category::Abugida,
-                directions: vec![ScriptDirection::TopToBottomLeftToRight],
+                directions: vec![ScriptDirection::DownRight],
                 historic: true,
             },
         );

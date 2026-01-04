@@ -1,6 +1,80 @@
 = Changelog
 Rizzen Yazston
 
+== i18n 0.11.0 (2025-??-??)
+
+* Added new functionality for the database schema of the Sqlite data provider.
+
+* Separated the ISO date time string parser functions `decompose_iso_date()` and `decompose_iso_time()` from `i18n_localiser` crate to `i18n_utility` crate, while altering the return types to be simple rust types (that is independent of ICU4X date-time structs).
+
+* Change the string group name from `component` to `collection`, to avoid confusion with application components.
+
+* New feature added to unlock specific functionality for external localisation editors.
+
+* Improved the schema functionality of the Sqlite3 provider for both internal and external use.
+
+=== Project wide changes
+
+* Changed the string pattern grouping from `component` to `collection` as there may be no direct relation between a component of application to the various groupings of string patterns. The `.sqlite3` files was also updated to reflect the change.
+
+* The `.sqlite3` was updated to have `STRICT` applied to each table and column type corrected to comply with `STRICT`, in order to help ensure data integrity.
+
+* Change feature name from `logging` to `log` to be more inline with other crates that have feature for logging support, and added feature `log` to `i18n_utilty` crate.
+
+* Added new feature `editor` to provide additional functionality for localisation editors. Support is added for the Sqlite3 provider.
+
+* Where required updated the `Cargo.toml`, `README.asciidoc`, tests, examples and documentation.
+
+=== i18n_localiser
+
+* In `error.rs`: To `FormatterError` added variant `IsoDateTime`.
+
+* In `formatter.rs`:
+
+** Updated function `format_pattern()` to use new ISO date-time parser function.
+
+** Moved the `decompose_iso_date()` and `decompose_iso_time()` to `i18n_utility` crate.
+
+* In `script.rs`: Update the script data with new variations of `Direction` and `ScriptDirection`.
+
+=== i18n_provider_sqlite3
+
+* Split the schema and query statement functions from `provider.rs` into `schema.rs`.
+
+* In `error.rs`: Additional `SchemaError` variants added.
+
+* In `provider.rs`: Added error handling for the select query statement retrieval functions.
+
+* In `schema.rs`:
+
+** Added error result to select query statement to handle unsupported schema version.
+
+** Added various query statement functions for use in localisation editors, such as database creation, schema information, and table content: insert, update, select and delete.
+
+** Added const to hold the schema definition.
+
+** Rewrote`scehma_verify()` function to use new const schema data definition.
+
+** Added enums and structs to support use of new const schema data definition.
+
+=== i18n_utility
+
+* In `error.rs`: Added new error enum `IsoDateTimeError`, and required trait implementations.
+
+* In `lib.rs`: Added new module `date_time` and missing documentation for modules.
+
+* Added file `date_time.rs`:
+
+** Changed functions `decompose_iso_date()` to `parse_iso_date()` and `decompose_iso_time()` to `parse_iso_time()`, and changed return `Result` type to use tuple of rust basic types, and new `IsoDateTimeError`.
+
+** Added new function `parse_iso_date_time()` that combines `parse_iso_date()` with `parse_iso_time()`, and verifies both components are the same (basic or extended) formats in accordance to ISO standard.
+
+* In `script.rs`: Changed the variants of `Direction` and `ScriptDirection` to simpler words, and added default variant.
+
+* Added `i18n_utility.sqlite3` in the `l10n` directory.
+
+* In `README.asciidoc`: Added missing documentation for modules.
+
 == i18n 0.10.1 (2024-11-15)
 
 * Update affects the Sqlite data provider:
@@ -41,7 +115,7 @@ WARNING: This update has API breaking changes.
 
 * Added to `LanguageTag` struct a method for creating an ICU `LanguageIdentifier` or `Locale` (with feature `icu_extended`) instance.
 
-* On the `LanguageTagRegistry`, made the caching of `LanguageIdentifier` or `Locale` instances optional by providing a dedicated method `icu_language` that will return a cached reference counted instance. If not already present in the cache, the method will create and add the instance immediately to the cache, then return the reference counted instance. 
+* On the `LanguageTagRegistry`, made the caching of `LanguageIdentifier` or `Locale` instances optional by providing a dedicated method `icu_language` that will return a cached reference counted instance. If not already present in the cache, the method will create and add the instance immediately to the cache, then return the reference counted instance.
 
 === Project wide changes
 
@@ -109,7 +183,7 @@ WARNING: This update has API breaking changes.
 
 * Added script directional support.
 
-* Added `icu_locid_transform` dependency to various `Cargo.toml` 
+* Added `icu_locid_transform` dependency to various `Cargo.toml`
 
 * Added new feature `icu_extended` for expanded support. Provides additional scripts data, that is currently not available in `icu_locid_transform`.
 
@@ -251,7 +325,7 @@ WARNING: This update has API breaking changes, Cargo feature changes, crates mer
 
 WARNING: This update has moved some enums, structs, and traits to other crates. Check the `use` paths in rust files of projects depending on individual crates of the `i18n` project.
 
-* Add support for recursive localisation strings. To achieve this goal, needed to move various files, data structures, and traits between the various crates. 
+* Add support for recursive localisation strings. To achieve this goal, needed to move various files, data structures, and traits between the various crates.
 
 * Updated various `error.rs` files to reflect the changes to the `traits.rs` file in `i18n_utility` crate.
 
@@ -373,7 +447,7 @@ WARNING: This update has API breaking changes for almost all `i18n` crates.
 
 * Moved all project dependency details to workspace's `Cargo.toml` for easier management of project dependencies.
 
-* Implemented localisation traits for the error type(s) of the various crates. 
+* Implemented localisation traits for the error type(s) of the various crates.
 
 * Adjusted `Cargo.toml`, tests, and documentation to reflect the changes.
 

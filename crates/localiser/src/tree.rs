@@ -1,5 +1,7 @@
-// This file is part of `i18n_localiser-rizzen-yazston` crate. For the terms of use, please see the file
-// called `LICENSE-BSD-3-Clause` at the top level of the `i18n_localiser-rizzen-yazston` crate.
+// This file is part of `i18n_localiser-rizzen-yazston` crate.
+//
+// For the terms of use, please see the file called `LICENSE-BSD-3-Clause` at
+// the top level of the `i18n_localiser-rizzen-yazston` crate.
 
 use crate::TreeError;
 use core::fmt::{Display, Formatter, Result as FmtResult};
@@ -15,7 +17,7 @@ use std::rc::Rc as RefCount;
 #[cfg(target_has_atomic = "ptr")]
 use std::sync::Arc as RefCount;
 
-#[cfg(feature = "logging")]
+#[cfg(feature = "log")]
 use log::trace;
 
 #[cfg(doc)]
@@ -27,26 +29,32 @@ use std::rc::Rc;
 /// Enum of the node types that can exist in the generate AST.
 /// The following node types are available:
 ///
-/// * Root: \[Container\] The top level, which may optional contained NamedGroup container, and required String
-///   container,
+/// * Root: \[Container\] The top level, which may optional contained NamedGroup
+///     container, and required String container,
 ///
-/// * NamedGroup: \[Container\] Container: Exists if at least 1 named substring (NamedString node) is detected,
+/// * NamedGroup: \[Container\] Container: Exists if at least 1 named substring
+///     (NamedString node) is detected,
 ///
-/// * NamedString: \[Container\] Contains the Identifier leaf, and its substring String container,
+/// * NamedString: \[Container\] Contains the Identifier leaf, and its substring
+///     String container,
 ///
-/// * String: \[Container\] represents either whole string, or a substring for a plural or select pattern,
+/// * String: \[Container\] represents either whole string, or a substring for a
+///     plural or select pattern,
 ///
-/// * Text: \[Leaf\] Just literal text, and consist of 1 or more tokens (of any type that are treated as text),
+/// * Text: \[Leaf\] Just literal text, and consist of 1 or more tokens (of any
+///     type that are treated as text),
 ///
 /// * NumberSign: \[Leaf\] The number pattern `#` in text,
 ///
 /// * Command: \[Container\] Contains command data,
 ///
-/// * Pattern: \[Container\] Usually a multilingual pattern data. 2nd node indicates pattern type,
+/// * Pattern: \[Container\] Usually a multilingual pattern data. 2nd node
+///     indicates pattern type,
 ///
 /// * Identifier: \[Leaf\] Always 1 identifier token,
 ///
-/// * Selector: \[Container\] Contains 2 Identifier nodes. Used for `plural` and `select` patterns.
+/// * Selector: \[Container\] Contains 2 Identifier nodes. Used for `plural` and
+///     `select` patterns.
 #[derive(Debug, PartialEq, Clone)]
 pub enum NodeType {
     Root,
@@ -110,7 +118,8 @@ struct Node {
     tokens: Option<Vec<usize>>,
 }
 
-/// Just a simple struct containing the string length in terms of bytes, characters, graphemes, and tokens.
+/// Just a simple struct containing the string length in terms of bytes,
+/// characters, graphemes, and tokens.
 #[derive(Debug)]
 pub struct Length {
     pub bytes: usize,
@@ -170,7 +179,7 @@ impl Tree {
                 has_grammar = true;
             }
 
-            #[cfg(feature = "logging")]
+            #[cfg(feature = "log")]
             trace!(
                 "ParserState: {}; Number: {}; Position: {}; Token: {:?}",
                 parser.state,
@@ -183,7 +192,7 @@ impl Tree {
             match parser.state {
                 ParserState::String => {
                     // Valid tokens: PWS, `, #, {, Identifier, Syntax
-                    #[cfg(feature = "logging")]
+                    #[cfg(feature = "log")]
                     trace!("ParserState::String");
 
                     if tokens[current].token_type == TokenType::Grammar {
@@ -227,7 +236,7 @@ impl Tree {
                 }
                 ParserState::SubString => {
                     // Valid tokens: PWS, `, #, {, }, Identifier, Syntax
-                    #[cfg(feature = "logging")]
+                    #[cfg(feature = "log")]
                     trace!("ParserState::SubString");
 
                     if tokens[current].token_type == TokenType::Grammar {
@@ -296,7 +305,7 @@ impl Tree {
                 }
                 ParserState::Pattern => {
                     // Valid tokens: PWS (separator - ignore), }, Identifier
-                    #[cfg(feature = "logging")]
+                    #[cfg(feature = "log")]
                     trace!("ParserState::Pattern");
 
                     let token_type = tokens[current].token_type;
@@ -332,7 +341,7 @@ impl Tree {
                 }
                 ParserState::Keyword => {
                     // Valid tokens: PWS (separator - ignore), }, Identifier
-                    #[cfg(feature = "logging")]
+                    #[cfg(feature = "log")]
                     trace!("ParserState::Keyword");
 
                     if tokens[current].token_type == TokenType::Identifier {
@@ -379,7 +388,7 @@ impl Tree {
                 }
                 ParserState::LiteralText => {
                     //  Valid tokens: PWS, `, #, {, }, Identifier, Syntax
-                    #[cfg(feature = "logging")]
+                    #[cfg(feature = "log")]
                     trace!("ParserState::LiteralText");
 
                     if tokens[current].token_type == TokenType::Grammar
@@ -402,7 +411,7 @@ impl Tree {
                 }
                 ParserState::Literal => {
                     //  Valid tokens: }
-                    #[cfg(feature = "logging")]
+                    #[cfg(feature = "log")]
                     trace!("ParserState::Literal");
 
                     if tokens[current].token_type == TokenType::Grammar
@@ -419,7 +428,7 @@ impl Tree {
                 }
                 ParserState::Command => {
                     //  Valid tokens: PWS (separator - ignore), `, }, #, Identifier
-                    #[cfg(feature = "logging")]
+                    #[cfg(feature = "log")]
                     trace!("ParserState::Command");
 
                     if tokens[current].token_type == TokenType::Identifier {
@@ -492,10 +501,10 @@ impl Tree {
                 }
                 ParserState::NamedString => {
                     // Valid tokens: PWS (ignored - separator), `, #, {, Identifier, Syntax
-                    #[cfg(feature = "logging")]
+                    #[cfg(feature = "log")]
                     trace!("ParserState::NamedString");
 
-                    #[cfg(feature = "logging")]
+                    #[cfg(feature = "log")]
                     trace!("Nodes: {:?}", nodes);
 
                     if tokens[current].token_type == TokenType::Identifier {
@@ -544,7 +553,8 @@ impl Tree {
                     } else if tokens[current].token_type == TokenType::Grammar {
                         let token_str = tokens[current].string.as_str();
                         if token_str == "#" {
-                            // # may only appear after Identifier node indicating start of SubString.
+                            // # may only appear after Identifier node indicating start of
+                            // SubString.
                             let children =
                                 nodes[parser.current.unwrap()].children.as_ref().unwrap();
                             if children.len() != 1 {
@@ -564,7 +574,8 @@ impl Tree {
                             );
                             parser.state = ParserState::SubString;
                         } else if token_str == "{" {
-                            // { may only appear after Identifier node indicating start of SubString.
+                            // { may only appear after Identifier node indicating start of
+                            // SubString.
                             let children =
                                 nodes[parser.current.unwrap()].children.as_ref().unwrap();
                             if children.len() != 1 {
@@ -590,7 +601,8 @@ impl Tree {
                                 Err(error) => return Err(error),
                             };
                         } else if token_str == "`" {
-                            // ` may only appear after Identifier node indicating start of SubString.
+                            // ` may only appear after Identifier node indicating start of
+                            // SubString.
                             let children =
                                 nodes[parser.current.unwrap()].children.as_ref().unwrap();
                             if children.len() != 1 {
@@ -620,7 +632,8 @@ impl Tree {
                             ));
                         }
                     } else if tokens[current].token_type == TokenType::Syntax {
-                        // Syntax may only appear after Identifier node indicating start of SubString.
+                        // Syntax may only appear after Identifier node indicating start of
+                        // SubString.
                         let children = nodes[parser.current.unwrap()].children.as_ref().unwrap();
                         if children.len() != 1 {
                             return Err(TreeError::InvalidToken(
@@ -657,7 +670,7 @@ impl Tree {
                 }
                 ParserState::NamedGroup => {
                     // Valid tokens: PWS (ignored - human readability), {
-                    #[cfg(feature = "logging")]
+                    #[cfg(feature = "log")]
                     trace!("ParserState::NamedGroup");
 
                     if tokens[current].token_type == TokenType::Grammar {
@@ -697,7 +710,8 @@ impl Tree {
 
     // -- information methods --
 
-    /// Obtain the lengths of the string in terms of bytes, characters, graphemes and tokens.
+    /// Obtain the lengths of the string in terms of bytes, characters, graphemes
+    /// and tokens.
     #[allow(dead_code)]
     pub(crate) fn length(&self) -> &Length {
         &self.lengths
@@ -728,7 +742,8 @@ impl Tree {
         self.children(node_index).last()
     }
 
-    /// Obtain an immutable reference to the node's data for the specified node `node_index`.
+    /// Obtain an immutable reference to the node's data for the specified node
+    /// `node_index`.
     pub(crate) fn tokens(&self, node_index: &usize) -> Option<&Vec<usize>> {
         self.nodes[*node_index].tokens.as_ref() // )
     }
@@ -798,7 +813,8 @@ impl Tree {
         ));
     }
 
-    // Create a new child node of a specified type, and add the Token to this new node.
+    // Create a new child node of a specified type, and add the Token to this new
+    // node.
     // Also changes the parser current node index to the newly created node.
     fn create_node_add_token(
         nodes: &mut Vec<Node>,
@@ -822,7 +838,8 @@ impl Tree {
     }
 
     // Add to a token to a specified node type.
-    // If current node is not the specified node type, a specified node type will be created, and current node is set
+    // If current node is not the specified node type, a specified node type will be
+    // created, and current node is set
     // to it, before adding the token to the node.
     fn add_token(
         nodes: &mut Vec<Node>,
@@ -838,7 +855,8 @@ impl Tree {
         }
     }
 
-    // End the current nested state, change back to previous state and move to parent node.
+    // End the current nested state, change back to previous state and move to
+    // parent node.
     fn end_nested_state(nodes: &mut [Node], parser: &mut ParserStates) {
         parser.state = match parser.nested_states.pop() {
             Some(s) => s,
@@ -900,18 +918,38 @@ impl Tree {
     }
 }
 
-// Various ParserStates the tokens may be in.
+/// Various ParserStates the tokens may be in.
+///
+/// * NamedGroup: Section for holding all the named strings,
+///
+/// * NamedString: A labelled substring for Select and Plural selection options,
+///
+/// * String: Indicates the outer most string,
+///
+/// * SubString: Indicates the string part of the NamedString,
+///
+/// * LiteralText: Ends with backtick, found in patterns `,
+///
+/// * Pattern: Ends with matching },
+///
+/// * Literal: A pattern only containing literal text, starts with backtick `
+///
+/// * Command: A pattern that starts with number sign # and creates static text
+///     from supplied parameters.
+///
+/// * Keyword: A pattern with a keyword.
+
 #[derive(Debug, PartialEq, Copy, Clone)]
 pub enum ParserState {
-    NamedGroup,  // section for holding all the named strings
-    NamedString, // a labelled substring for Select and Plural selection options.
-    String,      // indicates the outer most string.
-    SubString,   // indicates the string part of the NamedString.
-    LiteralText, // ends with backtick, found in patterns `
-    Pattern,     // ends with matching }
-    Literal,     // a pattern only containing literal text, starts with backtick `
-    Command, // a pattern that starts with number sign # and creates static text from supplied parameters.
-    Keyword, // a pattern with a keyword.
+    NamedGroup,
+    NamedString,
+    String,
+    SubString,
+    LiteralText,
+    Pattern,
+    Literal,
+    Command,
+    Keyword,
 }
 
 impl Display for ParserState {

@@ -1,5 +1,7 @@
-// This file is part of `i18n_provider-rizzen-yazston` crate. For the terms of use, please see the file
-// called `LICENSE-BSD-3-Clause` at the top level of the `i18n_provider-rizzen-yazston` crate.
+// This file is part of `i18n_provider-rizzen-yazston` crate.
+//
+// For the terms of use, please see the file called `LICENSE-BSD-3-Clause` at
+// the top level of the `i18n_provider-rizzen-yazston` crate.
 
 use core::fmt::{Display, Formatter, Result};
 use i18n_utility::{
@@ -23,25 +25,26 @@ pub trait ProviderErrorTrait: LocalisationTrait + Error + Display {}
 ///
 /// The `ProviderError` type consists of the follow:
 ///
-/// * `ComponentNotFound`: Indicates requested component is not found,
+/// * `CollectionNotFound`: Indicates requested collection is not found,
 ///
 /// * `LanguageTagRegistry`: Wraps the language tag registry [`RegistryError`],
 ///
 /// * `DefaultLanguage`: Expected default language was not found,
 ///
-/// * `InvalidDefaultLanguage`: Default language is not in component's language list,
+/// * `InvalidDefaultLanguage`: Default language is not in collection's language
+///     list,
 ///
-/// * `DefaultLanguageCount`: No strings for component's default language,
+/// * `DefaultLanguageCount`: No strings for collection's default language,
 ///
 /// * `Custom`: Holds provider specific errors such as IO, Sqlite, etc.
 #[derive(Debug, Clone)]
 #[non_exhaustive]
 pub enum ProviderError {
-    ComponentNotFound(String), // component
+    CollectionNotFound(String), // collection
     LanguageTagRegistry(RegistryError),
-    DefaultLanguage(String),              // component
-    InvalidDefaultLanguage(String),       // component
-    DefaultLanguageCount(String, String), // component, language
+    DefaultLanguage(String),              // collection
+    InvalidDefaultLanguage(String),       // collection
+    DefaultLanguageCount(String, String), // collection, language
     Custom(RefCount<Box<dyn ProviderErrorTrait>>),
 }
 
@@ -51,29 +54,29 @@ impl LocalisationTrait for ProviderError {
     fn localisation_data(&self) -> LocalisationData {
         let type_string = PlaceholderValue::String("ProviderError".to_string());
         match self {
-            ProviderError::ComponentNotFound(ref component) => {
+            ProviderError::CollectionNotFound(ref collection) => {
                 let mut message_values = HashMap::<String, PlaceholderValue>::new();
                 message_values.insert(
-                    "component".to_string(),
-                    PlaceholderValue::String(component.clone()),
+                    "collection".to_string(),
+                    PlaceholderValue::String(collection.clone()),
                 );
                 let message = LocalisationData {
-                    component: "i18n_provider".to_string(),
-                    identifier: "component_not_found".to_string(),
+                    collection: "i18n_provider".to_string(),
+                    identifier: "collection_not_found".to_string(),
                     values: Some(message_values),
                 };
                 let mut values = HashMap::<String, PlaceholderValue>::new();
                 values.insert("type".to_string(), type_string);
                 values.insert(
                     "variant".to_string(),
-                    PlaceholderValue::String("ComponentNotFound".to_string()),
+                    PlaceholderValue::String("CollectionNotFound".to_string()),
                 );
                 values.insert(
                     "message".to_string(),
                     PlaceholderValue::LocalisationData(message),
                 );
                 LocalisationData {
-                    component: "i18n_localiser".to_string(),
+                    collection: "i18n_localiser".to_string(),
                     identifier: "error_format_enum".to_string(),
                     values: Some(values),
                 }
@@ -90,19 +93,19 @@ impl LocalisationTrait for ProviderError {
                     PlaceholderValue::LocalisationData(error.localisation_data()),
                 );
                 LocalisationData {
-                    component: "i18n_localiser".to_string(),
+                    collection: "i18n_localiser".to_string(),
                     identifier: "error_format_enum_embedded".to_string(),
                     values: Some(values),
                 }
             }
-            ProviderError::DefaultLanguage(ref component) => {
+            ProviderError::DefaultLanguage(ref collection) => {
                 let mut message_values = HashMap::<String, PlaceholderValue>::new();
                 message_values.insert(
-                    "component".to_string(),
-                    PlaceholderValue::String(component.clone()),
+                    "collection".to_string(),
+                    PlaceholderValue::String(collection.clone()),
                 );
                 let message = LocalisationData {
-                    component: "i18n_provider".to_string(),
+                    collection: "i18n_provider".to_string(),
                     identifier: "default_language".to_string(),
                     values: Some(message_values),
                 };
@@ -117,19 +120,19 @@ impl LocalisationTrait for ProviderError {
                     PlaceholderValue::LocalisationData(message),
                 );
                 LocalisationData {
-                    component: "i18n_localiser".to_string(),
+                    collection: "i18n_localiser".to_string(),
                     identifier: "error_format_enum".to_string(),
                     values: Some(values),
                 }
             }
-            ProviderError::InvalidDefaultLanguage(ref component) => {
+            ProviderError::InvalidDefaultLanguage(ref collection) => {
                 let mut message_values = HashMap::<String, PlaceholderValue>::new();
                 message_values.insert(
-                    "component".to_string(),
-                    PlaceholderValue::String(component.clone()),
+                    "collection".to_string(),
+                    PlaceholderValue::String(collection.clone()),
                 );
                 let message = LocalisationData {
-                    component: "i18n_provider".to_string(),
+                    collection: "i18n_provider".to_string(),
                     identifier: "invalid_default_language".to_string(),
                     values: Some(message_values),
                 };
@@ -144,23 +147,23 @@ impl LocalisationTrait for ProviderError {
                     PlaceholderValue::LocalisationData(message),
                 );
                 LocalisationData {
-                    component: "i18n_localiser".to_string(),
+                    collection: "i18n_localiser".to_string(),
                     identifier: "error_format_enum".to_string(),
                     values: Some(values),
                 }
             }
-            ProviderError::DefaultLanguageCount(ref component, ref language) => {
+            ProviderError::DefaultLanguageCount(ref collection, ref language) => {
                 let mut message_values = HashMap::<String, PlaceholderValue>::new();
                 message_values.insert(
-                    "component".to_string(),
-                    PlaceholderValue::String(component.clone()),
+                    "collection".to_string(),
+                    PlaceholderValue::String(collection.clone()),
                 );
                 message_values.insert(
                     "language".to_string(),
                     PlaceholderValue::String(language.clone()),
                 );
                 let message = LocalisationData {
-                    component: "i18n_provider".to_string(),
+                    collection: "i18n_provider".to_string(),
                     identifier: "default_language_count".to_string(),
                     values: Some(message_values),
                 };
@@ -175,7 +178,7 @@ impl LocalisationTrait for ProviderError {
                     PlaceholderValue::LocalisationData(message),
                 );
                 LocalisationData {
-                    component: "i18n_localiser".to_string(),
+                    collection: "i18n_localiser".to_string(),
                     identifier: "error_format_enum".to_string(),
                     values: Some(values),
                 }
@@ -192,7 +195,7 @@ impl LocalisationTrait for ProviderError {
                     PlaceholderValue::LocalisationData(error.localisation_data()),
                 );
                 LocalisationData {
-                    component: "i18n_localiser".to_string(),
+                    collection: "i18n_localiser".to_string(),
                     identifier: "error_format_enum_embedded".to_string(),
                     values: Some(values),
                 }
@@ -204,27 +207,27 @@ impl LocalisationTrait for ProviderError {
 impl Display for ProviderError {
     fn fmt(&self, formatter: &mut Formatter) -> Result {
         match self {
-            ProviderError::ComponentNotFound( ref component ) => write!(
-                formatter, "ProviderError::ComponentNotFound: The component ‘{}’ could not found.", component
+            ProviderError::CollectionNotFound( ref collection ) => write!(
+                formatter, "ProviderError::CollectionNotFound: The collection ‘{}’ could not found.", collection
             ),
             ProviderError::LanguageTagRegistry( ref error ) => write!(
                 formatter, "ProviderError::LanguageTagRegistry: [{}].", error
             ),
-            ProviderError::DefaultLanguage( ref component ) => write!(
+            ProviderError::DefaultLanguage( ref collection ) => write!(
                 formatter,
-                "ProviderError::DefaultLanguage: The default language tag is missing for the component ‘{}’.",
-                component
+                "ProviderError::DefaultLanguage: The default language tag is missing for the collection ‘{}’.",
+                collection
             ),
-            ProviderError::InvalidDefaultLanguage( ref component ) => write!(
+            ProviderError::InvalidDefaultLanguage( ref collection ) => write!(
                 formatter,
-                "ProviderError::InvalidDefaultLanguage: The default language tag is invalid for the component ‘{}’.",
-                component
+                "ProviderError::InvalidDefaultLanguage: The default language tag is invalid for the collection ‘{}’.",
+                collection
             ),
-            ProviderError::DefaultLanguageCount( ref component, ref language ) => write!(
+            ProviderError::DefaultLanguageCount( ref collection, ref language ) => write!(
                 formatter,
-                "ProviderError::DefaultLanguageCount: There are no localisation strings in the component ‘{}’ for the \
+                "ProviderError::DefaultLanguageCount: There are no localisation strings in the collection ‘{}’ for the \
                 default language tag ‘{}’.",
-                component,
+                collection,
                 language
             ),
             ProviderError::Custom( ref error ) => write!(

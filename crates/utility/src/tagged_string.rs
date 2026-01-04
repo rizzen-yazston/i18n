@@ -1,5 +1,7 @@
-// This file is part of `i18n_utility-rizzen-yazston` crate. For the terms of use, please see the file
-// called `LICENSE-BSD-3-Clause` at the top level of the `i18n_utility-rizzen-yazston` crate.
+// This file is part of `i18n_utility-rizzen-yazston` crate.
+//
+// For the terms of use, please see the file called `LICENSE-BSD-3-Clause` at
+// the top level of the `i18n_utility-rizzen-yazston` crate.
 
 use crate::language::LanguageTag;
 use std::fmt;
@@ -13,11 +15,12 @@ use std::sync::Arc as RefCount;
 
 /// Tagged string.
 ///
-/// The immutable `TaggedString` type simply associates an identifier tag ([`Rc`]`<`[`LanguageTag`]`>` or
-/// [`Arc`]`<LanguageTag>`) to a text string (String).
+/// The immutable `TaggedString` type simply associates an identifier tag
+/// ([`Rc`]`<`[`LanguageTag`]`>` or [`Arc`]`<LanguageTag>`) to a text string
+/// (String).
 ///
-/// In the context of the `i18n` project, the identifier tag is expected to be a [BCP 47 Language Tag] string, even
-/// though any identifier could be used.
+/// In the context of the `i18n` project, the identifier tag is expected to be a
+/// [BCP 47 Language Tag] string, even though any identifier could be used.
 ///
 /// # Examples
 ///
@@ -42,8 +45,8 @@ pub struct TaggedString {
 }
 
 impl TaggedString {
-    /// Creates a `TaggedString` from string slice [`str`] and an identifier tag as `&`[`Rc`]`<`[`LanguageTag`]`>` or
-    /// `&`[`Arc`]`<LanguageTag>`.
+    /// Creates a `TaggedString` from string slice [`str`] and an identifier tag as
+    /// `&`[`Rc`]`<`[`LanguageTag`]`>` or `&`[`Arc`]`<LanguageTag>`.
     ///
     /// # Examples
     ///
@@ -91,7 +94,8 @@ impl TaggedString {
         &self.string
     }
 
-    /// Returns a reference to the tag [`Rc`]`<`[`LanguageTag`]`>` or [`Arc`]`<LanguageTag>`.
+    /// Returns a reference to the tag [`Rc`]`<`[`LanguageTag`]`>` or
+    /// [`Arc`]`<LanguageTag>`.
     ///
     /// # Examples
     ///

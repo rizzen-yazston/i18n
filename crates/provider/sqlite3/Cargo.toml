@@ -1,8 +1,11 @@
-# This file is part of `i18n_provider_sqlite3-rizzen-yazston` crate. For the terms of use, please see the file
-# called `LICENSE-BSD-3-Clause` at the top level of the `i18n_provider_sqlite3-rizzen-yazston` crate.
+# This file is part of `i18n_provider_sqlite3-rizzen-yazston` crate.
+#
+# For the terms of use, please see the file called `LICENSE-BSD-3-Clause` at
+# the top level of the `i18n_provider_sqlite3-rizzen-yazston` crate.
 
 [package]
-# suffix '-rizzen-yazston' appended to prevent package name clashes on 'crates.io'
+# suffix '-rizzen-yazston' appended to prevent package name clashes on
+# 'crates.io'
 name = "i18n_provider_sqlite3-rizzen-yazston"
 description = "The `i18n_provider_sqlite3` crate of the Internationalisation project."
 license = "BSD-3-Clause"
@@ -23,7 +26,8 @@ all-features = true
 
 [features]
 sync = [ "i18n_utility-rizzen-yazston/sync", "i18n_provider-rizzen-yazston/sync" ]
-logging = []
+log = [ "i18n_utility-rizzen-yazston/log", ]
+editor = []
 
 [dependencies]
 i18n_utility-rizzen-yazston = { workspace = true }
@@ -31,6 +35,7 @@ i18n_provider-rizzen-yazston = { workspace = true }
 icu_locid = { workspace = true }
 rusqlite = { workspace = true }
 log = { workspace = true }
+phf = { workspace = true }
 
 [dev-dependencies]
 

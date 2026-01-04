@@ -1,7 +1,10 @@
-// This file is part of `i18n_lexer-rizzen-yazston` crate. For the terms of use, please see the file
-// called LICENSE-BSD-3-Clause at the top level of the `i18n_lexer-rizzen-yazston` crate.
+// This file is part of `i18n_lexer-rizzen-yazston` crate.
+//
+// For the terms of use, please see the file called LICENSE-BSD-3-Clause at
+// the top level of the `i18n_lexer-rizzen-yazston` crate.
 
-//! Welcome to the **`i18n_lexer`** crate of the *Internationalisation* (i18n) project.
+//! Welcome to the **`i18n_lexer`** crate of the *Internationalisation* (i18n)
+//! project.
 //!
 //! This crate contains three modules:
 //!
@@ -15,51 +18,62 @@
 //!
 //! Available features for `i18n_lexer` crate:
 //!
-//! * `icu_blob`: Allow for instances of `BlobDataProvider` to be used various ICU4X components that supports
-//!   [`BufferProvider`]. An alternative provider when the internal data of ICU4X components are insufficient for a
-//!   particular use case.
+//! * `icu_blob`: Allow for instances of `BlobDataProvider` to be used various
+//!     ICU4X components that supports [`BufferProvider`]. An alternative
+//!     provider when the internal data of ICU4X components are insufficient for
+//!     a particular use case.
 //!
-//! * `icu_compiled_data` \[default\]: Allow for the internal data of the various ICU4X components.
+//! * `icu_compiled_data` \[default\]: Allow for the internal data of the
+//!     various ICU4X components.
 //!
 //! * `icu_extended`: Include the extended data of various ICU's components.
 //!
-//! * `icu_fs`: Allow for instances of `FsDataProvider` to be used various ICU4X components that supports
-//!   `BufferProvider`. An alternative provider when the internal data of ICU4X components are insufficient for a
-//!   particular use case.
+//! * `icu_fs`: Allow for instances of `FsDataProvider` to be used various ICU4X
+//!     components that supports `BufferProvider`. An alternative provider when
+//!     the internal data of ICU4X components are insufficient for a
+//!     particular use case.
 //!
-//! * `logging`: To provide some logging information.
+//! * `log`: To provide some logging information.
 //!
-//! * `sync`: Allow for rust's concurrency capabilities to be used. Use of `Arc` and `Mutex` instead `Rc` and
-//!   `RefCell`.
+//! * `sync`: Allow for rust's concurrency capabilities to be used. Use of `Arc`
+//!     and `Mutex` instead `Rc` and `RefCell`.
 //!
 //! ## Modules
 //!
 //! ### `icu`: ICU data provider wrapper
 //!
-//! [ICU4X] project (maintained by the [Unicode Consortium]) data provider helper.
+//! [ICU4X] project (maintained by the [Unicode Consortium]) data provider
+//! helper.
 //!
-//! The `IcuDataProvider` type contains the `DataProvider` enum of supported implementations of ICU4X [`DataProvider`].
-//! Depending on the features selected, they are: `Internal` (internally uses the BakedDataProvider),
+//! The `IcuDataProvider` type contains the `DataProvider` enum of supported
+//! implementations of ICU4X [`DataProvider`]. Depending on the features
+//! selected, they are: `Internal` (internally uses the BakedDataProvider),
 //! [`BlobDataProvider`], or [`FsDataProvider`].
 //!
-//! When data provider is not `Internal` and depending on the data provider used, the `IcuDataProvider` may contain
-//! non-locale based data, such as the grapheme cluster segmenter and the selected character properties set data.
+//! When data provider is not `Internal` and depending on the data provider
+//! used, the `IcuDataProvider` may contain non-locale based data, such as the
+//! grapheme cluster segmenter and the selected character properties set data.
 //!
-//! `IcuDataProvider` type is used within the [`Rc`] type as `Rc<IcuDataProvider>` or [`Arc`] type as
-//! `Arc<IcuDataProvider>` to prevent unnecessary duplication.
+//! `IcuDataProvider` type is used within the [`Rc`] type as
+//! `Rc<IcuDataProvider>` or [`Arc`] type as `Arc<IcuDataProvider>` to prevent
+//! unnecessary duplication.
 //!
 //! ### `lexer`: The Lexer Iterator
 //!
-//! The `LexerIterator` is created with the `DataProvider` enum of supported data providers. Usually the ICU
-//! components includes internal compiled data, thus other data providers are not required. The crate's default
-//! feature includes the `icu_compiled_data` feature. If the internal compiled data is not used, the data repository
-//! is just a customised local copy of the [Unicode Consortium] [CLDR], and usually located in the application's data
-//!  directory.
+//! The `LexerIterator` is created with the `DataProvider` enum of supported
+//! data providers. Usually the ICU components includes internal compiled data,
+//! thus other data providers are not required. The crate's default feature
+//! includes the `icu_compiled_data` feature. If the internal compiled data is
+//! not used, the data repository is just a customised local copy of the
+//! [Unicode Consortium] [CLDR], and usually located in the application's data
+//! directory.
 //!
-//! Consult the {icu4x}[ICU4X] website for instructions on generating a suitable data repository for the application,
-//! by leaving out data that is not used by the application.
+//! Consult the {icu4x}[ICU4X] website for instructions on generating a suitable
+//! data repository for the application, by leaving out data that is not used by
+//! the application.
 //!
-//! The grammar syntax characters along with the string are also passed at time of creating the `LexerInterator`.
+//! The grammar syntax characters along with the string are also passed at time
+//! of creating the `LexerInterator`.
 //!
 //! ### `error`
 //!

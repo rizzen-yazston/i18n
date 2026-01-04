@@ -1,5 +1,7 @@
-// This file is part of `i18n_lexer-rizzen-yazston` crate. For the terms of use, please see the file
-// called `LICENSE-BSD-3-Clause` at the top level of the `i18n_lexer-rizzen-yazston` crate.
+// This file is part of `i18n_lexer-rizzen-yazston` crate.
+
+// For the terms of use, please see the file called `LICENSE-BSD-3-Clause` at
+// the top level of the `i18n_lexer-rizzen-yazston` crate.
 
 #![allow(unexpected_cfgs)]
 
@@ -51,14 +53,18 @@ use icu_provider_fs::FsDataProvider;
 
 /// The available token types:
 ///
-/// - WhiteSpace contains only white space (Pattern_White_Space ([UAX #31])) characters;
+/// * WhiteSpace contains only white space (Pattern_White_Space ([UAX #31]))
+///     characters;
 ///
-/// - Identifier contains only characters, that are not white space, or syntax (including grammar);
+/// * Identifier contains only characters, that are not white space, or syntax
+///     (including grammar);
 ///
-/// - Grammar contains a single syntax character: any of the valid grammar syntax characters;
+/// * Grammar contains a single syntax character: any of the valid grammar
+///     syntax characters;
 ///
-/// - Syntax contains only syntax (Pattern_Syntax (UAX #31)) characters, which generally consists of punctuation and
-///   control characters, and not including grammar syntax characters.
+/// * Syntax contains only syntax (Pattern_Syntax (UAX #31)) characters, which
+///     generally consists of punctuation and control characters, and not
+///     including grammar syntax characters.
 ///
 /// [UAX #31]: https://www.unicode.org/reports/tr31/
 #[derive(Debug, Copy, Clone, PartialEq)]
@@ -69,14 +75,16 @@ pub enum TokenType {
     Syntax,
 }
 
-/// A simple generic token struct, which contains a string slice of the original string and information pertaining to
-/// the slice. The information assigned to the string slice are:
+/// A simple generic token struct, which contains a string slice of the original
+/// string and information pertaining to the slice. The information assigned to
+/// the string slice are:
 ///
-/// - a token type;
+/// * a token type;
 ///
-/// - the starting position of token in terms of bytes, characters and graphemes;
+/// * the starting position of token in terms of bytes, characters and
+///     graphemes;
 ///
-/// - the length of token in terms of bytes, characters and graphemes.
+/// * the length of token in terms of bytes, characters and graphemes.
 #[derive(Debug, Clone)]
 pub struct Token {
     pub string: String,           // Fragment of the original string.
@@ -90,11 +98,11 @@ pub struct Token {
     pub end_byte: usize,          // End position in original string in terms of bytes, after token.
 }
 
-/// An owned iterator for tokenising a provided string reference using the provided grammar syntax and ICU data
-/// provider.
+/// An owned iterator for tokenising a provided string reference using the
+/// provided grammar syntax and ICU data provider.
 ///
-/// The `LexerIterator` appears to be a borrow iterator, though internally an owned iterator is used containing copy
-/// of the provided string reference.
+/// The `LexerIterator` appears to be a borrow iterator, though internally an
+/// owned iterator is used containing copy of the provided string reference.
 ///
 /// See module documentation for two examples.
 pub struct LexerIterator {
@@ -113,8 +121,8 @@ pub struct LexerIterator {
 }
 
 impl LexerIterator {
-    /// Creates an owned iterator for the provided string reference using the provided grammar syntax and ICU data
-    /// provider.
+    /// Creates an owned iterator for the provided string reference using the
+    /// provided grammar syntax and ICU data provider.
     ///
     /// See module documentation for two examples.
     pub fn try_new(

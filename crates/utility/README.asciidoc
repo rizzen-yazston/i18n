@@ -6,11 +6,15 @@ Rizzen Yazston
 
 Welcome to the *`i18n_utility`* crate of the _Internationalisation_ (i18n) project.
 
-This crate consists of five modules:
+This crate consists of seven modules:
+
+* `date_time`: Contains the ISO 8601 date time string parser,
 
 * `error`: Contains the error enum for the language registry,
 
 * `language`: Registry of language tags with ICU4X's `LanguageIdentifier` or `Locale` instances,
+
+* `script`: Simple enum types for script text flow directions,
 
 * `tagged_string`: Simple tagged string type,
 
@@ -26,7 +30,19 @@ Available features for `i18n_utility` crate:
 
 * `sync`: Allow for rust's concurrency capabilities to be used. Use of `Arc` and `Mutex` instead `Rc` and `RefCell`.
 
+* `log`: To provide some logging information.
+
 == Modules
+
+=== `date_time`: ISO 8601 date time string parser.
+
+Three date time parser functions to parse date time strings using the ISO 8601 specification. Most formats are supported for the date and time components.
+
+Currently does not have parser functions for ordinal dates, durations, and time intervals.
+
+=== `error`: Various error types.
+
+These error types for the various modules of this create.
 
 === `language`: Registry for holding _ICU4X_ `LanguageIdentifier` or `Locale` instances.
 
@@ -36,11 +52,25 @@ The purpose of the registry is to reduce the need of parsing language tags repea
 
 The `LanguageIdentifier` or `Locale` type can be provided by either the [`icu_locid`] crate or the `icu` meta-crate. These two crates are part of the {icu4x}[ICU4X] project developed by the {url-unicode}[Unicode Consortium].
 
+=== `script`: Script enums.
+
+This module expands the ICU4X `Directionality` enum that only supports the grapheme flow direction within a line of text.
+
+Simple enum types for text flow directions of various scripts. All line by line written scripts are supported, that is the text is arranged into lines of words (most alphabets) or symbols (pictographic) with specific direction of the lines on a page of text, while the graphemes within the line has a specific direction (or reversing direction on alternating lines for boustrophedonically scripts).
+
 === `tagged_string`: Tagged string.
 
 The immutable `TaggedString` type simply associates a language tag ([`Rc`]`<LanguageTag>` or [`Arc`]`<LanguageTag>`) to a text string ([`String`]).
 
 In the context of the `i18n` project, the identifier tag is expected to be a {BCP_47_Language_Tag}[BCP 47 Language Tag] string.
+
+=== `traits`: Traits for localisation of structs and enums.
+
+These traits allow for localisation of structs and enums, typically error types.
+
+=== `types`: Simple struct and enum types.
+
+Various types that would cause cyclic dependencies of crates are placed here instead of their respective crates.
 
 == Acknowledgements
 
