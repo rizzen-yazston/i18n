@@ -3,7 +3,7 @@
 // For the terms of use, please see the file called `LICENSE-BSD-3-Clause` at
 // the top level of the `i18n_lexer-rizzen-yazston` crate.
 
-use i18n_utility::{LocalisationData, LocalisationErrorTrait, LocalisationTrait, PlaceholderValue};
+use i18n_core::{LocalisationData, LocalisationErrorTrait, LocalisationTrait, PlaceholderValue};
 
 #[cfg(feature = "buffer")]
 use icu_provider::DataError;

@@ -4,7 +4,7 @@
 // the top level of the `i18n_localiser-rizzen-yazston` crate.
 
 use crate::CommandError;
-use i18n_utility::PlaceholderValue;
+use i18n_core::PlaceholderValue;
 use std::cell::RefCell;
 use std::collections::HashMap;
 use std::iter::FromIterator;
@@ -16,7 +16,7 @@ use std::str::FromStr;
 /// # Examples
 ///
 /// ```
-/// use i18n_utility::PlaceholderValue;
+/// use i18n_core::PlaceholderValue;
 /// use i18n_localiser::{ CommandRegistry, file_path, };
 /// use std::error::Error;
 ///
@@ -43,7 +43,7 @@ impl CommandRegistry {
     /// # Examples
     ///
     /// ```
-    /// use i18n_utility::PlaceholderValue;
+    /// use i18n_core::PlaceholderValue;
     /// use i18n_localiser::{CommandRegistry, file_path,};
     /// use std::error::Error;
     ///
@@ -77,7 +77,7 @@ impl CommandRegistry {
     /// # Examples
     ///
     /// ```
-    /// use i18n_utility::PlaceholderValue;
+    /// use i18n_core::PlaceholderValue;
     /// use i18n_localiser::{CommandRegistry, file_path,};
     /// use std::error::Error;
     ///
@@ -114,7 +114,7 @@ impl CommandRegistry {
     /// # Examples
     ///
     /// ```
-    /// use i18n_utility::PlaceholderValue;
+    /// use i18n_core::PlaceholderValue;
     /// use i18n_localiser::{CommandRegistry, file_path,};
     /// use std::error::Error;
     ///

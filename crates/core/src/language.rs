@@ -1,7 +1,7 @@
-// This file is part of `i18n_utility-rizzen-yazston` crate.
+// This file is part of `i18n_core-rizzen-yazston` crate.
 //
 // For the terms of use, please see the file called `LICENSE-BSD-3-Clause` at
-// the top level of the `i18n_utility-rizzen-yazston` crate.
+// the top level of the `i18n_core-rizzen-yazston` crate.
 
 #![allow(unexpected_cfgs)]
 
@@ -92,7 +92,7 @@ impl LanguageTag {
 /// ```
 /// use icu_locale::Locale;
 /// use std::rc::Rc;
-/// use i18n_utility::LanguageTagRegistry;
+/// use i18n_core::LanguageTagRegistry;
 ///
 /// let registry = LanguageTagRegistry::default();
 /// let result = registry.tag( "en-ZA" ).expect( "Failed to parse language tag." );
@@ -160,7 +160,7 @@ impl LanguageTagRegistry {
     /// ```
     /// use icu_locale::Locale;
     /// use std::rc::Rc;
-    /// use i18n_utility::LanguageTagRegistry;
+    /// use i18n_core::LanguageTagRegistry;
     ///
     /// let registry = LanguageTagRegistry::default();
     /// let tag = registry.tag( "en-ZA" ).expect( "Failed to parse language tag." );
@@ -200,7 +200,7 @@ impl LanguageTagRegistry {
     /// ```
     /// use icu_locale::Locale;
     /// use std::rc::Rc;
-    /// use i18n_utility::LanguageTagRegistry;
+    /// use i18n_core::LanguageTagRegistry;
     ///
     /// let registry = LanguageTagRegistry::default();
     /// let result = registry.canonicalised_tag( "ja-Latn-fonipa-hepburn-heploc" ).expect( "Failed to parse language tag." );
@@ -227,7 +227,7 @@ impl LanguageTagRegistry {
     /// ```
     /// use icu_locale::Locale;
     /// use std::rc::Rc;
-    /// use i18n_utility::LanguageTagRegistry;
+    /// use i18n_core::LanguageTagRegistry;
     ///
     /// let registry = LanguageTagRegistry::default();
     /// let tag = registry.tag( "en-ZA" ).expect( "Failed to parse language tag." );
@@ -276,7 +276,7 @@ impl LanguageTagRegistry {
     /// ```
     /// use icu_locale::Locale;
     /// use std::rc::Rc;
-    /// use i18n_utility::LanguageTagRegistry;
+    /// use i18n_core::LanguageTagRegistry;
     ///
     /// let registry = LanguageTagRegistry::default();
     ///
@@ -305,7 +305,7 @@ impl LanguageTagRegistry {
     /// ```
     /// use icu_locale::Locale;
     /// use std::rc::Rc;
-    /// use i18n_utility::LanguageTagRegistry;
+    /// use i18n_core::LanguageTagRegistry;
     ///
     /// let registry = LanguageTagRegistry::default();
     ///
@@ -340,7 +340,7 @@ impl LanguageTagRegistry {
     /// ```
     /// use icu_locale::Locale;
     /// use std::rc::Rc;
-    /// use i18n_utility::LanguageTagRegistry;
+    /// use i18n_core::LanguageTagRegistry;
     ///
     /// let registry = LanguageTagRegistry::default();
     ///

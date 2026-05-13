@@ -4,7 +4,7 @@
 // the top level of the `i18n_provider-rizzen-yazston` crate.
 
 use core::fmt::{Display, Formatter, Result};
-use i18n_utility::{
+use i18n_core::{
     LanguageTagRegistryError, LocalisationData, LocalisationErrorTrait, LocalisationTrait,
     PlaceholderValue,
 };

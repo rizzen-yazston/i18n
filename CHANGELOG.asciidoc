@@ -3,9 +3,11 @@ Rizzen Yazston
 
 == i18n 0.11.0 (2025-??-??)
 
+* Updated dependencies to `icu` 2.2.0.
+
 * Added new functionality for the database schema of the Sqlite data provider.
 
-* Removeded the ISO date time string parser functions `decompose_iso_date()` and `decompose_iso_time()` from `i18n_localiser` crate.
+* Removed the ISO date time string parser functions `decompose_iso_date()` and `decompose_iso_time()` from `i18n_localiser` crate.
 
 * Change the string group name from `component` to `collection`, to avoid confusion with application components.
 
@@ -13,7 +15,7 @@ Rizzen Yazston
 
 * Improved the schema functionality of the Sqlite3 provider for both internal and external use.
 
-* Updated dependencies to icu 2.2.0.
+* Renamed crate `i18n_utility` to `i18n_core`.
 
 === Project wide changes
 
@@ -178,6 +180,10 @@ Rizzen Yazston
 In `Cargo.toml`: Added new dependency `icu_locale_core`.
 
 === i18n_utility
+
+* Renamed crate `i18n_utility` to `i18n_core`.
+
+* Renamed directory from `utility` to `core`.
 
 * In `error.rs`: Renamed type `RegistryError` to `LanguageTagRegistryError`.
 

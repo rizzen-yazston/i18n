@@ -7,12 +7,12 @@ use crate::{
     CommandRegistry, DataProvider, Formatter, FormatterConstants, FormatterError,
     FormatterPreferences, LocaliserError,
 };
-use i18n_lexer::IcuDataProvider;
-use i18n_provider::LocalisationProviderTrait;
-use i18n_utility::{
+use i18n_core::{
     LanguageTag, LanguageTagRegistry, LocalisationData, LocalisationErrorTrait, PlaceholderValue,
     ScriptData,
 };
+use i18n_lexer::IcuDataProvider;
+use i18n_provider::LocalisationProviderTrait;
 use icu_locale::{LocaleExpander, TransformResult};
 use std::{
     collections::HashMap,
@@ -89,7 +89,7 @@ impl Localiser {
     /// ```
     /// // use i18n_lexer::{IcuDataProvider, DataProvider};
     /// use i18n_lexer::IcuDataProvider;
-    /// use i18n_utility::{LanguageTagRegistry, PlaceholderValue};
+    /// use i18n_core::{LanguageTagRegistry, PlaceholderValue};
     /// use i18n_provider_sqlite3::LocalisationProviderSqlite3;
     /// use i18n_localiser::{
     ///     CommandRegistry, Localiser, LocaliserPreferences, script::DataProvider,
@@ -286,7 +286,7 @@ impl Localiser {
     /// ```
     /// // use i18n_lexer::{IcuDataProvider, DataProvider};
     /// use i18n_lexer::IcuDataProvider;
-    /// use i18n_utility::{LanguageTagRegistry, PlaceholderValue};
+    /// use i18n_core::{LanguageTagRegistry, PlaceholderValue};
     /// use i18n_provider_sqlite3::LocalisationProviderSqlite3;
     /// use i18n_localiser::{
     ///     CommandRegistry, Localiser, LocaliserPreferences, script::DataProvider,
@@ -403,7 +403,7 @@ impl Localiser {
     /// ```
     /// // use i18n_lexer::{IcuDataProvider, DataProvider};
     /// use i18n_lexer::IcuDataProvider;
-    /// use i18n_utility::{LanguageTagRegistry, PlaceholderValue};
+    /// use i18n_core::{LanguageTagRegistry, PlaceholderValue};
     /// use i18n_provider_sqlite3::LocalisationProviderSqlite3;
     /// use i18n_localiser::{
     ///     CommandRegistry, Localiser, LocaliserPreferences, script::DataProvider,
@@ -506,7 +506,7 @@ impl Localiser {
     /// ```
     /// // use i18n_lexer::{IcuDataProvider, DataProvider};
     /// use i18n_lexer::IcuDataProvider;
-    /// use i18n_utility::{LanguageTagRegistry, PlaceholderValue};
+    /// use i18n_core::{LanguageTagRegistry, PlaceholderValue};
     /// use i18n_provider_sqlite3::LocalisationProviderSqlite3;
     /// use i18n_localiser::{
     ///     CommandRegistry, Localiser, LocaliserPreferences, script::DataProvider,
@@ -602,7 +602,7 @@ impl Localiser {
     /// ```
     /// // use i18n_lexer::{IcuDataProvider, DataProvider};
     /// use i18n_lexer::IcuDataProvider;
-    /// use i18n_utility::{LanguageTagRegistry, PlaceholderValue};
+    /// use i18n_core::{LanguageTagRegistry, PlaceholderValue};
     /// use i18n_provider_sqlite3::LocalisationProviderSqlite3;
     /// use i18n_localiser::{
     ///     CommandRegistry, Localiser, LocaliserPreferences, script::DataProvider,
@@ -693,7 +693,7 @@ impl Localiser {
     /// ```
     /// // use i18n_lexer::{IcuDataProvider, DataProvider};
     /// use i18n_lexer::IcuDataProvider;
-    /// use i18n_utility::{LanguageTagRegistry, LocalisationData, PlaceholderValue};
+    /// use i18n_core::{LanguageTagRegistry, LocalisationData, PlaceholderValue};
     /// use i18n_provider_sqlite3::LocalisationProviderSqlite3;
     /// use i18n_localiser::{
     ///     CommandRegistry, Localiser, LocaliserPreferences, script::DataProvider,
@@ -803,7 +803,7 @@ impl Localiser {
     /// ```
     /// // use i18n_lexer::{IcuDataProvider, DataProvider};
     /// use i18n_lexer::IcuDataProvider;
-    /// use i18n_utility::{LanguageTagRegistry, LocalisationData, PlaceholderValue};
+    /// use i18n_core::{LanguageTagRegistry, LocalisationData, PlaceholderValue};
     /// use i18n_provider_sqlite3::LocalisationProviderSqlite3;
     /// use i18n_localiser::{
     ///     CommandRegistry, Localiser, LocaliserPreferences, script::DataProvider,
@@ -911,7 +911,7 @@ impl Localiser {
     /// ```
     /// // use i18n_lexer::{IcuDataProvider, DataProvider};
     /// use i18n_lexer::IcuDataProvider;
-    /// use i18n_utility::{LanguageTagRegistry, PlaceholderValue};
+    /// use i18n_core::{LanguageTagRegistry, PlaceholderValue};
     /// use i18n_provider_sqlite3::LocalisationProviderSqlite3;
     /// use i18n_localiser::{
     ///     CommandRegistry, Localiser, LocaliserPreferences, script::DataProvider,
@@ -1004,7 +1004,7 @@ impl Localiser {
     /// ```
     /// // use i18n_lexer::{IcuDataProvider, DataProvider};
     /// use i18n_lexer::IcuDataProvider;
-    /// use i18n_utility::{LanguageTagRegistry, PlaceholderValue};
+    /// use i18n_core::{LanguageTagRegistry, PlaceholderValue};
     /// use i18n_provider_sqlite3::LocalisationProviderSqlite3;
     /// use i18n_localiser::{
     ///     CommandRegistry, Localiser, LocaliserPreferences, script::DataProvider,

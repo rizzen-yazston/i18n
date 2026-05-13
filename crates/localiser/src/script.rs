@@ -1,9 +1,9 @@
-// This file is part of `i18n_utility-rizzen-yazston` crate.
+// This file is part of `i18n_localiser-rizzen-yazston` crate.
 //
 // For the terms of use, please see the file called `LICENSE-BSD-3-Clause` at
-// the top level of the `i18n_utility-rizzen-yazston` crate.
+// the top level of the `i18n_localiser-rizzen-yazston` crate.
 
-use i18n_utility::{Category, ScriptData, ScriptDirection};
+use i18n_core::{Category, ScriptData, ScriptDirection};
 use std::collections::HashMap;
 
 /// A data provider for script information.

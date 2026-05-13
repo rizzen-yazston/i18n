@@ -25,11 +25,11 @@ version.workspace = true
 all-features = true
 
 [features]
-log = [ "i18n_utility-rizzen-yazston/log" ]
-sync = [ "i18n_utility-rizzen-yazston/sync" ]
+log = [ "i18n_core-rizzen-yazston/log" ]
+sync = [ "i18n_core-rizzen-yazston/sync" ]
 
 [dependencies]
-i18n_utility-rizzen-yazston = { workspace = true }
+i18n_core-rizzen-yazston = { workspace = true }
 
 [dev-dependencies]
 

@@ -4,10 +4,8 @@
 // the top level of the `i18n_provider_sqlite3-rizzen-yazston` crate.
 
 use core::fmt::{Display, Formatter, Result};
+use i18n_core::{LanguageTagRegistryError, LocalisationData, LocalisationTrait, PlaceholderValue};
 use i18n_provider::{ProviderError, ProviderErrorTrait};
-use i18n_utility::{
-    LanguageTagRegistryError, LocalisationData, LocalisationTrait, PlaceholderValue,
-};
 use rusqlite::Error as Sqlite3Error;
 use std::{
     collections::HashMap,

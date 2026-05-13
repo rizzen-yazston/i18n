@@ -1,7 +1,7 @@
-// This file is part of `i18n_utility-rizzen-yazston` crate.
+// This file is part of `i18n_core-rizzen-yazston` crate.
 //
 // For the terms of use, please see the file called `LICENSE-BSD-3-Clause` at
-// the top level of the `i18n_utility-rizzen-yazston` crate.
+// the top level of the `i18n_core-rizzen-yazston` crate.
 
 use crate::language::LanguageTag;
 use std::fmt;
@@ -25,7 +25,7 @@ use std::sync::Arc as RefCount;
 /// # Examples
 ///
 /// ```
-/// use i18n_utility::{TaggedString, LanguageTagRegistry};
+/// use i18n_core::{TaggedString, LanguageTagRegistry};
 ///
 /// let registry = LanguageTagRegistry::default();
 /// let string = "This is a test string.";
@@ -51,7 +51,7 @@ impl TaggedString {
     /// # Examples
     ///
     /// ```
-    /// use i18n_utility::{TaggedString, LanguageTagRegistry};
+    /// use i18n_core::{TaggedString, LanguageTagRegistry};
     ///
     /// let registry = LanguageTagRegistry::default();
     /// let string = "This is a test string.";
@@ -76,7 +76,7 @@ impl TaggedString {
     /// # Examples
     ///
     /// ```
-    /// use i18n_utility::{TaggedString, LanguageTagRegistry};
+    /// use i18n_core::{TaggedString, LanguageTagRegistry};
     ///
     /// let registry = LanguageTagRegistry::default();
     /// let string = "This is a test string.";
@@ -100,7 +100,7 @@ impl TaggedString {
     /// # Examples
     ///
     /// ```
-    /// use i18n_utility::{TaggedString, LanguageTagRegistry};
+    /// use i18n_core::{TaggedString, LanguageTagRegistry};
     ///
     /// let registry = LanguageTagRegistry::default();
     /// let tag = registry.tag("en-ZA").expect("Failed to canonicalise language tag.");

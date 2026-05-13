@@ -5,9 +5,9 @@
 
 //! Testing string(s) retrieval and various details`.
 
+use i18n_core::LanguageTagRegistry;
 use i18n_provider::LocalisationProviderTrait;
 use i18n_provider_sqlite3::LocalisationProviderSqlite3;
-use i18n_utility::LanguageTagRegistry;
 
 #[cfg(not(feature = "sync"))]
 use std::rc::Rc as RefCount;

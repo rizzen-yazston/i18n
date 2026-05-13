@@ -6,12 +6,12 @@
 [workspace]
 resolver = "2"
 members = [
+    "crates/core",
     "crates/i18n",
     "crates/lexer",
     "crates/localiser",
     "crates/provider/core",
     "crates/provider/sqlite3",
-    "crates/utility",
     #"experimental/renderer"
 ]
 exclude = [
@@ -44,7 +44,7 @@ i18n_lexer-rizzen-yazston = { version = "0.10.1", path = "crates/lexer", default
 i18n_localiser-rizzen-yazston = { version = "0.10.1", path = "crates/localiser", default-features = false }
 i18n_provider-rizzen-yazston = { version = "0.10.1", path = "crates/provider/core", default-features = false }
 i18n_provider_sqlite3-rizzen-yazston = { version = "0.10.1", path = "crates/provider/sqlite3", default-features = false }
-i18n_utility-rizzen-yazston = { version = "0.10.1", path = "crates/utility", default-features = false }
+i18n_core-rizzen-yazston = { version = "0.10.1", path = "crates/core", default-features = false }
 #i18n_renderer-rizzen-yazston = { version = "0.0.0", path = "experimental/renderer", default-features = false }
 
 # ICU dependencies
@@ -95,7 +95,7 @@ fixed_decimal = { version = "0.7.2", default-features = false, features = [ "ryu
 #icu_experimental = { path = "../contributor/icu4x/components/experimental", default-features = false, features = [ "serde", "compiled_data" ] }
 #fixed_decimal = { path = "../contributor/icu4x/utils/fixed_decimal", default-features = false, features = [ "ryu" ] }
 
-# Other dependendies
+# Other dependencies
 log = { version = "0.4.22", default-features = false }
 os_info = { version = "3.8.2", default-features = false }
 rusqlite = { version = "0.39.0", default-features = false, features = [ "cache" ] }

@@ -7,7 +7,7 @@
 use std::rc::Rc;
 
 use crate::ProviderError;
-use i18n_utility::LanguageTag;
+use i18n_core::LanguageTag;
 use std::collections::HashMap;
 
 #[cfg(not(feature = "sync"))]

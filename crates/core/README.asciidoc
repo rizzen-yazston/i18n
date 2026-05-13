@@ -1,10 +1,10 @@
-= i18n_utility
+= i18n_core
 Rizzen Yazston
 :icu4x: https://github.com/unicode-org/icu4x
 :url-unicode: https://home.unicode.org/
 :BCP_47_Language_Tag: https://www.rfc-editor.org/rfc/bcp/bcp47.txt
 
-Welcome to the **`i18n_utility`** crate of the *Internationalisation* (i18n) project.
+Welcome to the **`i18n_core`** crate of the *Internationalisation* (i18n) project.
 
 This crate consists of five modules:
 
@@ -22,7 +22,7 @@ This crate consists of five modules:
 
 == Features
 
-Available features for `i18n_utility` crate:
+Available features for `i18n_core` crate:
 
 * `icu_extended`: Use the more detailed ICU information structs, types, and methods.
 

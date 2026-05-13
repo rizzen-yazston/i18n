@@ -9,9 +9,9 @@
 
 use crate::{CommandRegistry, FormatterError, Localiser, NodeType, Tree};
 use fixed_decimal::{FloatPrecision, Signed, UnsignedDecimal};
+use i18n_core::{LanguageTag, LanguageTagRegistry, PlaceholderValue};
 #[allow(unused_imports)]
 use i18n_lexer::{IcuDataProvider, Token, TokenType};
-use i18n_utility::{LanguageTag, LanguageTagRegistry, PlaceholderValue};
 use icu_calendar::{AnyCalendar, Date, Iso, preferences::CalendarAlgorithm};
 #[allow(unused_imports)]
 use icu_datetime::{

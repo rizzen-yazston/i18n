@@ -47,7 +47,7 @@ use std::rc::Rc;
 use std::cell::RefCell;
 
 #[cfg(doc)]
-use i18n_utility::TaggedString;
+use i18n_core::TaggedString;
 
 pub mod provider;
 pub use provider::*;

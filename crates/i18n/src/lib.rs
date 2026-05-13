@@ -10,7 +10,8 @@
 //!
 //! This convenience meta crate contains selected available crates:
 //!
-//! * `editor`: To provide additional functionality for localisation editors.
+//! * `i18n_core`: Contains the language tag registry, tagged string, script
+//!   data, data provider for ICU data, traits and other types.
 //!
 //! * `i18n_lexer`: A simple lexer to tokenise a string,
 //!
@@ -20,9 +21,6 @@
 //!
 //! * `i18n_provider_sqlite3`: Implementation of `i18n_provider` using Sqlite3
 //!   as its data store,
-//!
-//! * `i18n_utility`: Contains the Language tag registry, and the TaggedString
-//!   type.
 //!
 //! NOTE: All these crates on `crates.io` have the names appended with the
 //!   suffix `-rizzen-yazston` to distinguish them from internationalisation
@@ -79,8 +77,8 @@ use std::rc::Rc;
 #[cfg(doc)]
 use std::cell::RefCell;
 
+pub use i18n_core as core;
 pub use i18n_lexer as lexer;
 pub use i18n_localiser as localiser;
 pub use i18n_provider as provider;
 pub use i18n_provider_sqlite3 as provider_sqlite3;
-pub use i18n_utility as utility;

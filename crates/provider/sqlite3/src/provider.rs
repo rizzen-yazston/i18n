@@ -6,11 +6,11 @@
 #![allow(unexpected_cfgs)]
 
 use crate::{ProviderSqlite3Error, schema::*};
+use i18n_core::{LanguageTag, LanguageTagRegistry};
 use i18n_provider::{
     CollectionDetails, IdentifierDetails, LanguageData, LocalisationProviderTrait, ProviderError,
     RepositoryDetails,
 };
-use i18n_utility::{LanguageTag, LanguageTagRegistry};
 use rusqlite::{Connection, OpenFlags};
 
 #[cfg(feature = "log")]
@@ -57,7 +57,7 @@ use std::path::PathBuf;
 /// ```
 /// use i18n_provider_sqlite3::LocalisationProviderSqlite3;
 /// use i18n_provider::LocalisationProviderTrait;
-/// use i18n_utility::LanguageTagRegistry;
+/// use i18n_core::LanguageTagRegistry;
 /// use std::rc::Rc;
 /// use std::error::Error;
 /// fn main() -> Result<(), Box<dyn Error>> {
@@ -1666,7 +1666,7 @@ impl LocalisationProviderTrait for LocalisationProviderSqlite3 {
     /// ```
     /// use i18n_provider_sqlite3::LocalisationProviderSqlite3;
     /// use i18n_provider::LocalisationProviderTrait;
-    /// use i18n_utility::LanguageTagRegistry;
+    /// use i18n_core::LanguageTagRegistry;
     /// use std::rc::Rc;
     /// use std::error::Error;
     /// fn main() -> Result<(), Box<dyn Error>> {
@@ -1751,7 +1751,7 @@ impl LocalisationProviderTrait for LocalisationProviderSqlite3 {
     /// ```
     /// use i18n_provider_sqlite3::LocalisationProviderSqlite3;
     /// use i18n_provider::LocalisationProviderTrait;
-    /// use i18n_utility::LanguageTagRegistry;
+    /// use i18n_core::LanguageTagRegistry;
     /// use std::rc::Rc;
     /// use std::error::Error;
     /// fn main() -> Result<(), Box<dyn Error>> {
@@ -1835,7 +1835,7 @@ impl LocalisationProviderTrait for LocalisationProviderSqlite3 {
     /// ```
     /// use i18n_provider_sqlite3::LocalisationProviderSqlite3;
     /// use i18n_provider::LocalisationProviderTrait;
-    /// use i18n_utility::LanguageTagRegistry;
+    /// use i18n_core::LanguageTagRegistry;
     /// use std::rc::Rc;
     /// use std::error::Error;
     /// fn main() -> Result<(), Box<dyn Error>> {
@@ -1916,7 +1916,7 @@ impl LocalisationProviderTrait for LocalisationProviderSqlite3 {
     /// ```
     /// use i18n_provider_sqlite3::LocalisationProviderSqlite3;
     /// use i18n_provider::LocalisationProviderTrait;
-    /// use i18n_utility::LanguageTagRegistry;
+    /// use i18n_core::LanguageTagRegistry;
     /// use std::rc::Rc;
     /// use std::error::Error;
     /// fn main() -> Result<(), Box<dyn Error>> {
@@ -1981,7 +1981,7 @@ impl LocalisationProviderTrait for LocalisationProviderSqlite3 {
     /// ```
     /// use i18n_provider_sqlite3::LocalisationProviderSqlite3;
     /// use i18n_provider::LocalisationProviderTrait;
-    /// use i18n_utility::LanguageTagRegistry;
+    /// use i18n_core::LanguageTagRegistry;
     /// use std::rc::Rc;
     /// use std::error::Error;
     /// fn main() -> Result<(), Box<dyn Error>> {
@@ -2030,7 +2030,7 @@ impl LocalisationProviderTrait for LocalisationProviderSqlite3 {
     /// ```
     /// use i18n_provider_sqlite3::LocalisationProviderSqlite3;
     /// use i18n_provider::LocalisationProviderTrait;
-    /// use i18n_utility::LanguageTagRegistry;
+    /// use i18n_core::LanguageTagRegistry;
     /// use std::rc::Rc;
     /// use std::error::Error;
     /// fn main() -> Result<(), Box<dyn Error>> {

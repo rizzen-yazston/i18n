@@ -44,7 +44,7 @@
 //! ```
 //! use i18n_provider_sqlite3::LocalisationProviderSqlite3;
 //! use i18n_provider::LocalisationProviderTrait;
-//! use i18n_utility::LanguageTagRegistry;
+//! use i18n_core::LanguageTagRegistry;
 //! use std::rc::Rc;
 //! use std::error::Error;
 //!

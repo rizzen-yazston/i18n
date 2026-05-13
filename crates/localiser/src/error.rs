@@ -5,12 +5,12 @@
 
 use crate::{NodeType, ParserState};
 use fixed_decimal::LimitError;
-use i18n_lexer::LexerError;
-use i18n_provider::ProviderError;
-use i18n_utility::{
+use i18n_core::{
     LanguageTagRegistryError, LocalisationData, LocalisationErrorTrait, LocalisationTrait,
     PlaceholderValue,
 };
+use i18n_lexer::LexerError;
+use i18n_provider::ProviderError;
 use icu_datetime::DateTimeFormatterLoadError as DateTimeError;
 use icu_experimental::duration::DurationFormatterOptionsError;
 use icu_locale::ParseError as IcuParserError;

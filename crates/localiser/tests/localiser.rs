@@ -5,12 +5,12 @@
 
 //! Testing `Localiser`.
 
+use i18n_core::{LanguageTagRegistry, LocalisationData, PlaceholderValue};
 use i18n_lexer::IcuDataProvider;
 use i18n_localiser::{
     CommandRegistry, Localiser, LocaliserError, LocaliserPreferences, script::DataProvider,
 };
 use i18n_provider_sqlite3::LocalisationProviderSqlite3;
-use i18n_utility::{LanguageTagRegistry, LocalisationData, PlaceholderValue};
 use icu_locale::LocaleExpander;
 use std::collections::HashMap;
 

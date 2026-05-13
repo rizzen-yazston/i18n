@@ -1,9 +1,9 @@
-// This file is part of `i18n_utility-rizzen-yazston` crate.
+// This file is part of `i18n_core-rizzen-yazston` crate.
 //
 // For the terms of use, please see the file called `LICENSE-BSD-3-Clause` at
-// the top level of the `i18n_utility-rizzen-yazston` crate.
+// the top level of the `i18n_core-rizzen-yazston` crate.
 
-//! Welcome to the **`i18n_utility`** crate of the *Internationalisation* (i18n)
+//! Welcome to the **`i18n_core`** crate of the *Internationalisation* (i18n)
 //! project.
 //!
 //! This crate consists of five modules:
@@ -23,7 +23,7 @@
 //!
 //! # Features
 //!
-//! Available features for `i18n_utility` crate:
+//! Available features for `i18n_core` crate:
 //!
 //! * `icu_extended`: Use the more detailed ICU information structs, types, and
 //!   methods.
@@ -61,7 +61,7 @@
 //! ```
 //! use icu_locale::LanguageIdentifier;
 //! use std::rc::Rc;
-//! use i18n_utility::LanguageTagRegistry;
+//! use i18n_core::LanguageTagRegistry;
 //!
 //! let mut registry = LanguageTagRegistry::default();
 //! let result = registry.tag("en-ZA").expect("Failed to parse language tag.");
@@ -95,7 +95,7 @@
 //! ### Examples
 //!
 //! ```
-//! use i18n_utility::{TaggedString, LanguageTagRegistry};
+//! use i18n_core::{TaggedString, LanguageTagRegistry};
 //!
 //! let registry = LanguageTagRegistry::default();
 //! let string = "This is a test string.";

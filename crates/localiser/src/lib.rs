@@ -79,7 +79,7 @@
 //!
 //! ```
 //! use i18n_lexer::IcuDataProvider;//{IcuDataProvider, DataProvider};
-//! use i18n_utility::{PlaceholderValue, LanguageTagRegistry};
+//! use i18n_core::{PlaceholderValue, LanguageTagRegistry};
 //! use i18n_provider_sqlite3::LocalisationProviderSqlite3;
 //! use i18n_localiser::{
 //!     Localiser, CommandRegistry, script::DataProvider, LocaliserPreferences,

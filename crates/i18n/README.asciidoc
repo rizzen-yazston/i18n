@@ -7,7 +7,7 @@ This crate is the main meta-crate of the project.
 
 This convenience meta crate contains selected available crates:
 
-* `editor`: To provide additional functionality for localisation editors.
+* `i18n_core`: Contains the language tag registry, tagged string, script data, data provider for ICU data, traits and other types.
 
 * `i18n_lexer`: A simple lexer to tokenise a string,
 
@@ -16,8 +16,6 @@ This convenience meta crate contains selected available crates:
 * `i18n_provider`: Trait for providing language strings and error struct,
 
 * `i18n_provider_sqlite3`: Implementation of `i18n_provider` using Sqlite3 as its data store,
-
-* `i18n_utility`: Contains the Language tag registry, and the TaggedString type.
 
 NOTE: All these crates on `crates.io` have the names appended with the suffix `-rizzen-yazston` to distinguish them from internationalisation crates created by other authors.
 
