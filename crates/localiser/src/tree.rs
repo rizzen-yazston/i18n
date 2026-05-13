@@ -26,35 +26,35 @@ use std::sync::Arc;
 #[cfg(doc)]
 use std::rc::Rc;
 
-/// Enum of the node types that can exist in the generate AST.
-/// The following node types are available:
+/// Enum of the node types that can exist in the generated AST. The following
+/// node types are available:
 ///
-/// * Root: \[Container\] The top level, which may optional contained NamedGroup
-///     container, and required String container,
+/// * Root: \[Container\] The top level, which may optionally contain NamedGroup
+///   container, and a required String container,
 ///
 /// * NamedGroup: \[Container\] Container: Exists if at least 1 named substring
-///     (NamedString node) is detected,
+///   NamedString node) is detected,
 ///
 /// * NamedString: \[Container\] Contains the Identifier leaf, and its substring
-///     String container,
+///   String container,
 ///
-/// * String: \[Container\] represents either whole string, or a substring for a
-///     plural or select pattern,
+/// * String: \[Container\] represents either a whole string or a substring for
+///   a plural or select pattern,
 ///
-/// * Text: \[Leaf\] Just literal text, and consist of 1 or more tokens (of any
-///     type that are treated as text),
+/// * Text: \[Leaf\] Just literal text, and consists of 1 or more tokens
+///   regardless of the token type,
 ///
 /// * NumberSign: \[Leaf\] The number pattern `#` in text,
 ///
 /// * Command: \[Container\] Contains command data,
 ///
 /// * Pattern: \[Container\] Usually a multilingual pattern data. 2nd node
-///     indicates pattern type,
+///   indicates pattern type,
 ///
 /// * Identifier: \[Leaf\] Always 1 identifier token,
 ///
 /// * Selector: \[Container\] Contains 2 Identifier nodes. Used for `plural` and
-///     `select` patterns.
+///   `select` patterns.
 #[derive(Debug, PartialEq, Clone)]
 pub enum NodeType {
     Root,
@@ -182,10 +182,7 @@ impl Tree {
             #[cfg(feature = "log")]
             trace!(
                 "ParserState: {}; Number: {}; Position: {}; Token: {:?}",
-                parser.state,
-                lengths.tokens,
-                token.start_character,
-                token.string
+                parser.state, lengths.tokens, token.start_character, token.string
             );
 
             Tree::push_token(&mut tokens, &mut lengths, token);
@@ -245,12 +242,12 @@ impl Tree {
                             // Check that parent's last child is not a #
                             let parent = nodes[parser.current.unwrap()].parent.unwrap();
                             let children = nodes[parent].children.as_ref().unwrap();
-                            if let Some(last) = children.last() {
-                                if nodes[*last].node_type == NodeType::NumberSign {
-                                    return Err(TreeError::MultiNumberSign(
-                                        tokens[current].start_grapheme,
-                                    ));
-                                }
+                            if let Some(last) = children.last()
+                                && nodes[*last].node_type == NodeType::NumberSign
+                            {
+                                return Err(TreeError::MultiNumberSign(
+                                    tokens[current].start_grapheme,
+                                ));
                             }
                             Tree::create_node_add_token(
                                 &mut nodes,
@@ -935,7 +932,7 @@ impl Tree {
 /// * Literal: A pattern only containing literal text, starts with backtick `
 ///
 /// * Command: A pattern that starts with number sign # and creates static text
-///     from supplied parameters.
+///   from supplied parameters.
 ///
 /// * Keyword: A pattern with a keyword.
 

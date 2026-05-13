@@ -40,7 +40,8 @@ icu_compiled_data = [
     "icu_datetime/compiled_data",
     "icu_decimal/compiled_data",
     "icu_plurals/compiled_data",
-] 
+    "icu_experimental/compiled_data",
+]
 icu_extended = [
     "i18n_utility-rizzen-yazston/icu_extended",
 ]
@@ -58,7 +59,9 @@ sync = [
     "i18n_provider-rizzen-yazston/sync",
     "i18n_provider_sqlite3-rizzen-yazston/sync",
 ]
-
+experimental = [
+    "i18n_utility-rizzen-yazston/experimental",
+]
 
 [dependencies]
 i18n_lexer-rizzen-yazston = { workspace = true }
@@ -66,12 +69,14 @@ i18n_provider-rizzen-yazston = { workspace = true }
 i18n_provider_sqlite3-rizzen-yazston = { workspace = true }
 i18n_utility-rizzen-yazston = { workspace = true }
 icu_provider = { workspace = true }
-icu_locid = { workspace = true }
-icu_locid_transform = { workspace = true }
+icu_locale_core = { workspace = true }
+icu_locale = { workspace = true }
 icu_plurals = { workspace = true }
 icu_decimal = { workspace = true }
 icu_calendar = { workspace = true }
+icu_time = { workspace = true }
 icu_datetime = { workspace = true }
+icu_experimental = { workspace = true }
 fixed_decimal = { workspace = true }
 log = { workspace = true }
 

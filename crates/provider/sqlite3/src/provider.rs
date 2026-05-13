@@ -5,7 +5,7 @@
 
 #![allow(unexpected_cfgs)]
 
-use crate::{schema::*, ProviderSqlite3Error};
+use crate::{ProviderSqlite3Error, schema::*};
 use i18n_provider::{
     CollectionDetails, IdentifierDetails, LanguageData, LocalisationProviderTrait, ProviderError,
     RepositoryDetails,
@@ -31,22 +31,26 @@ use std::sync::{Arc as RefCount, Mutex as MutCell, OnceLock as OnceMut};
 
 use std::path::PathBuf;
 
-/// `LocalisationProviderSqlite3` struct is an implementation of the [`LocalisationProviderTrait`] trait, and uses
-/// Sqlite3 as the data store for localisation data repository. As the directory path of the data store is embedded in
-/// the `LocalisationProviderSqlite3` struct upon creation, one can have multiple `LocalisationProviderSqlite3`
-/// instances representing the application itself, application plugin modules, and for various data packages that
-/// supports internationalisation.
+/// `LocalisationProviderSqlite3` struct is an implementation of the
+/// [`LocalisationProviderTrait`] trait, and uses SQLite3 as the data store for
+/// the localisation data repository. The `LocalisationProviderSqlite3` instance
+/// stores the directory path internally; there may be multiple
+/// `LocalisationProviderSqlite3` instances, each having a different directory
+/// path. An application can have multiple data stores for both application
+/// localisation strings and data-package localisation strings.
 ///
-/// As this provider is directory based, there may be one or more Sqlite3 files present for application's
-/// localisation. There may just be a single file `__all_in_one__.sqlite3` containing all the localisation strings of
-/// all the collections (application and libraries, or data files), or there may be multiple separate Sqlite3 for
-/// each collections (for application the `application.sqlite3` must be present), or even a combination of
-/// `__all_in_one__.sqlite3` and separate collection files.
+/// As this provider is directory-based, there may be one or more SQLite3 files
+/// present for the application's localisation. There may be a single file
+/// `__all_in_one__.sqlite3` containing all the localisation strings of all the
+/// collections (application and libraries, or data files), or there may be
+/// `__all_in_one__.sqlite3` with multiple separate SQLite3 file for each
+/// collection.
 ///
-/// If `__all_in_one__.sqlite3` and separate collection files are present, then the `__all_in_one__.sqlite3` is accessed
-/// first. If a string is not found in the `__all_in_one__.sqlite3` then the separate collection file is accessed.
+/// If `__all_in_one__.sqlite3` and separate collection files are present, then
+/// the `__all_in_one__.sqlite3` is accessed first. If a string is missing in
+/// the `__all_in_one__.sqlite3` then the separate collection file is accessed.
 ///
-/// Any non-sqlite3 files and sub directories present will be ignored.
+/// Will skip any non-SQLite3 files and subdirectories in the directory.
 ///
 /// # Examples
 ///
@@ -58,14 +62,14 @@ use std::path::PathBuf;
 /// use std::error::Error;
 /// fn main() -> Result<(), Box<dyn Error>> {
 ///     let path = "./l10n/";
-///     let registry = Rc::new( LanguageTagRegistry::new() );
+///     let registry = Rc::new( LanguageTagRegistry::default() );
 ///     let tag = registry.tag( "en" )?;
 ///     let provider = LocalisationProviderSqlite3::try_new(
 ///         path,
 ///         &registry,
 ///         false
 ///     )?;
-///     let strings = provider.strings(
+///     let strings = provider.messages(
 ///         "i18n_provider_sqlite3",
 ///         "path_conversion",
 ///         &tag,
@@ -80,39 +84,45 @@ use std::path::PathBuf;
 /// [`LocalisationProviderTrait`]: i18n_provider::LocalisationProviderTrait
 pub struct LocalisationProviderSqlite3 {
     language_tag_registry: RefCount<LanguageTagRegistry>,
+    language: RefCount<LanguageTag>,
     queries: MutCell<HashMap<String, String>>,
-    collections: HashMap<String, (bool, bool)>, // 1st: in all_in_one, 2nd: as own sqlite3 file.
+    // 1st: in all_in_one, 2nd: as own sqlite3 file.
+    collections: HashMap<String, (bool, bool)>,
+    // Found language tags in the repository.
+    languages: Vec<RefCount<LanguageTag>>,
 
     #[cfg(not(feature = "sync"))]
-    connections: HashMap<String, (RefCount<Connection>, String)>, // ( ..., String) is schema_version
+    // ( ..., String) is schema_version
+    connections: HashMap<String, (RefCount<Connection>, String)>,
 
     #[cfg(feature = "sync")]
     // Due to the Connection containing a RefCell field, instead the path to
     // the verified database file is stored.
-    connections: HashMap<String, (PathBuf, String)>, // ( ..., String) is schema_version
+    // ( ..., String) is schema_version
+    connections: HashMap<String, (PathBuf, String)>,
 
-    // Cached data (long running sql queries)
-    repository_details: OnceMut<RefCount<RepositoryDetails>>,
-    collection_details: OnceMut<HashMap<String, RefCount<CollectionDetails>>>,
-    #[allow(dead_code)]
-    use_database_cache: bool, //TODO: This feature still to be implemented, once database schema is stabilised.
+    // Database cached data (long running sql queries)
+    repository_details: OnceMut<RepositoryDetails>,
+    collection_details: OnceMut<HashMap<String, CollectionDetails>>,
+    use_database_cache: bool,
 }
 
 impl LocalisationProviderSqlite3 {
-    /// Create a `LocalisationProviderSqlite3` type for the specified directory path.
+    /// Create a `LocalisationProviderSqlite3` type for the specified directory
+    /// path.
     ///
-    /// Any non-sqlite3 files and sub directories present will be ignored.
+    /// Will skip any non-SQLite3 files and subdirectories in the directory.
     ///
-    /// Parameter `directory_path` is a path to the directory containing the localisation sqlite3 files, usually named
-    /// `l10n`.
+    /// Parameter `directory_path` is a path to the directory containing the
+    /// localisation SQLite3 files, usually named `l10n`.
     ///
     /// Parameter `language_tag_registry` is the shared language tag registry.
     ///
-    /// Finally parameter `use_database_cache` is used to indicate the provider is to use the detail data stored in the
-    /// Sqlite files. This is a future feature and currently not implemented, thus the boolean value has no effect.
+    /// Finally, the parameter `use_database_cache` indicates that the provider
+    /// should use the detailed data stored in the SQLite3 files.
     ///
-    /// Returns `ProviderSqlite3Error` when there is an error in verifying the path is a directory and it
-    /// does not contain `.sqlite3` files, or Sqlite error occurred.
+    /// Returns `ProviderSqlite3Error` when verifying that the path is a directory
+    /// and does not contain `.sqlite3` files, or when a SQLite3 error occurs.
     pub fn try_new<T: TryInto<PathBuf>>(
         directory_path: T,
         language_tag_registry: &RefCount<LanguageTagRegistry>,
@@ -127,106 +137,161 @@ impl LocalisationProviderSqlite3 {
 
             return Err(ProviderSqlite3Error::NotDirectory(directory));
         }
-        let mut collections = HashMap::<String, (bool, bool)>::new();
 
+        // Build the connection and collection lists.
         #[cfg(not(feature = "sync"))]
         let mut connections = HashMap::<String, (RefCount<Connection>, String)>::new();
 
         #[cfg(feature = "sync")]
         let mut connections = HashMap::<String, (PathBuf, String)>::new();
 
+        let mut collections = HashMap::<String, (bool, bool)>::new();
+        let mut languages = Vec::<RefCount<LanguageTag>>::new();
+        let mut language_aio = None;
+        let mut language_collection = None;
         let iterator = directory.read_dir()?; // If IO error is returned, usually it is a permission issue.
         for entry in iterator {
             let entry_data = entry?; // If IO error is returned, usually it is a permission issue.
-            if let Some(extension) = entry_data.path().extension() {
-                if extension == "sqlite3" {
-                    let path = entry_data.path();
-                    let collection = path.file_stem().unwrap().to_str().unwrap().to_string();
+            if let Some(extension) = entry_data.path().extension()
+                && extension == "sqlite3"
+            {
+                let path = entry_data.path();
+                let file_name = path.file_stem().unwrap().to_str().unwrap().to_string();
 
-                    #[cfg(log)]
-                    trace!("Sqlite3 file: {}", collection);
+                #[cfg(log)]
+                trace!("Sqlite3 file: {}", collection);
 
-                    if collection.as_str().cmp("__all_in_one__") == Ordering::Equal {
-                        match Connection::open_with_flags(
-                            path.clone(),
-                            OpenFlags::SQLITE_OPEN_READ_ONLY
-                                | OpenFlags::SQLITE_OPEN_NO_MUTEX
-                                | OpenFlags::SQLITE_OPEN_URI,
-                        ) {
-                            Err(_error) => {
-                                #[cfg(feature = "log")]
-                                error!("Unable to connect to {}: {}.", path.display(), _error);
-                            }
-                            Ok(connection) => {
-                                let schema_version = verify_schema(&connection)?;
-                                {
-                                    let mut statement = connection
-                                        .prepare_cached("SELECT identifier FROM collection")?;
-                                    let mut rows = statement.query([])?;
-                                    while let Some(row) = rows.next()? {
-                                        let collection: String = row.get(0)?;
-
-                                        #[cfg(log)]
-                                        trace!(
-                                            "__all_in_one__.sqlite3 has collection: {}",
-                                            collection
-                                        );
-
-                                        if let std::collections::hash_map::Entry::Vacant(e) =
-                                            collections.entry(collection.clone())
-                                        {
-                                            e.insert((true, false));
-                                        } else {
-                                            let value = collections.get_mut(&collection).unwrap();
-                                            value.0 = true;
-                                        }
+                if file_name.as_str().cmp("__all_in_one__") == Ordering::Equal {
+                    match Connection::open_with_flags(
+                        path.clone(),
+                        OpenFlags::SQLITE_OPEN_READ_ONLY
+                            | OpenFlags::SQLITE_OPEN_NO_MUTEX
+                            | OpenFlags::SQLITE_OPEN_URI,
+                    ) {
+                        Err(_error) => {
+                            #[cfg(feature = "log")]
+                            error!("Unable to connect to {}: {}.", path.display(), _error);
+                        }
+                        Ok(connection) => {
+                            let schema_version = verify_schema(&connection)?;
+                            {
+                                // Get language tags from connection
+                                let mut statement = connection.prepare_cached(
+                                    &query_select_language_tag(schema_version.as_str())?,
+                                )?;
+                                let mut rows = statement.query([])?;
+                                while let Some(row) = rows.next()? {
+                                    let string: String = row.get(0)?;
+                                    let tag = language_tag_registry.tag(string.as_str())?;
+                                    if !languages.contains(&tag) {
+                                        languages.push(tag);
                                     }
                                 }
-
-                                #[cfg(not(feature = "sync"))]
-                                connections.insert(
-                                    "__all_in_one__".to_string(),
-                                    (RefCount::new(connection), schema_version),
-                                );
-
-                                #[cfg(feature = "sync")]
-                                connections
-                                    .insert("__all_in_one__".to_string(), (path, schema_version));
                             }
-                        }
-                    } else {
-                        match Connection::open_with_flags(
-                            path.clone(),
-                            OpenFlags::SQLITE_OPEN_READ_ONLY
-                                | OpenFlags::SQLITE_OPEN_NO_MUTEX
-                                | OpenFlags::SQLITE_OPEN_URI,
-                        ) {
-                            Err(_error) => {
-                                #[cfg(feature = "log")]
-                                error!("Unable to connect to {}: {}.", path.display(), _error);
-                            }
-                            Ok(connection) => {
-                                let schema_version = verify_schema(&connection)?;
-
+                            {
                                 #[cfg(log)]
-                                trace!("Added collection: {}", collection);
+                                trace!("Obtaining language for: {}", path.display());
 
-                                if collections.contains_key(&collection) {
-                                    let value = collections.get_mut(&collection).unwrap();
-                                    value.1 = true;
-                                } else {
-                                    collections.insert(collection.clone(), (false, true));
+                                let mut statement =
+                                    connection.prepare_cached(&query_repository_language())?;
+                                let mut rows = statement.query([])?;
+                                let mut string = String::new();
+                                while let Some(row) = rows.next()? {
+                                    string = row.get(0)?;
                                 }
-
-                                #[cfg(not(feature = "sync"))]
-                                connections.insert(
-                                    collection,
-                                    (RefCount::new(connection), schema_version),
-                                );
-
-                                #[cfg(feature = "sync")]
-                                connections.insert(collection, (path, schema_version));
+                                language_aio = Some(language_tag_registry.tag(string.as_str())?);
                             }
+                            {
+                                let mut statement = connection
+                                    .prepare_cached("SELECT identifier FROM collection")?;
+                                let mut rows = statement.query([])?;
+                                while let Some(row) = rows.next()? {
+                                    let collection: String = row.get(0)?;
+
+                                    #[cfg(log)]
+                                    trace!("__all_in_one__.sqlite3 has collection: {}", collection);
+
+                                    if let std::collections::hash_map::Entry::Vacant(e) =
+                                        collections.entry(collection.clone())
+                                    {
+                                        e.insert((true, false));
+                                    } else {
+                                        let value = collections.get_mut(&collection).unwrap();
+                                        value.0 = true;
+                                    }
+                                }
+                            }
+
+                            #[cfg(not(feature = "sync"))]
+                            connections.insert(
+                                "__all_in_one__".to_string(),
+                                (RefCount::new(connection), schema_version),
+                            );
+
+                            #[cfg(feature = "sync")]
+                            connections
+                                .insert("__all_in_one__".to_string(), (path, schema_version));
+                        }
+                    }
+                } else {
+                    match Connection::open_with_flags(
+                        path.clone(),
+                        OpenFlags::SQLITE_OPEN_READ_ONLY
+                            | OpenFlags::SQLITE_OPEN_NO_MUTEX
+                            | OpenFlags::SQLITE_OPEN_URI,
+                    ) {
+                        Err(_error) => {
+                            #[cfg(feature = "log")]
+                            error!("Unable to connect to {}: {}.", path.display(), _error);
+                        }
+                        Ok(connection) => {
+                            let schema_version = verify_schema(&connection)?;
+                            {
+                                // Get language tags from connection
+                                let mut statement = connection.prepare_cached(
+                                    &query_select_language_tag(schema_version.as_str())?,
+                                )?;
+                                let mut rows = statement.query([])?;
+                                while let Some(row) = rows.next()? {
+                                    let string: String = row.get(0)?;
+                                    let tag = language_tag_registry.tag(string.as_str())?;
+                                    if !languages.contains(&tag) {
+                                        languages.push(tag);
+                                    }
+                                }
+                            }
+                            {
+                                if language_collection.is_none() {
+                                    #[cfg(log)]
+                                    trace!("Obtaining language for: {}", path.display());
+
+                                    let mut statement =
+                                        connection.prepare_cached(&query_repository_language())?;
+                                    let mut rows = statement.query([])?;
+                                    let mut string = String::new();
+                                    while let Some(row) = rows.next()? {
+                                        string = row.get(0)?;
+                                    }
+                                    language_collection = Some(language_tag_registry.tag(&string)?);
+                                }
+                            }
+
+                            #[cfg(log)]
+                            trace!("Added collection: {}", collection);
+
+                            if collections.contains_key(&file_name) {
+                                let value = collections.get_mut(&file_name).unwrap();
+                                value.1 = true;
+                            } else {
+                                collections.insert(file_name.clone(), (false, true));
+                            }
+
+                            #[cfg(not(feature = "sync"))]
+                            connections
+                                .insert(file_name, (RefCount::new(connection), schema_version));
+
+                            #[cfg(feature = "sync")]
+                            connections.insert(collection, (path, schema_version));
                         }
                     }
                 }
@@ -238,10 +303,33 @@ impl LocalisationProviderSqlite3 {
 
             return Err(ProviderSqlite3Error::NoSqlite3Files(directory));
         }
+
+        // Obtain the repository primary language.
+        let language = if let Some(tag) = language_aio {
+            if !languages.contains(&tag) {
+                return Err(ProviderSqlite3Error::LanguageTag(tag.as_str().to_string()));
+            }
+            tag
+        } else {
+            if connections.len() != 1 {
+                return Err(ProviderSqlite3Error::MissingAIO(directory));
+            }
+            if let Some(tag) = language_collection {
+                if !languages.contains(&tag) {
+                    return Err(ProviderSqlite3Error::LanguageTag(tag.as_str().to_string()));
+                }
+                tag
+            } else {
+                return Err(ProviderSqlite3Error::MissingLanguageKey(directory));
+            }
+        };
+
         Ok(LocalisationProviderSqlite3 {
             language_tag_registry: RefCount::clone(language_tag_registry),
+            language,
             queries: MutCell::new(HashMap::<String, String>::new()),
             collections,
+            languages,
             connections,
             repository_details: OnceMut::new(),
             collection_details: OnceMut::new(),
@@ -308,7 +396,7 @@ impl LocalisationProviderSqlite3 {
                 Err(error) => {
                     return Err(ProviderError::Custom(RefCount::new(Box::new(
                         ProviderSqlite3Error::Sqlite3(RefCount::new(error)),
-                    ))))
+                    ))));
                 }
             }
         }
@@ -326,7 +414,7 @@ impl LocalisationProviderSqlite3 {
                 Err(error) => {
                     return Err(ProviderError::Custom(RefCount::new(Box::new(
                         ProviderSqlite3Error::Sqlite3(RefCount::new(error)),
-                    ))))
+                    ))));
                 }
             }
         }
@@ -347,7 +435,12 @@ impl LocalisationProviderSqlite3 {
         debug!(
             "Finding strings for identifier '{}' of collection '{}' for language tag '{}' with all_in_one: {}, \
             only_one: {}, and exact: {}.",
-            identifier, collection, language_tag.as_str(), all_in_one, only_one, exact
+            identifier,
+            collection,
+            language_tag.as_str(),
+            all_in_one,
+            only_one,
+            exact
         );
 
         // Get connection and schema_version.
@@ -382,12 +475,12 @@ impl LocalisationProviderSqlite3 {
         #[cfg(not(feature = "sync"))]
         if _query.is_none() {
             {
-                let query = match query_select_pattern(schema_version, only_one, exact) {
+                let query = match query_select_message(schema_version, only_one, exact) {
                     Ok(value) => value,
                     Err(error) => {
                         return Err(ProviderError::Custom(RefCount::new(Box::new(
                             ProviderSqlite3Error::Schema(error),
-                        ))))
+                        ))));
                     }
                 };
                 self.queries
@@ -418,7 +511,7 @@ impl LocalisationProviderSqlite3 {
             Err(error) => {
                 return Err(ProviderError::Custom(RefCount::new(Box::new(
                     ProviderSqlite3Error::Sqlite3(RefCount::new(error)),
-                ))))
+                ))));
             }
         };
         let mut strings = Vec::<(String, RefCount<LanguageTag>)>::new();
@@ -432,7 +525,7 @@ impl LocalisationProviderSqlite3 {
                 Err(error) => {
                     return Err(ProviderError::Custom(RefCount::new(Box::new(
                         ProviderSqlite3Error::Sqlite3(RefCount::new(error)),
-                    ))))
+                    ))));
                 }
             };
             while let Some(row) = match rows.next() {
@@ -440,7 +533,7 @@ impl LocalisationProviderSqlite3 {
                 Err(error) => {
                     return Err(ProviderError::Custom(RefCount::new(Box::new(
                         ProviderSqlite3Error::Sqlite3(RefCount::new(error)),
-                    ))))
+                    ))));
                 }
             } {
                 let string: String = match row.get(0) {
@@ -448,7 +541,7 @@ impl LocalisationProviderSqlite3 {
                     Err(error) => {
                         return Err(ProviderError::Custom(RefCount::new(Box::new(
                             ProviderSqlite3Error::Sqlite3(RefCount::new(error)),
-                        ))))
+                        ))));
                     }
                 };
                 let tag_raw: String = match row.get(1) {
@@ -456,7 +549,7 @@ impl LocalisationProviderSqlite3 {
                     Err(error) => {
                         return Err(ProviderError::Custom(RefCount::new(Box::new(
                             ProviderSqlite3Error::Sqlite3(RefCount::new(error)),
-                        ))))
+                        ))));
                     }
                 };
                 let language = self.language_tag_registry.as_ref().tag(tag_raw.as_str())?;
@@ -516,7 +609,7 @@ impl LocalisationProviderSqlite3 {
                     Err(error) => {
                         return Err(ProviderError::Custom(RefCount::new(Box::new(
                             ProviderSqlite3Error::Schema(error),
-                        ))))
+                        ))));
                     }
                 };
                 self.queries
@@ -544,7 +637,7 @@ impl LocalisationProviderSqlite3 {
             Err(error) => {
                 return Err(ProviderError::Custom(RefCount::new(Box::new(
                     ProviderSqlite3Error::Sqlite3(RefCount::new(error)),
-                ))))
+                ))));
             }
         };
         let mut languages = Vec::<RefCount<LanguageTag>>::new();
@@ -553,7 +646,7 @@ impl LocalisationProviderSqlite3 {
             Err(error) => {
                 return Err(ProviderError::Custom(RefCount::new(Box::new(
                     ProviderSqlite3Error::Sqlite3(RefCount::new(error)),
-                ))))
+                ))));
             }
         };
         while let Some(row) = match rows.next() {
@@ -561,7 +654,7 @@ impl LocalisationProviderSqlite3 {
             Err(error) => {
                 return Err(ProviderError::Custom(RefCount::new(Box::new(
                     ProviderSqlite3Error::Sqlite3(RefCount::new(error)),
-                ))))
+                ))));
             }
         } {
             let tag_raw: String = match row.get(0) {
@@ -569,7 +662,7 @@ impl LocalisationProviderSqlite3 {
                 Err(error) => {
                     return Err(ProviderError::Custom(RefCount::new(Box::new(
                         ProviderSqlite3Error::Sqlite3(RefCount::new(error)),
-                    ))))
+                    ))));
                 }
             };
             let language = self.language_tag_registry.as_ref().tag(tag_raw.as_str())?;
@@ -622,7 +715,7 @@ impl LocalisationProviderSqlite3 {
                     Err(error) => {
                         return Err(ProviderError::Custom(RefCount::new(Box::new(
                             ProviderSqlite3Error::Schema(error),
-                        ))))
+                        ))));
                     }
                 };
                 self.queries
@@ -650,7 +743,7 @@ impl LocalisationProviderSqlite3 {
             Err(error) => {
                 return Err(ProviderError::Custom(RefCount::new(Box::new(
                     ProviderSqlite3Error::Sqlite3(RefCount::new(error)),
-                ))))
+                ))));
             }
         };
         let mut languages = Vec::<RefCount<LanguageTag>>::new();
@@ -659,7 +752,7 @@ impl LocalisationProviderSqlite3 {
             Err(error) => {
                 return Err(ProviderError::Custom(RefCount::new(Box::new(
                     ProviderSqlite3Error::Sqlite3(RefCount::new(error)),
-                ))))
+                ))));
             }
         };
         while let Some(row) = match rows.next() {
@@ -667,7 +760,7 @@ impl LocalisationProviderSqlite3 {
             Err(error) => {
                 return Err(ProviderError::Custom(RefCount::new(Box::new(
                     ProviderSqlite3Error::Sqlite3(RefCount::new(error)),
-                ))))
+                ))));
             }
         } {
             let tag_raw: String = match row.get(0) {
@@ -675,7 +768,7 @@ impl LocalisationProviderSqlite3 {
                 Err(error) => {
                     return Err(ProviderError::Custom(RefCount::new(Box::new(
                         ProviderSqlite3Error::Sqlite3(RefCount::new(error)),
-                    ))))
+                    ))));
                 }
             };
             let language = self.language_tag_registry.as_ref().tag(tag_raw.as_str())?;
@@ -729,7 +822,7 @@ impl LocalisationProviderSqlite3 {
                     Err(error) => {
                         return Err(ProviderError::Custom(RefCount::new(Box::new(
                             ProviderSqlite3Error::Schema(error),
-                        ))))
+                        ))));
                     }
                 };
                 self.queries
@@ -757,7 +850,7 @@ impl LocalisationProviderSqlite3 {
             Err(error) => {
                 return Err(ProviderError::Custom(RefCount::new(Box::new(
                     ProviderSqlite3Error::Sqlite3(RefCount::new(error)),
-                ))))
+                ))));
             }
         };
         let mut contributors = Vec::<String>::new();
@@ -766,7 +859,7 @@ impl LocalisationProviderSqlite3 {
             Err(error) => {
                 return Err(ProviderError::Custom(RefCount::new(Box::new(
                     ProviderSqlite3Error::Sqlite3(RefCount::new(error)),
-                ))))
+                ))));
             }
         };
         while let Some(row) = match rows.next() {
@@ -774,7 +867,7 @@ impl LocalisationProviderSqlite3 {
             Err(error) => {
                 return Err(ProviderError::Custom(RefCount::new(Box::new(
                     ProviderSqlite3Error::Sqlite3(RefCount::new(error)),
-                ))))
+                ))));
             }
         } {
             let contributor: String = match row.get(0) {
@@ -782,7 +875,7 @@ impl LocalisationProviderSqlite3 {
                 Err(error) => {
                     return Err(ProviderError::Custom(RefCount::new(Box::new(
                         ProviderSqlite3Error::Sqlite3(RefCount::new(error)),
-                    ))))
+                    ))));
                 }
             };
             contributors.push(contributor);
@@ -835,7 +928,7 @@ impl LocalisationProviderSqlite3 {
                     Err(error) => {
                         return Err(ProviderError::Custom(RefCount::new(Box::new(
                             ProviderSqlite3Error::Schema(error),
-                        ))))
+                        ))));
                     }
                 };
                 self.queries
@@ -863,16 +956,16 @@ impl LocalisationProviderSqlite3 {
             Err(error) => {
                 return Err(ProviderError::Custom(RefCount::new(Box::new(
                     ProviderSqlite3Error::Sqlite3(RefCount::new(error)),
-                ))))
+                ))));
             }
         };
-        let mut count = 0usize;
+        let mut count = 0isize; // rusqlite no longer supports usize, u64, and u128
         let mut rows = match statement.query([language_tag.as_str(), collection]) {
             Ok(value) => value,
             Err(error) => {
                 return Err(ProviderError::Custom(RefCount::new(Box::new(
                     ProviderSqlite3Error::Sqlite3(RefCount::new(error)),
-                ))))
+                ))));
             }
         };
         while let Some(row) = match rows.next() {
@@ -880,7 +973,7 @@ impl LocalisationProviderSqlite3 {
             Err(error) => {
                 return Err(ProviderError::Custom(RefCount::new(Box::new(
                     ProviderSqlite3Error::Sqlite3(RefCount::new(error)),
-                ))))
+                ))));
             }
         } {
             count = match row.get(0) {
@@ -888,11 +981,11 @@ impl LocalisationProviderSqlite3 {
                 Err(error) => {
                     return Err(ProviderError::Custom(RefCount::new(Box::new(
                         ProviderSqlite3Error::Sqlite3(RefCount::new(error)),
-                    ))))
+                    ))));
                 }
             };
         }
-        Ok(count)
+        Ok(count.try_into().unwrap())
     }
 
     // Fallback to <collection>.sqlite3 is handled by caller.
@@ -930,12 +1023,12 @@ impl LocalisationProviderSqlite3 {
         #[cfg(not(feature = "sync"))]
         if _query.is_none() {
             {
-                let query = match query_select_default(schema_version) {
+                let query = match query_select_collection_language(schema_version) {
                     Ok(value) => value,
                     Err(error) => {
                         return Err(ProviderError::Custom(RefCount::new(Box::new(
                             ProviderSqlite3Error::Schema(error),
-                        ))))
+                        ))));
                     }
                 };
                 self.queries
@@ -963,7 +1056,7 @@ impl LocalisationProviderSqlite3 {
             Err(error) => {
                 return Err(ProviderError::Custom(RefCount::new(Box::new(
                     ProviderSqlite3Error::Sqlite3(RefCount::new(error)),
-                ))))
+                ))));
             }
         };
         let mut tag: Option<RefCount<LanguageTag>> = None;
@@ -972,7 +1065,7 @@ impl LocalisationProviderSqlite3 {
             Err(error) => {
                 return Err(ProviderError::Custom(RefCount::new(Box::new(
                     ProviderSqlite3Error::Sqlite3(RefCount::new(error)),
-                ))))
+                ))));
             }
         };
         while let Some(row) = match rows.next() {
@@ -980,7 +1073,7 @@ impl LocalisationProviderSqlite3 {
             Err(error) => {
                 return Err(ProviderError::Custom(RefCount::new(Box::new(
                     ProviderSqlite3Error::Sqlite3(RefCount::new(error)),
-                ))))
+                ))));
             }
         } {
             let tag_raw: String = match row.get(0) {
@@ -988,7 +1081,7 @@ impl LocalisationProviderSqlite3 {
                 Err(error) => {
                     return Err(ProviderError::Custom(RefCount::new(Box::new(
                         ProviderSqlite3Error::Sqlite3(RefCount::new(error)),
-                    ))))
+                    ))));
                 }
             };
             tag = Some(self.language_tag_registry.as_ref().tag(tag_raw.as_str())?);
@@ -1001,35 +1094,28 @@ impl LocalisationProviderSqlite3 {
         #[cfg(feature = "log")]
         debug!("Building details cache.");
 
-        let mut collections_details = HashMap::<String, RefCount<CollectionDetails>>::new();
-        let mut repository_details = RepositoryDetails {
-            languages: HashMap::<RefCount<LanguageTag>, LanguageData>::new(),
-            default: None,
-            total_strings: 0usize,
-            collections: Vec::<String>::new(),
-            contributors: Vec::<String>::new(),
-        };
+        let mut collections_details = HashMap::<String, CollectionDetails>::new();
+        let mut languages_repo = HashMap::<RefCount<LanguageTag>, LanguageData>::new();
+        let mut total_strings_repo = 0usize;
+        let mut collections_repo = Vec::<String>::new();
+        let mut contributors_repo = Vec::<String>::new();
 
         // Get details info per collection
         let collections_iterator = self.collections.iter();
         for collection in collections_iterator {
-            repository_details
-                .collections
-                .push(collection.0.to_string());
-            let mut collection_details = CollectionDetails {
-                languages: HashMap::<RefCount<LanguageTag>, LanguageData>::new(),
-                default: self.language_tag_registry.tag("und")?,
-                total_strings: 0usize,
-            };
+            collections_repo.push(collection.0.to_string());
+            let mut languages_col = HashMap::<RefCount<LanguageTag>, LanguageData>::new();
+            let mut total_strings_col = 0usize;
+            let mut contributors_col = Vec::<String>::new();
 
             // Get languages
             let mut languages = Vec::<RefCount<LanguageTag>>::new();
-            if collection.1 .0 {
+            if collection.1.0 {
                 // In __all_in_one__.sqlite3
                 languages = self.languages(collection.0, true)?;
                 let languages_iterator = languages.iter();
                 for language in languages_iterator {
-                    collection_details.languages.insert(
+                    languages_col.insert(
                         RefCount::clone(language),
                         LanguageData {
                             count: 0usize,
@@ -1037,8 +1123,8 @@ impl LocalisationProviderSqlite3 {
                             contributors: Vec::<String>::new(),
                         },
                     );
-                    if !repository_details.languages.contains_key(language) {
-                        repository_details.languages.insert(
+                    if !languages_repo.contains_key(language) {
+                        languages_repo.insert(
                             RefCount::clone(language),
                             LanguageData {
                                 count: 0usize,
@@ -1056,7 +1142,7 @@ impl LocalisationProviderSqlite3 {
                 for language in languages_iterator {
                     if !languages.contains(language) {
                         languages.push(RefCount::clone(language));
-                        collection_details.languages.insert(
+                        languages_col.insert(
                             RefCount::clone(language),
                             LanguageData {
                                 count: 0usize,
@@ -1065,8 +1151,8 @@ impl LocalisationProviderSqlite3 {
                             },
                         );
                     }
-                    if !repository_details.languages.contains_key(language) {
-                        repository_details.languages.insert(
+                    if !languages_repo.contains_key(language) {
+                        languages_repo.insert(
                             RefCount::clone(language),
                             LanguageData {
                                 count: 0usize,
@@ -1086,24 +1172,18 @@ impl LocalisationProviderSqlite3 {
             if collection.1.0 {
                 language = self.default_language(collection.0, true)?;
             }
-            if language.is_none() && collection.1 .1 {
+            if language.is_none() && collection.1.1 {
                 language = self.default_language(collection.0, false)?;
             }
             if language.is_none() {
                 return Err(ProviderError::DefaultLanguage(collection.0.to_string()));
             }
-            if !collection_details
-                .languages
-                .contains_key(language.as_ref().unwrap())
-            {
+            if !languages_col.contains_key(language.as_ref().unwrap()) {
                 return Err(ProviderError::InvalidDefaultLanguage(
                     collection.0.to_string(),
                 ));
             }
-            collection_details.default = RefCount::clone(language.as_ref().unwrap());
-            if collection.0.as_str().cmp("application") == Ordering::Equal {
-                repository_details.default = language;
-            }
+            let language_col = RefCount::clone(language.as_ref().unwrap());
 
             #[cfg(feature = "log")]
             debug!("Got default language.");
@@ -1111,53 +1191,52 @@ impl LocalisationProviderSqlite3 {
             // Build language data
             let languages_iterator = languages.iter();
             for language in languages_iterator {
-                let language_data = collection_details.languages.get_mut(language).unwrap();
-                if collection.1 .0 {
+                let language_data = languages_col.get_mut(language).unwrap();
+                if collection.1.0 {
                     language_data.contributors = self.contributors(collection.0, language, true)?;
                     let contributors_iterator = language_data.contributors.iter();
                     for contributor in contributors_iterator {
-                        if !repository_details.contributors.contains(contributor) {
-                            repository_details
-                                .contributors
-                                .push(contributor.to_string());
+                        if !contributors_col.contains(contributor) {
+                            contributors_col.push(contributor.to_string());
+                        }
+                        if !contributors_repo.contains(contributor) {
+                            contributors_repo.push(contributor.to_string());
                         }
                     }
                 }
-                if collection.1 .1 {
+                if collection.1.1 {
                     let contributors_separate = self.contributors(collection.0, language, false)?;
                     let contributors_iterator = contributors_separate.iter();
                     for contributor in contributors_iterator {
                         if !language_data.contributors.contains(contributor) {
                             language_data.contributors.push(contributor.to_string());
                         }
-                        if !repository_details.contributors.contains(contributor) {
-                            repository_details
-                                .contributors
-                                .push(contributor.to_string());
+                        if !contributors_col.contains(contributor) {
+                            contributors_col.push(contributor.to_string());
+                        }
+                        if !contributors_repo.contains(contributor) {
+                            contributors_repo.push(contributor.to_string());
                         }
                     }
                 }
 
-                if collection.1 .0 {
+                if collection.1.0 {
                     language_data.count = self.count(collection.0, language, true)?;
                 }
-                if collection.1 .1 {
+                if collection.1.1 {
                     language_data.count += self.count(collection.0, language, false)?;
                 }
-                let repository_language = repository_details.languages.get_mut(language).unwrap();
+                let repository_language = languages_repo.get_mut(language).unwrap();
                 repository_language.count += language_data.count;
-                collection_details.total_strings += language_data.count;
-                repository_details.total_strings += language_data.count;
+                total_strings_col += language_data.count;
+                total_strings_repo += language_data.count;
             }
             let mut _count = 0usize;
             {
-                let default_language_data = collection_details
-                    .languages
-                    .get(&collection_details.default)
-                    .unwrap();
+                let default_language_data = languages_col.get(&language_col).unwrap();
                 _count = default_language_data.count;
             }
-            let languages_iterator = collection_details.languages.iter_mut();
+            let languages_iterator = languages_col.iter_mut();
             for language_data in languages_iterator {
                 language_data.1.ratio = language_data.1.count as f32 / _count as f32;
             }
@@ -1165,30 +1244,408 @@ impl LocalisationProviderSqlite3 {
             #[cfg(feature = "log")]
             debug!("Got language data.");
 
-            collections_details.insert(collection.0.to_string(), RefCount::new(collection_details));
+            collections_details.insert(
+                collection.0.to_string(),
+                CollectionDetails {
+                    languages: languages_col,
+                    language: language_col,
+                    total_strings: total_strings_col,
+                    contributors: contributors_col,
+                },
+            );
         }
 
         #[cfg(feature = "log")]
         debug!("Collections done.");
 
-        if repository_details.default.is_some() {
-            let mut _count = 0usize;
+        let mut _count = 0usize;
+        {
+            let default_language_data = languages_repo.get(&self.language).unwrap();
+            _count = default_language_data.count;
+        }
+        let languages_iterator = languages_repo.iter_mut();
+        for language_data in languages_iterator {
+            language_data.1.ratio = language_data.1.count as f32 / _count as f32;
+        }
+        let _ = self.collection_details.set(collections_details);
+        let _ = self.repository_details.set(RepositoryDetails {
+            languages: languages_repo,
+            language: RefCount::clone(&self.language),
+            total_strings: total_strings_repo,
+            collections: collections_repo,
+            contributors: contributors_repo,
+        });
+        Ok(())
+    }
+
+    fn retrieve_cache(&self) -> Result<(), ProviderError> {
+        #[cfg(feature = "log")]
+        debug!("Retrieving details cache from database.");
+
+        let mut collections_details = HashMap::<String, CollectionDetails>::new();
+        let mut languages = HashMap::<RefCount<LanguageTag>, LanguageData>::new();
+        let mut language = RefCount::clone(&self.language);
+        let mut total_strings = 0usize;
+        let mut contributors = Vec::<String>::new();
+
+        // Retrieve from database.
+        let mut all_in_one = false;
+        #[cfg(not(feature = "sync"))]
+        let (connection, schema_version) =
+            if let Some(value) = self.connections.get("__all_in_one__") {
+                all_in_one = true;
+                value
+            } else {
+                let mut keys = self.connections.keys();
+                let key = keys.next().unwrap();
+                self.connections.get(key).unwrap()
+            };
+
+        #[cfg(feature = "sync")]
+        let (connection, schema_version) =
+            if let Some(value) = self.connections.get("__all_in_one__") {
+                // this is a path, create the Connection instance.
+                value
+            } else {
+                let mut keys = self.connections.keys();
+                let key = keys.next().unwrap();
+                self.connections.get(key).unwrap()
+            };
+
+        // First construct the collection data.
+
+        // Construct query identifier and get query statement.
+        let mut query_identifier = "CollectionData".to_string();
+        if all_in_one {
+            query_identifier.push_str("Aio");
+        }
+        let mut _query: Option<String> = None;
+        {
+            #[cfg(not(feature = "sync"))]
+            let borrow = self.queries.borrow();
+
+            #[cfg(feature = "sync")]
+            let borrow = self.queries.lock().unwrap();
+
+            _query = borrow.get(&query_identifier).cloned();
+        }
+
+        #[cfg(not(feature = "sync"))]
+        if _query.is_none() {
             {
-                let default_language_data = repository_details
-                    .languages
-                    .get(repository_details.default.as_ref().unwrap())
-                    .unwrap();
-                _count = default_language_data.count;
+                let query = match query_select_collection_data(schema_version) {
+                    Ok(value) => value,
+                    Err(error) => {
+                        return Err(ProviderError::Custom(RefCount::new(Box::new(
+                            ProviderSqlite3Error::Schema(error),
+                        ))));
+                    }
+                };
+                self.queries
+                    .borrow_mut()
+                    .insert(query_identifier.clone(), query);
             }
-            let languages_iterator = repository_details.languages.iter_mut();
-            for language_data in languages_iterator {
-                language_data.1.ratio = language_data.1.count as f32 / _count as f32;
+            let borrow = self.queries.borrow();
+            _query = borrow.get(&query_identifier).cloned();
+        }
+
+        #[cfg(feature = "sync")]
+        if _query.is_none() {
+            {
+                self.queries.lock().unwrap().insert(
+                    query_identifier.clone(),
+                    query_select_collection_data(schema_version),
+                );
+            }
+            let borrow = self.queries.lock().unwrap();
+            _query = borrow.get(&query_identifier).cloned();
+        }
+
+        let mut statement = match connection.prepare_cached(_query.unwrap().as_str()) {
+            Ok(value) => value,
+            Err(error) => {
+                return Err(ProviderError::Custom(RefCount::new(Box::new(
+                    ProviderSqlite3Error::Sqlite3(RefCount::new(error)),
+                ))));
+            }
+        };
+        let mut rows = match statement.query([]) {
+            Ok(value) => value,
+            Err(error) => {
+                return Err(ProviderError::Custom(RefCount::new(Box::new(
+                    ProviderSqlite3Error::Sqlite3(RefCount::new(error)),
+                ))));
+            }
+        };
+        while let Some(row) = match rows.next() {
+            Ok(value) => value,
+            Err(error) => {
+                return Err(ProviderError::Custom(RefCount::new(Box::new(
+                    ProviderSqlite3Error::Sqlite3(RefCount::new(error)),
+                ))));
+            }
+        } {
+            // rowID, collection, languageTag, count, contributor
+            let collection: String = match row.get(1) {
+                Ok(value) => value,
+                Err(error) => {
+                    return Err(ProviderError::Custom(RefCount::new(Box::new(
+                        ProviderSqlite3Error::Sqlite3(RefCount::new(error)),
+                    ))));
+                }
+            };
+            let string: String = match row.get(2) {
+                Ok(value) => value,
+                Err(error) => {
+                    return Err(ProviderError::Custom(RefCount::new(Box::new(
+                        ProviderSqlite3Error::Sqlite3(RefCount::new(error)),
+                    ))));
+                }
+            };
+            let tag = self.language_tag_registry.tag(string.as_str())?;
+            let count: isize = match row.get(3) {
+                Ok(value) => value,
+                Err(error) => {
+                    return Err(ProviderError::Custom(RefCount::new(Box::new(
+                        ProviderSqlite3Error::Sqlite3(RefCount::new(error)),
+                    ))));
+                }
+            };
+            let contributor: String = match row.get(4) {
+                Ok(value) => value,
+                Err(error) => {
+                    return Err(ProviderError::Custom(RefCount::new(Box::new(
+                        ProviderSqlite3Error::Sqlite3(RefCount::new(error)),
+                    ))));
+                }
+            };
+            let tag_contributors = contributor.split("\t").map(|x| x.to_string()).collect();
+            if !self.languages.contains(&tag) {
+                return Err(ProviderError::Custom(RefCount::new(Box::new(
+                    ProviderSqlite3Error::LanguageTag(tag.as_str().to_string()),
+                ))));
+            }
+            if !self.collections.contains_key(&collection) {
+                if collection.as_str() == "_" {
+                    // Repository totals data
+                    language = tag;
+                    total_strings = count.cast_unsigned();
+                    contributors = tag_contributors;
+                } else {
+                    return Err(ProviderError::Custom(RefCount::new(Box::new(
+                        ProviderSqlite3Error::Collection(collection.clone()),
+                    ))));
+                }
+            } else {
+                // insert into collections
+                collections_details.insert(
+                    collection,
+                    CollectionDetails {
+                        languages: HashMap::<RefCount<LanguageTag>, LanguageData>::new(),
+                        language: tag,
+                        total_strings: count.cast_unsigned(),
+                        contributors: tag_contributors,
+                    },
+                );
+            }
+        }
+
+        // Second part construct language data.
+
+        // Construct query identifier and get query statement.
+        let mut query_identifier = "LanguageData".to_string();
+        if all_in_one {
+            query_identifier.push_str("Aio");
+        }
+        let mut _query: Option<String> = None;
+        {
+            #[cfg(not(feature = "sync"))]
+            let borrow = self.queries.borrow();
+
+            #[cfg(feature = "sync")]
+            let borrow = self.queries.lock().unwrap();
+
+            _query = borrow.get(&query_identifier).cloned();
+        }
+
+        #[cfg(not(feature = "sync"))]
+        if _query.is_none() {
+            {
+                let query = match query_select_language_data(schema_version) {
+                    Ok(value) => value,
+                    Err(error) => {
+                        return Err(ProviderError::Custom(RefCount::new(Box::new(
+                            ProviderSqlite3Error::Schema(error),
+                        ))));
+                    }
+                };
+                self.queries
+                    .borrow_mut()
+                    .insert(query_identifier.clone(), query);
+            }
+            let borrow = self.queries.borrow();
+            _query = borrow.get(&query_identifier).cloned();
+        }
+
+        #[cfg(feature = "sync")]
+        if _query.is_none() {
+            {
+                self.queries.lock().unwrap().insert(
+                    query_identifier.clone(),
+                    query_select_language_data(schema_version),
+                );
+            }
+            let borrow = self.queries.lock().unwrap();
+            _query = borrow.get(&query_identifier).cloned();
+        }
+
+        let mut statement = match connection.prepare_cached(_query.unwrap().as_str()) {
+            Ok(value) => value,
+            Err(error) => {
+                return Err(ProviderError::Custom(RefCount::new(Box::new(
+                    ProviderSqlite3Error::Sqlite3(RefCount::new(error)),
+                ))));
+            }
+        };
+        let mut rows = match statement.query([]) {
+            Ok(value) => value,
+            Err(error) => {
+                return Err(ProviderError::Custom(RefCount::new(Box::new(
+                    ProviderSqlite3Error::Sqlite3(RefCount::new(error)),
+                ))));
+            }
+        };
+        while let Some(row) = match rows.next() {
+            Ok(value) => value,
+            Err(error) => {
+                return Err(ProviderError::Custom(RefCount::new(Box::new(
+                    ProviderSqlite3Error::Sqlite3(RefCount::new(error)),
+                ))));
+            }
+        } {
+            // rowID, collection, languageTag, count, ratio, contributor
+            let collection: String = match row.get(1) {
+                Ok(value) => value,
+                Err(error) => {
+                    return Err(ProviderError::Custom(RefCount::new(Box::new(
+                        ProviderSqlite3Error::Sqlite3(RefCount::new(error)),
+                    ))));
+                }
+            };
+            let string: String = match row.get(2) {
+                Ok(value) => value,
+                Err(error) => {
+                    return Err(ProviderError::Custom(RefCount::new(Box::new(
+                        ProviderSqlite3Error::Sqlite3(RefCount::new(error)),
+                    ))));
+                }
+            };
+            let tag = self.language_tag_registry.tag(string.as_str())?;
+            let count: isize = match row.get(3) {
+                Ok(value) => value,
+                Err(error) => {
+                    return Err(ProviderError::Custom(RefCount::new(Box::new(
+                        ProviderSqlite3Error::Sqlite3(RefCount::new(error)),
+                    ))));
+                }
+            };
+            let ratio: f32 = match row.get(4) {
+                Ok(value) => value,
+                Err(error) => {
+                    return Err(ProviderError::Custom(RefCount::new(Box::new(
+                        ProviderSqlite3Error::Sqlite3(RefCount::new(error)),
+                    ))));
+                }
+            };
+            let contributor: String = match row.get(5) {
+                Ok(value) => value,
+                Err(error) => {
+                    return Err(ProviderError::Custom(RefCount::new(Box::new(
+                        ProviderSqlite3Error::Sqlite3(RefCount::new(error)),
+                    ))));
+                }
+            };
+            let tag_contributors = contributor.split("\t").map(|x| x.to_string()).collect();
+            if !self.collections.contains_key(&collection) {
+                if collection.as_str() == "_" {
+                    if !self.languages.contains(&tag) {
+                        return Err(ProviderError::Custom(RefCount::new(Box::new(
+                            ProviderSqlite3Error::CollectionLanguageTag(
+                                collection.clone(),
+                                tag.as_str().to_string(),
+                            ),
+                        ))));
+                    } else {
+                        // repository languages
+                        languages.insert(
+                            tag,
+                            LanguageData {
+                                count: count.cast_unsigned(),
+                                ratio,
+                                contributors: tag_contributors,
+                            },
+                        );
+                    }
+                } else {
+                    return Err(ProviderError::Custom(RefCount::new(Box::new(
+                        ProviderSqlite3Error::Collection(collection.clone()),
+                    ))));
+                }
+            } else {
+                if !self.languages.contains(&tag) {
+                    return Err(ProviderError::Custom(RefCount::new(Box::new(
+                        ProviderSqlite3Error::CollectionLanguageTag(
+                            collection.clone(),
+                            tag.as_str().to_string(),
+                        ),
+                    ))));
+                } else {
+                    // collection details
+                    let Some(data) = collections_details.get_mut(&collection) else {
+                        return Err(ProviderError::Custom(RefCount::new(Box::new(
+                            ProviderSqlite3Error::MissingCollection(collection.clone()),
+                        ))));
+                    };
+                    data.languages.insert(
+                        tag,
+                        LanguageData {
+                            count: count.cast_unsigned(),
+                            ratio,
+                            contributors: tag_contributors,
+                        },
+                    );
+                }
             }
         }
         let _ = self.collection_details.set(collections_details);
-        let _ = self
-            .repository_details
-            .set(RefCount::new(repository_details));
+
+        // Finalise the repository data.
+
+        #[cfg(not(feature = "sync"))]
+        let collections: Vec<String> = self
+            .collection_details
+            .get()
+            .unwrap()
+            .keys()
+            .map(|x| x.to_string())
+            .collect();
+
+        #[cfg(feature = "sync")]
+        let collections: Vec<String> = self
+            .collection_details
+            .get()
+            .unwrap()
+            .keys()
+            .map(|x| x.to_string())
+            .collect();
+
+        let _ = self.repository_details.set(RepositoryDetails {
+            languages,
+            language,
+            total_strings,
+            collections,
+            contributors,
+        });
         Ok(())
     }
 }
@@ -1196,14 +1653,13 @@ impl LocalisationProviderSqlite3 {
 impl LocalisationProviderTrait for LocalisationProviderSqlite3 {
     /// Obtain a localisation string as `(`[`String`]`,
     /// `[`Rc`]`<`[`LanguageTag`]`>)` from the data repository for the provided
-    /// parameters, though if an exact match is not found then search using
-    /// similar language tags, else [`None`] returned indicating no possible
-    /// match was found. [`Rc`] can be replaced with [`Arc`] when using feature
-    /// `sync`.
+    /// parameters, though if an exact match is missing, then search using similar
+    /// language tags, else [`None`] returned, indicating no possible match exists.
+    /// [`Rc`] can be replaced with [`Arc`] when using the feature `sync`.
     ///
-    /// Return of [`ProviderError`] indicates there was an error in accessing
-    /// the data repository. The `ProviderError` contains the actual error
-    /// [`ProviderSqlite3Error`], usually indicates there was a Sqlite3 error.
+    /// Return of [`ProviderError`] indicates there was an error in accessing the
+    /// data repository. The `ProviderError` contains the actual error
+    /// [`ProviderSqlite3Error`], which usually indicates there was a SQLite3 error.
     ///
     /// # Examples
     ///
@@ -1215,14 +1671,14 @@ impl LocalisationProviderTrait for LocalisationProviderSqlite3 {
     /// use std::error::Error;
     /// fn main() -> Result<(), Box<dyn Error>> {
     ///     let path = "./l10n/";
-    ///     let registry = Rc::new( LanguageTagRegistry::new() );
+    ///     let registry = Rc::new( LanguageTagRegistry::default() );
     ///     let tag = registry.tag( "en" )?;
     ///     let provider = LocalisationProviderSqlite3::try_new(
     ///         path,
     ///         &registry,
     ///         false
     ///     )?;
-    ///     let string = provider.string(
+    ///     let string = provider.message(
     ///         "i18n_provider_sqlite3",
     ///         "path_conversion",
     ///         &tag,
@@ -1235,7 +1691,7 @@ impl LocalisationProviderTrait for LocalisationProviderSqlite3 {
     ///
     /// [`Rc`]: std::rc::Rc
     /// [`Arc`]: std::sync::Arc
-    fn string(
+    fn message(
         &self,
         collection: &str,
         identifier: &str,
@@ -1280,15 +1736,15 @@ impl LocalisationProviderTrait for LocalisationProviderSqlite3 {
         Ok(None)
     }
 
-    /// Obtain a localisation string as `(`[`String`]`,
-    /// `[`Rc`]`<`[`LanguageTag`]`>)` only if there is an exact match in the
-    /// data repository for the provided parameters, else [`None`] returned
-    /// indicating no exact match was found. [`Rc`] can be replaced with [`Arc`]
-    /// when using feature `sync`.
+    /// Obtain a localisation string as
+    /// `(`[`String`]`, `[`Rc`]`<`[`LanguageTag`]`>)` only if there is an exact
+    /// match in the data repository for the provided parameters, else [`None`] is
+    /// returned, indicating no exact match exists. [`Rc`] can be replaced with
+    /// [`Arc`] when using the feature `sync`.
     ///
-    /// Return of [`ProviderError`] indicates there was an error in accessing
-    /// the data repository. The `ProviderError` contains the actual error
-    /// [`ProviderSqlite3Error`], usually indicates there was a Sqlite3 error.
+    /// Return of [`ProviderError`] indicates there was an error in accessing the
+    /// data repository. The `ProviderError` contains the actual error
+    /// [`ProviderSqlite3Error`], which usually indicates there was a SQLite3 error.
     ///
     /// # Examples
     ///
@@ -1300,14 +1756,14 @@ impl LocalisationProviderTrait for LocalisationProviderSqlite3 {
     /// use std::error::Error;
     /// fn main() -> Result<(), Box<dyn Error>> {
     ///     let path = "./l10n/";
-    ///     let registry = Rc::new( LanguageTagRegistry::new() );
+    ///     let registry = Rc::new( LanguageTagRegistry::default() );
     ///     let tag = registry.tag( "en-ZA" )?;
     ///     let provider = LocalisationProviderSqlite3::try_new(
     ///         path,
     ///         &registry,
     ///         false
     ///     )?;
-    ///     let string = provider.string_exact_match(
+    ///     let string = provider.message_exact_match(
     ///         "i18n_provider_sqlite3",
     ///         "path_conversion",
     ///         &tag,
@@ -1320,7 +1776,7 @@ impl LocalisationProviderTrait for LocalisationProviderSqlite3 {
     ///
     /// [`Rc`]: std::rc::Rc
     /// [`Arc`]: std::sync::Arc
-    fn string_exact_match(
+    fn message_exact_match(
         &self,
         collection: &str,
         identifier: &str,
@@ -1365,14 +1821,14 @@ impl LocalisationProviderTrait for LocalisationProviderSqlite3 {
         Ok(None)
     }
 
-    /// Similar to `string()`, except all the strings are returned for the
-    /// matching requested tag.
+    /// Similar to `message()`, except that the provider returns all the strings
+    /// matching the requested tag.
     ///
-    /// Empty [`Vec`] returned indicates no match was found.
-    ///  
-    /// Return of [`ProviderError`] indicates there was an error in accessing
-    /// the data repository. The `ProviderError` contains the actual error
-    /// [`ProviderSqlite3Error`], usually indicates there was a Sqlite3 error.
+    /// An empty [`Vec`] returned indicates the provider has no match.
+    ///
+    /// Return of [`ProviderError`] indicates there was an error in accessing the
+    /// data repository. The `ProviderError` contains the actual error
+    /// [`ProviderSqlite3Error`], which usually indicates there was a SQLite3 error.
     ///
     /// # Examples
     ///
@@ -1384,14 +1840,14 @@ impl LocalisationProviderTrait for LocalisationProviderSqlite3 {
     /// use std::error::Error;
     /// fn main() -> Result<(), Box<dyn Error>> {
     ///     let path = "./l10n/";
-    ///     let registry = Rc::new( LanguageTagRegistry::new() );
+    ///     let registry = Rc::new( LanguageTagRegistry::default() );
     ///     let tag = registry.tag( "en" )?;
     ///     let provider = LocalisationProviderSqlite3::try_new(
     ///         path,
     ///         &registry,
     ///         false
     ///     )?;
-    ///     let strings = provider.strings(
+    ///     let strings = provider.messages(
     ///         "i18n_provider_sqlite3",
     ///         "path_conversion",
     ///         &tag,
@@ -1405,7 +1861,7 @@ impl LocalisationProviderTrait for LocalisationProviderSqlite3 {
     ///
     /// [`Rc`]: std::rc::Rc
     /// [`Arc`]: std::sync::Arc
-    fn strings(
+    fn messages(
         &self,
         collection: &str,
         identifier: &str,
@@ -1448,12 +1904,12 @@ impl LocalisationProviderTrait for LocalisationProviderSqlite3 {
         Ok(strings)
     }
 
-    /// Obtain the information details [`IdentifierDetails`] of an identifier
-    /// within a collection.
+    /// Obtain the information details [`IdentifierDetails`] of an identifier within
+    /// a collection.
     ///
-    /// Return of [`ProviderError`] indicates there was an error in accessing
-    /// the data repository. The `ProviderError` contains the actual error
-    /// [`ProviderSqlite3Error`], usually indicates there was a Sqlite3 error.
+    /// Return of [`ProviderError`] indicates there was an error in accessing the
+    /// data repository. The `ProviderError` contains the actual error
+    /// [`ProviderSqlite3Error`], which usually indicates there was a SQLite3 error.
     ///
     /// # Examples
     ///
@@ -1465,7 +1921,7 @@ impl LocalisationProviderTrait for LocalisationProviderSqlite3 {
     /// use std::error::Error;
     /// fn main() -> Result<(), Box<dyn Error>> {
     ///     let path = "./l10n/";
-    ///     let registry = Rc::new( LanguageTagRegistry::new() );
+    ///     let registry = Rc::new( LanguageTagRegistry::default() );
     ///     let provider = LocalisationProviderSqlite3::try_new(
     ///         path,
     ///         &registry,
@@ -1475,7 +1931,7 @@ impl LocalisationProviderTrait for LocalisationProviderSqlite3 {
     ///         "application",
     ///         "example",
     ///     )?;
-    ///     assert_eq!( details.default, registry.tag( "en-US" )?, "Should be en-US." );
+    ///     assert_eq!( details.language, registry.tag( "en-US" )?, "Should be en-US." );
     ///     assert_eq!( details.languages.iter().count(), 2, "Should be 2 languages" );
     ///     Ok( () )
     /// }
@@ -1507,7 +1963,8 @@ impl LocalisationProviderTrait for LocalisationProviderSqlite3 {
                 }
                 Ok(IdentifierDetails {
                     languages,
-                    default: RefCount::clone(&collection_details.default),
+                    /*default*/
+                    language: RefCount::clone(&collection_details.language /*default*/),
                 })
             }
         }
@@ -1515,9 +1972,9 @@ impl LocalisationProviderTrait for LocalisationProviderSqlite3 {
 
     /// Obtain the information details [`CollectionDetails`] of a collection.
     ///
-    /// Return of [`ProviderError`] indicates there was an error in accessing
-    /// the data repository. The `ProviderError` contains the actual error
-    /// [`ProviderSqlite3Error`], usually indicates there was a Sqlite3 error.
+    /// Return of [`ProviderError`] indicates there was an error in accessing the
+    /// data repository. The `ProviderError` contains the actual error
+    /// [`ProviderSqlite3Error`], which usually indicates there was a SQLite3 error.
     ///
     /// # Examples
     ///
@@ -1529,7 +1986,7 @@ impl LocalisationProviderTrait for LocalisationProviderSqlite3 {
     /// use std::error::Error;
     /// fn main() -> Result<(), Box<dyn Error>> {
     ///     let path = "./l10n/";
-    ///     let registry = Rc::new( LanguageTagRegistry::new() );
+    ///     let registry = Rc::new( LanguageTagRegistry::default() );
     ///     let provider = LocalisationProviderSqlite3::try_new(
     ///         path,
     ///         &registry,
@@ -1538,16 +1995,13 @@ impl LocalisationProviderTrait for LocalisationProviderSqlite3 {
     ///     let details = provider.collection_details(
     ///         "i18n_provider_sqlite3",
     ///     )?;
-    ///     assert_eq!( details.default, registry.tag( "en-ZA" )?, "Should be en-ZA." );
+    ///     assert_eq!( details.language, registry.tag( "en-ZA" )?, "Should be en-ZA." );
     ///     assert_eq!( details.languages.iter().count(), 2, "Should be 2 languages" );
-    ///     assert_eq!( details.total_strings, 28, "Should be 28 strings for collection" );
+    ///     assert_eq!( details.total_strings, 40, "Should be 40 strings for collection" );
     ///     Ok( () )
     /// }
     /// ```
-    fn collection_details(
-        &self,
-        collection: &str,
-    ) -> Result<RefCount<CollectionDetails>, ProviderError> {
+    fn collection_details(&self, collection: &str) -> Result<&CollectionDetails, ProviderError> {
         #[cfg(feature = "log")]
         debug!("Getting collection details for '{}'.", collection);
 
@@ -1560,16 +2014,16 @@ impl LocalisationProviderTrait for LocalisationProviderSqlite3 {
         };
         match collections.get(collection) {
             None => Err(ProviderError::CollectionNotFound(collection.to_string())),
-            Some(value) => Ok(RefCount::clone(value)),
+            Some(value) => Ok(value),
         }
     }
 
     /// Obtain the information details [`RepositoryDetails`] of the provider's
     /// repository.
     ///
-    /// Return of [`ProviderError`] indicates there was an error in accessing
-    /// the data repository. The `ProviderError` contains the actual error
-    /// [`ProviderSqlite3Error`], usually indicates there was a Sqlite3 error.
+    /// Return of [`ProviderError`] indicates there was an error in accessing the
+    /// data repository. The `ProviderError` contains the actual error
+    /// [`ProviderSqlite3Error`], which usually indicates there was a SQLite3 error.
     ///
     /// # Examples
     ///
@@ -1581,31 +2035,53 @@ impl LocalisationProviderTrait for LocalisationProviderSqlite3 {
     /// use std::error::Error;
     /// fn main() -> Result<(), Box<dyn Error>> {
     ///     let path = "./l10n/";
-    ///     let registry = Rc::new( LanguageTagRegistry::new() );
+    ///     let registry = Rc::new( LanguageTagRegistry::default() );
     ///     let provider = LocalisationProviderSqlite3::try_new(
     ///         path,
     ///         &registry,
     ///         false
     ///     )?;
     ///     let details = provider.repository_details()?;
-    ///     assert_eq!( details.default.as_ref().unwrap(), &registry.tag( "en-US" )?, "Should be en-US." );
+    ///     assert_eq!( details.language/*.as_ref().unwrap()*/, registry.tag( "en-ZA" )?, "Should be en-ZA." );
     ///     assert_eq!( details.languages.iter().count(), 3, "Should be 3 languages" );
-    ///     assert_eq!( details.total_strings, 32, "Should be 32 strings for repository" );
+    ///     assert_eq!( details.total_strings, 44, "Should be 44 strings for repository" );
     ///     assert_eq!( details.collections.iter().count(), 2, "Should be 2 collections" );
     ///     assert_eq!( details.contributors.iter().count(), 2, "Should be contributors" );
     ///     Ok( () )
     /// }
     /// ```
-    fn repository_details(&self) -> Result<RefCount<RepositoryDetails>, ProviderError> {
+    fn repository_details(&self) -> Result<&RepositoryDetails, ProviderError> {
         #[cfg(feature = "log")]
         debug!("Getting repository details.");
 
         match self.repository_details.get() {
             None => {
-                self.build_cache()?;
-                return Ok(RefCount::clone(self.repository_details.get().unwrap()));
+                if self.use_database_cache {
+                    self.retrieve_cache()?;
+                } else {
+                    self.build_cache()?;
+                }
+                Ok(self.repository_details.get().unwrap())
             }
-            Some(value) => Ok(RefCount::clone(value)),
+            Some(value) => Ok(value),
         }
+    }
+
+    /// Obtain the repository's primary language.
+    ///
+    /// Return of [`ProviderError`] indicates there was an error in accessing the
+    /// data repository. The `ProviderError` contains the actual error
+    /// [`ProviderSqlite3Error`], which usually indicates there was a SQLite3 error.
+    fn repository_language(&self) -> Result<RefCount<LanguageTag>, ProviderError> {
+        Ok(RefCount::clone(&self.language))
+    }
+
+    /// Obtain a list of language tags found in the repository.
+    ///
+    /// Return of [`ProviderError`] indicates there was an error in accessing the
+    /// data repository. The `ProviderError` contains the actual error
+    /// [`ProviderSqlite3Error`], which usually indicates there was a SQLite3 error.
+    fn languages(&self) -> Result<&Vec<RefCount<LanguageTag>>, ProviderError> {
+        Ok(&self.languages)
     }
 }

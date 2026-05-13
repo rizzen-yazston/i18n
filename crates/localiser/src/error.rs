@@ -4,19 +4,17 @@
 // the top level of the `i18n_localiser-rizzen-yazston` crate.
 
 use crate::{NodeType, ParserState};
-use fixed_decimal::Error as FixedDecimalError;
+use fixed_decimal::LimitError;
 use i18n_lexer::LexerError;
 use i18n_provider::ProviderError;
 use i18n_utility::{
-    IsoDateTimeError, LocalisationData, LocalisationErrorTrait, LocalisationTrait,
-    PlaceholderValue, RegistryError,
+    LanguageTagRegistryError, LocalisationData, LocalisationErrorTrait, LocalisationTrait,
+    PlaceholderValue,
 };
-use icu_calendar::CalendarError;
-use icu_datetime::DateTimeError;
-use icu_decimal::Error as DecimalError;
-use icu_locid::ParserError as IcuParserError;
-use icu_plurals::Error as PluralError;
-use std::num::ParseIntError;
+use icu_datetime::DateTimeFormatterLoadError as DateTimeError;
+use icu_experimental::duration::DurationFormatterOptionsError;
+use icu_locale::ParseError as IcuParserError;
+use icu_provider::DataError;
 use std::{
     collections::HashMap,
     error::Error, // Experimental in `core` crate.
@@ -31,11 +29,12 @@ use std::sync::Arc as RefCount;
 
 use core::fmt::{Display, Formatter, Result};
 
-/// The `TreeError` type consists of the follow:
+/// The `TreeError` type consists of the following:
 ///
 /// * `Lexer`: Wraps a custom error.
 ///
-/// * `EndedAbruptly`: Indicates string came to an abrupt end, usually in a pattern,
+/// * `EndedAbruptly`: Indicates the string came to an abrupt end, usually in a
+///   pattern,
 ///
 /// * `InvalidToken`: Indicates the token is unexpected in the pattern,
 ///
@@ -61,7 +60,7 @@ impl LocalisationTrait for TreeError {
     fn localisation_data(&self) -> LocalisationData {
         let type_string = PlaceholderValue::String("TreeError".to_string());
         match self {
-            TreeError::Lexer(ref error) => {
+            TreeError::Lexer(error) => {
                 let mut values = HashMap::<String, PlaceholderValue>::new();
                 values.insert("type".to_string(), type_string);
                 values.insert(
@@ -220,7 +219,7 @@ impl LocalisationTrait for TreeError {
 impl Display for TreeError {
     fn fmt(&self, formatter: &mut Formatter) -> Result {
         match self {
-            TreeError::Lexer(ref error) => write!(formatter, "TreeError::LexerError: [{}].", error),
+            TreeError::Lexer(error) => write!(formatter, "TreeError::LexerError: [{}].", error),
             TreeError::EndedAbruptly => write!(
                 formatter,
                 "TreeError::EndedAbruptly: The string ended abruptly."
@@ -229,9 +228,7 @@ impl Display for TreeError {
                 formatter,
                 "TreeError::InvalidToken: In the parser state ‘{}’ an invalid token ‘{}’ was found \
                 at the position {} of the string.",
-                state,
-                token,
-                position
+                state, token, position
             ),
             TreeError::UniquePattern(identifier) => write!(
                 formatter,
@@ -263,17 +260,18 @@ impl From<LexerError> for TreeError {
     }
 }
 
-/// The `CommandError` type consists of the follow:
+/// The `CommandError` type consists of the following:
 ///
-/// * `Custom`: Wraps a custom error.
+/// * `Custom`: Wraps a custom error,
 ///
-/// * `AlreadyExists`: Indicates command already present in command registry,
+/// * `AlreadyExists`: Indicates the command is already present in the command
+///   registry,
 ///
-/// * `NotFound`: Indicates command was not found in command registry,
+/// * `NotFound`: Indicates the command registry does not contain the command,
 ///
 /// * `ParameterMissing`: Indicates a parameter is missing for the command,
 ///
-/// * `InvalidType`: Indicates the command's parameter has incorrect type,
+/// * `InvalidType`: Indicates the command's parameter has incorrect type.
 #[derive(Debug, Clone)]
 #[non_exhaustive]
 pub enum CommandError {
@@ -291,7 +289,7 @@ impl LocalisationTrait for CommandError {
     fn localisation_data(&self) -> LocalisationData {
         let type_string = PlaceholderValue::String("CommandError".to_string());
         match self {
-            CommandError::Custom(ref error) => {
+            CommandError::Custom(error) => {
                 let mut values = HashMap::<String, PlaceholderValue>::new();
                 values.insert("type".to_string(), type_string);
                 values.insert(
@@ -431,7 +429,7 @@ impl LocalisationTrait for CommandError {
 impl Display for CommandError {
     fn fmt(&self, formatter: &mut Formatter) -> Result {
         match self {
-            CommandError::Custom(ref error) => {
+            CommandError::Custom(error) => {
                 write!(formatter, "CommandError::Custom: [{}].", error)
             }
             CommandError::AlreadyExists(command) => write!(
@@ -464,22 +462,27 @@ impl Display for CommandError {
 
 impl Error for CommandError {}
 
-/// The `LocaliserError` type consists of the follow:
+/// The `LocaliserError` type consists of the following:
 ///
-/// * `Registry`: Wraps the `LanguageTagRegistry` [`RegistryError`],
+/// * `LanguageTagRegistry`: Wraps the `LanguageTagRegistry`
+///   [`LanguageTagRegistryError`],
 ///
 /// * `Formatter`: Wraps the pattern `Formatter`'s [`FormatterError`],
 ///
 /// * `Provider`: Wraps the `LocalisationProviderTrait`'s [`ProviderError`],
 ///
-/// * `StringNotFound`: Indicates the pattern string was not found in
-///     localisation repository,
+/// * `StringNotFound`: Indicates the localisation repository does not contain
+///   the message string,
 ///
-/// * `CacheEntry`: Indicates error occurred when accessing internal cache.
+/// * `CacheEntry`: Indicates an error occurred when accessing the internal
+///   cache,
+///
+/// * `NeverReached`: Indicates the program should never reach this matching
+///   branch. A serious flaw with using the library incorrectly.
 #[derive(Debug, Clone)]
 #[non_exhaustive]
 pub enum LocaliserError {
-    Registry(RegistryError),
+    LanguageTagRegistry(LanguageTagRegistryError),
     Formatter(FormatterError),
     Provider(ProviderError),
     // collection, identifier, language_tag, fallback
@@ -494,12 +497,12 @@ impl LocalisationTrait for LocaliserError {
     fn localisation_data(&self) -> LocalisationData {
         let type_string = PlaceholderValue::String("LocaliserError".to_string());
         match self {
-            LocaliserError::Registry(ref error) => {
+            LocaliserError::LanguageTagRegistry(error) => {
                 let mut values = HashMap::<String, PlaceholderValue>::new();
                 values.insert("type".to_string(), type_string);
                 values.insert(
                     "variant".to_string(),
-                    PlaceholderValue::String("Registry".to_string()),
+                    PlaceholderValue::String("LanguageTagRegistry".to_string()),
                 );
                 values.insert(
                     "error".to_string(),
@@ -511,7 +514,7 @@ impl LocalisationTrait for LocaliserError {
                     values: Some(values),
                 }
             }
-            LocaliserError::Formatter(ref error) => {
+            LocaliserError::Formatter(error) => {
                 let mut values = HashMap::<String, PlaceholderValue>::new();
                 values.insert("type".to_string(), type_string);
                 values.insert(
@@ -528,7 +531,7 @@ impl LocalisationTrait for LocaliserError {
                     values: Some(values),
                 }
             }
-            LocaliserError::Provider(ref error) => {
+            LocaliserError::Provider(error) => {
                 let mut values = HashMap::<String, PlaceholderValue>::new();
                 values.insert("type".to_string(), type_string);
                 values.insert(
@@ -645,13 +648,13 @@ impl LocalisationTrait for LocaliserError {
 impl Display for LocaliserError {
     fn fmt(&self, formatter: &mut Formatter) -> Result {
         match self {
-            LocaliserError::Registry(ref error) => {
+            LocaliserError::LanguageTagRegistry(error) => {
                 write!(formatter, "LocaliserError::Registry: [{}].", error)
             }
-            LocaliserError::Formatter(ref error) => {
+            LocaliserError::Formatter(error) => {
                 write!(formatter, "LocaliserError::Formatter: [{}].", error)
             }
-            LocaliserError::Provider(ref error) => {
+            LocaliserError::Provider(error) => {
                 write!(formatter, "LocaliserError::Provider: [{}].", error)
             }
             LocaliserError::StringNotFound(collection, identifier, language_tag, fallback) => {
@@ -670,8 +673,7 @@ impl Display for LocaliserError {
                 formatter,
                 "LocaliserError::CacheEntry: Unable to get the string for the collection ‘{}’ with \
                 the identifier ‘{}’ as the cache entry requires values for formatting.",
-                collection,
-                identifier
+                collection, identifier
             ),
             LocaliserError::NeverReached => write!(
                 formatter,
@@ -685,9 +687,9 @@ impl Display for LocaliserError {
 // Source is embedded in the enum value.
 impl Error for LocaliserError {}
 
-impl From<RegistryError> for LocaliserError {
-    fn from(error: RegistryError) -> LocaliserError {
-        LocaliserError::Registry(error)
+impl From<LanguageTagRegistryError> for LocaliserError {
+    fn from(error: LanguageTagRegistryError) -> LocaliserError {
+        LocaliserError::LanguageTagRegistry(error)
     }
 }
 
@@ -703,104 +705,110 @@ impl From<ProviderError> for LocaliserError {
     }
 }
 
-/// The `FormatterError` type consists of the follow:
+/// The `FormatterError` type consists of the following:
 ///
 /// * `Localiser`: Wraps the crate's localiser error [`LocaliserError`].
 ///
+/// * `Tree`: Wraps the crate's tree error [`TreeError`].
+///
+/// * `Provider`: Wraps the ICU4X data error [`DataError`],
+///
 /// * `Locale`: Wraps the ICU4X locale error [`IcuParserError`],
 ///
-/// * `Calendar`: Wraps the ICU4X calendar error [`CalendarError`],
+/// * `Decimal`: Wraps the ICU4X decimal error [`LimitError`],
 ///
-/// * `ParseInt`: Wraps the integer parsing error [`ParseIntError`],
+/// * `DateTime`: Wraps the ICU4X date time error [`DateTimeError`],
 ///
-/// * `Decimal`: Wraps the ICU4X decimal error [`DecimalError`],
-///
-/// * `IcuDateTime`: Wraps the ICU4X date time error [`IcuDateTimeError`],
-///
-/// * `PluralRules`: Wraps the ICU4X plural error [`PluralError`],
-///
-/// * `FixedDecimal`: Wraps the ICU4X fixed error [`FixedDecimalError`],
+/// * `Duration`: Wraps the ICU4X duration error
+///   [`DurationFormatterOptionsError`],
 ///
 /// * `Command`: Wraps the `i18n_pattern`'s command error [`CommandError`],
 ///
+/// * `NoGrammar`: The provided localisation string contains no grammar syntax
+///   characters,
+///
 /// * `InvalidRoot`: Indicates the token tree did not have a `NodeType::Root`
-///     node for the root,
+///   node for the root,
 ///
-/// * `RetrieveChildren`: Indicates not children was retrieved,
+/// * `RetrieveChildren`: Indicates the tree node contains no children,
 ///
-/// * `NodeNotFound`: Indicates the expected node was not found,
+/// * `NodeNotFound`: Indicates the tree node does not contain the expected
+///   node,
 ///
-/// * `FirstChild`: Indicates the first child of the node was not found,
+/// * `FirstChild`: Indicates the tree node does not contain the first child,
 ///
-/// * `RetrieveNodeData`: Indicates the data was not retrieved from the node,
+/// * `RetrieveNodeData`: Indicates the tree node contains no data,
 ///
-/// * `RetrieveNodeToken`: Indicates the token was not retrieved from the node,
+/// * `RetrieveNodeToken`: Indicates the tree node contains no token,
 ///
-/// * `LastChild`: Indicates the last child of the node was not found,
+/// * `LastChild`: Indicates  the tree node contains no last child,
 ///
-/// * `InvalidNode`: Indicates the child not is invalid,
+/// * `InvalidNode`: Indicates the child of the tree node is invalid,
 ///
-/// * `PatternNamed`: Indicates the pattern substring was not retrieved for the
-///     named string,
+/// * `FragmentNamed`: Indicates the message string does not contain the
+///   fragment for the specified named string,
 ///
-/// * `PatternPart`: Indicates a part of the pattern substring was not retrieved
-///     for the named string,
-///
+/// * `MessageFragment`: Indicates the message substring for the named string
+///   does not contain the required part,
 /// * `InvalidOptionValue`: Indicates the value for the option is invalid,
 ///
-/// * `InvalidKeyword`: Indicates an invalid keyword was found for the pattern
-///     substring,
+/// * `InvalidKeyword`: Indicates the pattern substring contains an invalid
+///   keyword,
 ///
-/// * `SelectorNamed`: Indicates the named string identifier was not found for
-///     placeholder,
+/// * `SelectorNamed`: Indicates the pattern substring contains no named string
+///   identifier,
 ///
-/// * `SelectorOther`: Indicates the required `other` selector was not found in
-///     the pattern substring,
+/// * `SelectorOther`: Indicates the pattern substring is missing the required
+///   `other` selector,
 ///
-/// * `NoChildren`: Indicates no children was found for the node,
+/// * `NoChildren`: Indicates the tree node contains no children,
 ///
-/// * `InvalidOption`: Indicates an invalid option was found for the pattern
-///     substring,
+/// * `InvalidOption`: Indicates the pattern substring has an invalid option,
 ///
-/// * `InvalidSelector`: Indicates an invalid selector was found for the pattern
-///     substring,
+/// * `DuplicateOption`: Indicates the option is a duplicate within the pattern
+///   substring,
 ///
-/// * `NumberSignString`: Indicates the formatted string was not retrieved for
-///     the number sign index,
+/// * `InvalidOptionsCombination`: Indicates the pattern substring contains an
+///   invalid combination of options,
 ///
-/// * `SelectorsIndex`: Indicates the index was not found in the collected
-///     selectors,
+/// * `InvalidSelector`: Indicates the pattern substring contains an invalid
+///   selector,
 ///
-/// * `SelectorsIndexNamed`: Indicates the named string was not found for the
-///     selector index,
+/// * `DuplicateSelector`: Indicates the selector is a duplicate within the
+///   pattern substring,
 ///
-/// * `PlaceholderValue`: Indicates the placeholder value was not found for the
-///     placeholder of the pattern,
+/// * `NumberSignString`: Indicates that the index of the number sign has no
+///   formatted string,
 ///
-/// * `InvalidValue`: Indicates an invalid value type for the placeholder of the
-///     pattern,
+/// * `SelectorsIndex`: Indicates that the collected selectors do not contain
+///   the index,
 ///
-/// * `NamedStringIdentifier`: Indicates the named string identifiers must be
-///     unique,
+/// * `SelectorsIndexNamed`: Indicates the selector index is missing the named
+///   string,
+///
+/// * `PlaceholderValue`: Indicates the placeholder of the pattern is missing
+///   the placeholder value,
+///
+/// * `InvalidValue`: Indicates an invalid value type for the placeholder of
+///   the pattern,
+///
+/// * `NamedStringIdentifier`: Indicates that the named string identifiers must
+///   be unique,
 ///
 /// * `NoIcuProvider`: Indicates no ICU4X data provider was provided,
 ///
-/// * `NeverReached`: Indicates this branch should never be reached. A serious
-///     bug has occurred.
-///
-/// * `DateTime`: Indicates parsing error of ISO date-time strings.
+/// * `NeverReached`: Indicates the program should never reach this matching
+///   branch. A serious flaw with using the library incorrectly.
 #[derive(Debug, Clone)]
 #[non_exhaustive]
 pub enum FormatterError {
     Localiser(Box<LocaliserError>),
     Tree(TreeError),
+    Provider(DataError),
     Locale(IcuParserError),
-    Calendar(CalendarError),
-    ParseInt(ParseIntError),
-    Decimal(DecimalError),
+    Decimal(LimitError),
     DateTime(DateTimeError),
-    PluralRules(PluralError),
-    FixedDecimal(FixedDecimalError),
+    Duration(DurationFormatterOptionsError),
     Command(CommandError),
     NoGrammar,
     InvalidRoot,
@@ -811,15 +819,18 @@ pub enum FormatterError {
     RetrieveNodeToken(NodeType),
     LastChild(NodeType),
     InvalidNode(NodeType),
-    PatternNamed(String),
-    PatternPart(String, usize),
+    FragmentNamed(String),
+    MessageFragment(String, usize),
     InvalidOptionValue(String, String, String),
     InvalidKeyword(String, String),
     SelectorNamed(String, String, String),
     SelectorOther(String, String),
     NoChildren(NodeType),
     InvalidOption(String, String, String),
+    DuplicateOption(String, String, String),
+    InvalidOptionsCombination(String, String, String),
     InvalidSelector(String, String, String),
+    DuplicateSelector(String, String, String),
     NumberSignString(usize),
     SelectorsIndex(usize),
     SelectorsIndexNamed(String, usize),
@@ -828,7 +839,6 @@ pub enum FormatterError {
     NamedStringIdentifier(String),
     NoIcuProvider,
     NeverReached,
-    IsoDateTime(IsoDateTimeError),
 }
 
 impl LocalisationErrorTrait for FormatterError {}
@@ -837,7 +847,7 @@ impl LocalisationTrait for FormatterError {
     fn localisation_data(&self) -> LocalisationData {
         let type_string = PlaceholderValue::String("FormatterError".to_string());
         match self {
-            FormatterError::Localiser(ref error) => {
+            FormatterError::Localiser(error) => {
                 // Currently no localisation is available for this error type: ParserError.
                 let mut values = HashMap::<String, PlaceholderValue>::new();
                 values.insert("type".to_string(), type_string);
@@ -855,7 +865,7 @@ impl LocalisationTrait for FormatterError {
                     values: Some(values),
                 }
             }
-            FormatterError::Tree(ref error) => {
+            FormatterError::Tree(error) => {
                 // Currently no localisation is available for this error type: ParserError.
                 let mut values = HashMap::<String, PlaceholderValue>::new();
                 values.insert("type".to_string(), type_string);
@@ -873,7 +883,25 @@ impl LocalisationTrait for FormatterError {
                     values: Some(values),
                 }
             }
-            FormatterError::Locale(ref error) => {
+            FormatterError::Provider(error) => {
+                // Currently no localisation is available for this error type: ParserError.
+                let mut values = HashMap::<String, PlaceholderValue>::new();
+                values.insert("type".to_string(), type_string);
+                values.insert(
+                    "variant".to_string(),
+                    PlaceholderValue::String("Provider".to_string()),
+                );
+                values.insert(
+                    "error".to_string(),
+                    PlaceholderValue::String(error.to_string()),
+                );
+                LocalisationData {
+                    collection: "i18n_localiser".to_string(),
+                    identifier: "error_format_enum_embedded".to_string(),
+                    values: Some(values),
+                }
+            }
+            FormatterError::Locale(error) => {
                 // Currently no localisation is available for this error type: ParserError.
                 let mut values = HashMap::<String, PlaceholderValue>::new();
                 values.insert("type".to_string(), type_string);
@@ -891,44 +919,8 @@ impl LocalisationTrait for FormatterError {
                     values: Some(values),
                 }
             }
-            FormatterError::Calendar(ref error) => {
-                // Currently no localisation is available for this error type: CalendarError.
-                let mut values = HashMap::<String, PlaceholderValue>::new();
-                values.insert("type".to_string(), type_string);
-                values.insert(
-                    "variant".to_string(),
-                    PlaceholderValue::String("Calendar".to_string()),
-                );
-                values.insert(
-                    "error".to_string(),
-                    PlaceholderValue::String(error.to_string()),
-                );
-                LocalisationData {
-                    collection: "i18n_localiser".to_string(),
-                    identifier: "error_format_enum_embedded".to_string(),
-                    values: Some(values),
-                }
-            }
-            FormatterError::ParseInt(ref error) => {
-                // Currently no localisation is available for this error type: ParseIntError.
-                let mut values = HashMap::<String, PlaceholderValue>::new();
-                values.insert("type".to_string(), type_string);
-                values.insert(
-                    "variant".to_string(),
-                    PlaceholderValue::String("ParseInt".to_string()),
-                );
-                values.insert(
-                    "error".to_string(),
-                    PlaceholderValue::String(error.to_string()),
-                );
-                LocalisationData {
-                    collection: "i18n_localiser".to_string(),
-                    identifier: "error_format_enum_embedded".to_string(),
-                    values: Some(values),
-                }
-            }
-            FormatterError::Decimal(ref error) => {
-                // Currently no localisation is available for this error type: DecimalError.
+            FormatterError::Decimal(error) => {
+                // Currently no localisation is available for this error type: DateTimeError.
                 let mut values = HashMap::<String, PlaceholderValue>::new();
                 values.insert("type".to_string(), type_string);
                 values.insert(
@@ -945,7 +937,7 @@ impl LocalisationTrait for FormatterError {
                     values: Some(values),
                 }
             }
-            FormatterError::DateTime(ref error) => {
+            FormatterError::DateTime(error) => {
                 // Currently no localisation is available for this error type: DateTimeError.
                 let mut values = HashMap::<String, PlaceholderValue>::new();
                 values.insert("type".to_string(), type_string);
@@ -963,32 +955,14 @@ impl LocalisationTrait for FormatterError {
                     values: Some(values),
                 }
             }
-            FormatterError::PluralRules(ref error) => {
-                // Currently no localisation is available for this error type: PluralsError.
-                let mut values = HashMap::<String, PlaceholderValue>::new();
-                values.insert("type".to_string(), type_string);
-                values.insert(
-                    "variant".to_string(),
-                    PlaceholderValue::String("PluralRules".to_string()),
-                );
-                values.insert(
-                    "error".to_string(),
-                    PlaceholderValue::String(error.to_string()),
-                );
-                LocalisationData {
-                    collection: "i18n_localiser".to_string(),
-                    identifier: "error_format_enum_embedded".to_string(),
-                    values: Some(values),
-                }
-            }
-            FormatterError::FixedDecimal(ref error) => {
+            FormatterError::Duration(error) => {
                 // Currently no localisation is available for this error type:
-                // FixedDecimalError.
+                // ValidatedDurationFormatterOptions.
                 let mut values = HashMap::<String, PlaceholderValue>::new();
                 values.insert("type".to_string(), type_string);
                 values.insert(
                     "variant".to_string(),
-                    PlaceholderValue::String("FixedDecimal".to_string()),
+                    PlaceholderValue::String("Duration".to_string()),
                 );
                 values.insert(
                     "error".to_string(),
@@ -1000,7 +974,7 @@ impl LocalisationTrait for FormatterError {
                     values: Some(values),
                 }
             }
-            FormatterError::Command(ref error) => {
+            FormatterError::Command(error) => {
                 let mut values = HashMap::<String, PlaceholderValue>::new();
                 values.insert("type".to_string(), type_string);
                 values.insert(
@@ -1250,7 +1224,7 @@ impl LocalisationTrait for FormatterError {
                     values: Some(values),
                 }
             }
-            FormatterError::PatternNamed(identifier) => {
+            FormatterError::FragmentNamed(identifier) => {
                 let mut message_values = HashMap::<String, PlaceholderValue>::new();
                 message_values.insert(
                     "identifier".to_string(),
@@ -1258,14 +1232,14 @@ impl LocalisationTrait for FormatterError {
                 );
                 let message = LocalisationData {
                     collection: "i18n_localiser".to_string(),
-                    identifier: "pattern_named".to_string(),
+                    identifier: "fragment_named".to_string(),
                     values: Some(message_values),
                 };
                 let mut values = HashMap::<String, PlaceholderValue>::new();
                 values.insert("type".to_string(), type_string);
                 values.insert(
                     "variant".to_string(),
-                    PlaceholderValue::String("PatternNamed".to_string()),
+                    PlaceholderValue::String("FragmentNamed".to_string()),
                 );
                 values.insert(
                     "message".to_string(),
@@ -1277,7 +1251,7 @@ impl LocalisationTrait for FormatterError {
                     values: Some(values),
                 }
             }
-            FormatterError::PatternPart(identifier, index) => {
+            FormatterError::MessageFragment(identifier, index) => {
                 let mut message_values = HashMap::<String, PlaceholderValue>::new();
                 message_values.insert(
                     "identifier".to_string(),
@@ -1289,14 +1263,14 @@ impl LocalisationTrait for FormatterError {
                 );
                 let message = LocalisationData {
                     collection: "i18n_localiser".to_string(),
-                    identifier: "pattern_part".to_string(),
+                    identifier: "message_fragment".to_string(),
                     values: Some(message_values),
                 };
                 let mut values = HashMap::<String, PlaceholderValue>::new();
                 values.insert("type".to_string(), type_string);
                 values.insert(
                     "variant".to_string(),
-                    PlaceholderValue::String("PatternPart".to_string()),
+                    PlaceholderValue::String("MessageFragment".to_string()),
                 );
                 values.insert(
                     "message".to_string(),
@@ -1502,11 +1476,81 @@ impl LocalisationTrait for FormatterError {
                     values: Some(values),
                 }
             }
-            FormatterError::InvalidSelector(option, keyword, placeholder) => {
+            FormatterError::InvalidOptionsCombination(builder, keyword, placeholder) => {
+                let mut message_values = HashMap::<String, PlaceholderValue>::new();
+                message_values.insert(
+                    "builder".to_string(),
+                    PlaceholderValue::String(builder.to_string()),
+                );
+                message_values.insert(
+                    "keyword".to_string(),
+                    PlaceholderValue::String(keyword.to_string()),
+                );
+                message_values.insert(
+                    "placeholder".to_string(),
+                    PlaceholderValue::String(placeholder.to_string()),
+                );
+                let message = LocalisationData {
+                    collection: "i18n_localiser".to_string(),
+                    identifier: "invalid_option".to_string(),
+                    values: Some(message_values),
+                };
+                let mut values = HashMap::<String, PlaceholderValue>::new();
+                values.insert("type".to_string(), type_string);
+                values.insert(
+                    "variant".to_string(),
+                    PlaceholderValue::String("InvalidOptionsCombination".to_string()),
+                );
+                values.insert(
+                    "message".to_string(),
+                    PlaceholderValue::LocalisationData(message),
+                );
+                LocalisationData {
+                    collection: "i18n_localiser".to_string(),
+                    identifier: "error_format_enum".to_string(),
+                    values: Some(values),
+                }
+            }
+            FormatterError::DuplicateOption(option, keyword, placeholder) => {
                 let mut message_values = HashMap::<String, PlaceholderValue>::new();
                 message_values.insert(
                     "option".to_string(),
                     PlaceholderValue::String(option.to_string()),
+                );
+                message_values.insert(
+                    "keyword".to_string(),
+                    PlaceholderValue::String(keyword.to_string()),
+                );
+                message_values.insert(
+                    "placeholder".to_string(),
+                    PlaceholderValue::String(placeholder.to_string()),
+                );
+                let message = LocalisationData {
+                    collection: "i18n_localiser".to_string(),
+                    identifier: "duplicate_option".to_string(),
+                    values: Some(message_values),
+                };
+                let mut values = HashMap::<String, PlaceholderValue>::new();
+                values.insert("type".to_string(), type_string);
+                values.insert(
+                    "variant".to_string(),
+                    PlaceholderValue::String("DuplicateOption".to_string()),
+                );
+                values.insert(
+                    "message".to_string(),
+                    PlaceholderValue::LocalisationData(message),
+                );
+                LocalisationData {
+                    collection: "i18n_localiser".to_string(),
+                    identifier: "error_format_enum".to_string(),
+                    values: Some(values),
+                }
+            }
+            FormatterError::InvalidSelector(selector, keyword, placeholder) => {
+                let mut message_values = HashMap::<String, PlaceholderValue>::new();
+                message_values.insert(
+                    "selector".to_string(),
+                    PlaceholderValue::String(selector.to_string()),
                 );
                 message_values.insert(
                     "keyword".to_string(),
@@ -1526,6 +1570,41 @@ impl LocalisationTrait for FormatterError {
                 values.insert(
                     "variant".to_string(),
                     PlaceholderValue::String("InvalidSelector".to_string()),
+                );
+                values.insert(
+                    "message".to_string(),
+                    PlaceholderValue::LocalisationData(message),
+                );
+                LocalisationData {
+                    collection: "i18n_localiser".to_string(),
+                    identifier: "error_format_enum".to_string(),
+                    values: Some(values),
+                }
+            }
+            FormatterError::DuplicateSelector(selector, keyword, placeholder) => {
+                let mut message_values = HashMap::<String, PlaceholderValue>::new();
+                message_values.insert(
+                    "selector".to_string(),
+                    PlaceholderValue::String(selector.to_string()),
+                );
+                message_values.insert(
+                    "keyword".to_string(),
+                    PlaceholderValue::String(keyword.to_string()),
+                );
+                message_values.insert(
+                    "placeholder".to_string(),
+                    PlaceholderValue::String(placeholder.to_string()),
+                );
+                let message = LocalisationData {
+                    collection: "i18n_localiser".to_string(),
+                    identifier: "duplicate_selector".to_string(),
+                    values: Some(message_values),
+                };
+                let mut values = HashMap::<String, PlaceholderValue>::new();
+                values.insert("type".to_string(), type_string);
+                values.insert(
+                    "variant".to_string(),
+                    PlaceholderValue::String("DuplicateSelector".to_string()),
                 );
                 values.insert(
                     "message".to_string(),
@@ -1751,24 +1830,6 @@ impl LocalisationTrait for FormatterError {
                     values: Some(values),
                 }
             }
-            FormatterError::IsoDateTime(ref error) => {
-                // Currently no localisation is available for this error type: DateTimeError.
-                let mut values = HashMap::<String, PlaceholderValue>::new();
-                values.insert("type".to_string(), type_string);
-                values.insert(
-                    "variant".to_string(),
-                    PlaceholderValue::String("IsoDateTime".to_string()),
-                );
-                values.insert(
-                    "error".to_string(),
-                    PlaceholderValue::String(error.to_string()),
-                );
-                LocalisationData {
-                    collection: "i18n_localiser".to_string(),
-                    identifier: "error_format_enum_embedded".to_string(),
-                    values: Some(values),
-                }
-            }
         }
     }
 }
@@ -1776,44 +1837,38 @@ impl LocalisationTrait for FormatterError {
 impl Display for FormatterError {
     fn fmt(&self, formatter: &mut Formatter) -> Result {
         match self {
-            FormatterError::Localiser(ref error) => {
+            FormatterError::Localiser(error) => {
                 write!(formatter, "FormatterError::Localiser: [{}].", error)
             }
-            FormatterError::Tree(ref error) => {
+            FormatterError::Tree(error) => {
                 write!(formatter, "FormatterError::Tree: [{}].", error)
             }
-            FormatterError::Locale(ref error) => {
+            FormatterError::Provider(error) => {
+                write!(formatter, "FormatterError::Provider: [{}].", error)
+            }
+            FormatterError::Locale(error) => {
                 write!(formatter, "FormatterError::Locale: [{}].", error)
             }
-            FormatterError::Calendar(ref error) => {
-                write!(formatter, "FormatterError::Calendar: [{}].", error)
-            }
-            FormatterError::ParseInt(ref error) => {
-                write!(formatter, "FormatterError::ParseInt: [{}].", error)
-            }
-            FormatterError::Decimal(ref error) => {
+            FormatterError::Decimal(error) => {
                 write!(formatter, "FormatterError::Decimal: [{}].", error)
             }
-            FormatterError::DateTime(ref error) => {
+            FormatterError::DateTime(error) => {
                 write!(formatter, "FormatterError::DateTime: [{}].", error)
             }
-            FormatterError::PluralRules(ref error) => {
-                write!(formatter, "FormatterError::PluralRules: [{}].", error)
+            FormatterError::Duration(error) => {
+                write!(formatter, "FormatterError::Duration: [{}].", error)
             }
-            FormatterError::FixedDecimal(ref error) => {
-                write!(formatter, "FormatterError::FixedDecimal: [{}].", error)
-            }
-            FormatterError::Command(ref error) => {
+            FormatterError::Command(error) => {
                 write!(formatter, "FormatterError::Command: [{}].", error)
             }
-            FormatterError::InvalidRoot => write!(
-                formatter,
-                "FormatterError::InvalidRoot: The tree root must be a ‘Root’ node."
-            ),
             FormatterError::NoGrammar => write!(
                 formatter,
                 "FormatterError::NoGrammar: No grammar syntax characters was found in the provided \
                 localisation string."
+            ),
+            FormatterError::InvalidRoot => write!(
+                formatter,
+                "FormatterError::InvalidRoot: The tree root must be a ‘Root’ node."
             ),
             FormatterError::RetrieveChildren(node_type) => write!(
                 formatter,
@@ -1852,16 +1907,16 @@ impl Display for FormatterError {
                 "FormatterError::InvalidNode: Invalid child node found in the ‘{}’ node.",
                 node_type
             ),
-            FormatterError::PatternNamed(identifier) => write!(
+            FormatterError::FragmentNamed(identifier) => write!(
                 formatter,
-                "FormatterError::PatternNamed: Failed to retrieve the pattern for the named string \
-                ‘{}’.",
+                "FormatterError::FragmentNamed: Failed to retrieve the fragment for the named \
+                string ‘{}’.",
                 identifier
             ),
-            FormatterError::PatternPart(identifier, index) => write!(
+            FormatterError::MessageFragment(identifier, index) => write!(
                 formatter,
-                "FormatterError::PatternPart: Failed to retrieve the part ‘{}’ of the pattern \
-                for the named string ‘{}’.",
+                "FormatterError::MessageFragment: Failed to retrieve the fragment ‘{}’ of the \
+                message for the named string ‘{}’.",
                 identifier, index
             ),
             FormatterError::InvalidOptionValue(value, option, keyword) => write!(
@@ -1898,11 +1953,30 @@ impl Display for FormatterError {
                 placeholder ‘{}’.",
                 option, keyword, placeholder
             ),
-            FormatterError::InvalidSelector(option, keyword, placeholder) => write!(
+            FormatterError::InvalidOptionsCombination(builder, keyword, placeholder) => write!(
+                formatter,
+                "FormatterError::InvalidOptionsCombination: The provided options combination is \
+                invalid for the keyword ‘{}’ of the placeholder ‘{}’. The combination error is \
+                ‘{}’.",
+                keyword, placeholder, builder
+            ),
+            FormatterError::DuplicateOption(option, keyword, placeholder) => write!(
+                formatter,
+                "FormatterError::DuplicateOption: Duplicate option ‘{}’ found for the keyword ‘{}’ \
+                of the placeholder ‘{}’.",
+                option, keyword, placeholder
+            ),
+            FormatterError::InvalidSelector(selector, keyword, placeholder) => write!(
                 formatter,
                 "FormatterError::InvalidSelector: Invalid selector ‘{}’ for the keyword ‘{}’ \
                 of the placeholder ‘{}’.",
-                option, keyword, placeholder
+                selector, keyword, placeholder
+            ),
+            FormatterError::DuplicateSelector(selector, keyword, placeholder) => write!(
+                formatter,
+                "FormatterError::DuplicateSelector: Duplicate selector ‘{}’ found for the keyword \
+                ‘{}’ of the placeholder ‘{}’.",
+                selector, keyword, placeholder
             ),
             FormatterError::NumberSignString(index) => write!(
                 formatter,
@@ -1950,9 +2024,6 @@ impl Display for FormatterError {
                 "FormatterError::NeverReached: Build error: Should never have reached this match \
                 branch."
             ),
-            FormatterError::IsoDateTime(ref error) => {
-                write!(formatter, "FormatterError::IsoDateTime: [{}].", error)
-            }
         }
     }
 }
@@ -1965,26 +2036,20 @@ impl From<LocaliserError> for FormatterError {
     }
 }
 
+impl From<DataError> for FormatterError {
+    fn from(error: DataError) -> FormatterError {
+        FormatterError::Provider(error)
+    }
+}
+
 impl From<IcuParserError> for FormatterError {
     fn from(error: IcuParserError) -> FormatterError {
         FormatterError::Locale(error)
     }
 }
 
-impl From<CalendarError> for FormatterError {
-    fn from(error: CalendarError) -> FormatterError {
-        FormatterError::Calendar(error)
-    }
-}
-
-impl From<ParseIntError> for FormatterError {
-    fn from(error: ParseIntError) -> FormatterError {
-        FormatterError::ParseInt(error)
-    }
-}
-
-impl From<DecimalError> for FormatterError {
-    fn from(error: DecimalError) -> FormatterError {
+impl From<LimitError> for FormatterError {
+    fn from(error: LimitError) -> FormatterError {
         FormatterError::Decimal(error)
     }
 }
@@ -1995,15 +2060,9 @@ impl From<DateTimeError> for FormatterError {
     }
 }
 
-impl From<PluralError> for FormatterError {
-    fn from(error: PluralError) -> FormatterError {
-        FormatterError::PluralRules(error)
-    }
-}
-
-impl From<FixedDecimalError> for FormatterError {
-    fn from(error: FixedDecimalError) -> FormatterError {
-        FormatterError::FixedDecimal(error)
+impl From<DurationFormatterOptionsError> for FormatterError {
+    fn from(error: DurationFormatterOptionsError) -> FormatterError {
+        FormatterError::Duration(error)
     }
 }
 
@@ -2016,11 +2075,5 @@ impl From<CommandError> for FormatterError {
 impl From<TreeError> for FormatterError {
     fn from(error: TreeError) -> FormatterError {
         FormatterError::Tree(error)
-    }
-}
-
-impl From<IsoDateTimeError> for FormatterError {
-    fn from(error: IsoDateTimeError) -> FormatterError {
-        FormatterError::IsoDateTime(error)
     }
 }

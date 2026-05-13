@@ -6,19 +6,7 @@
 use i18n_utility::{LocalisationData, LocalisationErrorTrait, LocalisationTrait, PlaceholderValue};
 
 #[cfg(feature = "buffer")]
-use icu_properties::PropertiesError;
-
-#[cfg(feature = "buffer")]
-use icu_segmenter::SegmenterError;
-
-#[cfg(feature = "buffer")]
 use icu_provider::DataError;
-
-#[cfg(doc)]
-use icu_properties::PropertiesError;
-
-#[cfg(doc)]
-use icu_segmenter::SegmenterError;
 
 #[cfg(doc)]
 use icu_provider::DataError;
@@ -31,12 +19,6 @@ use std::{
 
 /// The `IcuError` type consists of the follow:
 ///
-/// * `Properties`: Requires `buffer` feature. Wraps the ICU4X
-///     [`PropertiesError`],
-///
-/// * `Segmenter`: Requires `buffer` feature. Wraps the ICU4X
-///     [`SegmenterError`],
-///
 /// * `Data`: Requires `buffer` feature. Wraps the ICU4X [`DataError`],
 ///
 /// * `Grapheme`: Indicates no ICU4X provider for `GraphemeClusterSegmenter`,
@@ -47,12 +29,6 @@ use std::{
 #[derive(Debug, Clone)]
 #[non_exhaustive]
 pub enum IcuError {
-    #[cfg(feature = "buffer")]
-    Properties(PropertiesError),
-
-    #[cfg(feature = "buffer")]
-    Segmenter(SegmenterError),
-
     #[cfg(feature = "buffer")]
     Data(DataError),
 
@@ -68,47 +44,7 @@ impl LocalisationTrait for IcuError {
         let type_string = PlaceholderValue::String("IcuError".to_string());
         match self {
             #[cfg(feature = "buffer")]
-            IcuError::Properties(ref error) => {
-                // Currently no localisation is available for this error type: PropertiesError.
-                let mut values = HashMap::<String, PlaceholderValue>::new();
-                values.insert("type".to_string(), type_string);
-                values.insert(
-                    "variant".to_string(),
-                    PlaceholderValue::String("Properties".to_string()),
-                );
-                values.insert(
-                    "error".to_string(),
-                    PlaceholderValue::String(error.to_string()),
-                );
-                LocalisationData {
-                    collection: "i18n_localiser".to_string(),
-                    identifier: "error_format_enum_embedded".to_string(),
-                    values: Some(values),
-                }
-            }
-
-            #[cfg(feature = "buffer")]
-            IcuError::Segmenter(ref error) => {
-                // Currently no localisation is available for this error type: SegmenterError.
-                let mut values = HashMap::<String, PlaceholderValue>::new();
-                values.insert("type".to_string(), type_string);
-                values.insert(
-                    "variant".to_string(),
-                    PlaceholderValue::String("Segmenter".to_string()),
-                );
-                values.insert(
-                    "error".to_string(),
-                    PlaceholderValue::String(error.to_string()),
-                );
-                LocalisationData {
-                    collection: "i18n_localiser".to_string(),
-                    identifier: "error_format_enum_embedded".to_string(),
-                    values: Some(values),
-                }
-            }
-
-            #[cfg(feature = "buffer")]
-            IcuError::Data(ref error) => {
+            IcuError::Data(error) => {
                 // Currently no localisation is available for this error type: DataError.
                 let mut values = HashMap::<String, PlaceholderValue>::new();
                 values.insert("type".to_string(), type_string);
@@ -201,17 +137,7 @@ impl Display for IcuError {
     fn fmt(&self, formatter: &mut Formatter) -> Result {
         match self {
             #[cfg(feature = "buffer")]
-            IcuError::Properties(ref error) => {
-                write!(formatter, "IcuError::Properties: [{}].", error.to_string())
-            }
-
-            #[cfg(feature = "buffer")]
-            IcuError::Segmenter(ref error) => {
-                write!(formatter, "IcuError::Segmenter: [{}].", error.to_string())
-            }
-
-            #[cfg(feature = "buffer")]
-            IcuError::Data(ref error) => {
+            IcuError::Data(error) => {
                 write!(formatter, "IcuError::Data: [{}].", error.to_string())
             }
 
@@ -233,20 +159,6 @@ impl Display for IcuError {
 
 // Source is embedded in the enum value.
 impl Error for IcuError {}
-
-#[cfg(feature = "buffer")]
-impl From<PropertiesError> for IcuError {
-    fn from(error: PropertiesError) -> IcuError {
-        IcuError::Properties(error)
-    }
-}
-
-#[cfg(feature = "buffer")]
-impl From<SegmenterError> for IcuError {
-    fn from(error: SegmenterError) -> IcuError {
-        IcuError::Segmenter(error)
-    }
-}
 
 #[cfg(feature = "buffer")]
 impl From<DataError> for IcuError {

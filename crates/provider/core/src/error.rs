@@ -5,7 +5,8 @@
 
 use core::fmt::{Display, Formatter, Result};
 use i18n_utility::{
-    LocalisationData, LocalisationErrorTrait, LocalisationTrait, PlaceholderValue, RegistryError,
+    LanguageTagRegistryError, LocalisationData, LocalisationErrorTrait, LocalisationTrait,
+    PlaceholderValue,
 };
 use std::{
     collections::HashMap,
@@ -23,25 +24,26 @@ pub trait ProviderErrorTrait: LocalisationTrait + Error + Display {}
 
 /// Contains the possible errors that may occur within the provider.
 ///
-/// The `ProviderError` type consists of the follow:
+/// The `ProviderError` type consists of the following:
 ///
-/// * `CollectionNotFound`: Indicates requested collection is not found,
+/// * `CollectionNotFound`: Indicates the requested collection is missing,
 ///
-/// * `LanguageTagRegistry`: Wraps the language tag registry [`RegistryError`],
+/// * `LanguageTagRegistry`: Wraps the language tag registry
+///   [`LanguageTagRegistryError`],
 ///
-/// * `DefaultLanguage`: Expected default language was not found,
+/// * `DefaultLanguage`: The expected default language is missing,
 ///
-/// * `InvalidDefaultLanguage`: Default language is not in collection's language
-///     list,
+/// * `InvalidDefaultLanguage`: Default language is not in the collection's
+///   language list,
 ///
-/// * `DefaultLanguageCount`: No strings for collection's default language,
+/// * `DefaultLanguageCount`: No strings for the collection's default language,
 ///
-/// * `Custom`: Holds provider specific errors such as IO, Sqlite, etc.
+/// * `Custom`: Holds the provider-specific errors such as IO, SQLite, etc.
 #[derive(Debug, Clone)]
 #[non_exhaustive]
 pub enum ProviderError {
     CollectionNotFound(String), // collection
-    LanguageTagRegistry(RegistryError),
+    LanguageTagRegistry(LanguageTagRegistryError),
     DefaultLanguage(String),              // collection
     InvalidDefaultLanguage(String),       // collection
     DefaultLanguageCount(String, String), // collection, language
@@ -54,7 +56,7 @@ impl LocalisationTrait for ProviderError {
     fn localisation_data(&self) -> LocalisationData {
         let type_string = PlaceholderValue::String("ProviderError".to_string());
         match self {
-            ProviderError::CollectionNotFound(ref collection) => {
+            ProviderError::CollectionNotFound(collection) => {
                 let mut message_values = HashMap::<String, PlaceholderValue>::new();
                 message_values.insert(
                     "collection".to_string(),
@@ -81,7 +83,7 @@ impl LocalisationTrait for ProviderError {
                     values: Some(values),
                 }
             }
-            ProviderError::LanguageTagRegistry(ref error) => {
+            ProviderError::LanguageTagRegistry(error) => {
                 let mut values = HashMap::<String, PlaceholderValue>::new();
                 values.insert("type".to_string(), type_string);
                 values.insert(
@@ -98,7 +100,7 @@ impl LocalisationTrait for ProviderError {
                     values: Some(values),
                 }
             }
-            ProviderError::DefaultLanguage(ref collection) => {
+            ProviderError::DefaultLanguage(collection) => {
                 let mut message_values = HashMap::<String, PlaceholderValue>::new();
                 message_values.insert(
                     "collection".to_string(),
@@ -125,7 +127,7 @@ impl LocalisationTrait for ProviderError {
                     values: Some(values),
                 }
             }
-            ProviderError::InvalidDefaultLanguage(ref collection) => {
+            ProviderError::InvalidDefaultLanguage(collection) => {
                 let mut message_values = HashMap::<String, PlaceholderValue>::new();
                 message_values.insert(
                     "collection".to_string(),
@@ -152,7 +154,7 @@ impl LocalisationTrait for ProviderError {
                     values: Some(values),
                 }
             }
-            ProviderError::DefaultLanguageCount(ref collection, ref language) => {
+            ProviderError::DefaultLanguageCount(collection, language) => {
                 let mut message_values = HashMap::<String, PlaceholderValue>::new();
                 message_values.insert(
                     "collection".to_string(),
@@ -183,7 +185,7 @@ impl LocalisationTrait for ProviderError {
                     values: Some(values),
                 }
             }
-            ProviderError::Custom(ref error) => {
+            ProviderError::Custom(error) => {
                 let mut values = HashMap::<String, PlaceholderValue>::new();
                 values.insert("type".to_string(), type_string);
                 values.insert(
@@ -207,40 +209,43 @@ impl LocalisationTrait for ProviderError {
 impl Display for ProviderError {
     fn fmt(&self, formatter: &mut Formatter) -> Result {
         match self {
-            ProviderError::CollectionNotFound( ref collection ) => write!(
-                formatter, "ProviderError::CollectionNotFound: The collection ‘{}’ could not found.", collection
+            ProviderError::CollectionNotFound(collection) => write!(
+                formatter,
+                "ProviderError::CollectionNotFound: The collection ‘{}’ could not found.",
+                collection
             ),
-            ProviderError::LanguageTagRegistry( ref error ) => write!(
-                formatter, "ProviderError::LanguageTagRegistry: [{}].", error
+            ProviderError::LanguageTagRegistry(error) => write!(
+                formatter,
+                "ProviderError::LanguageTagRegistry: [{}].",
+                error
             ),
-            ProviderError::DefaultLanguage( ref collection ) => write!(
+            ProviderError::DefaultLanguage(collection) => write!(
                 formatter,
                 "ProviderError::DefaultLanguage: The default language tag is missing for the collection ‘{}’.",
                 collection
             ),
-            ProviderError::InvalidDefaultLanguage( ref collection ) => write!(
+            ProviderError::InvalidDefaultLanguage(collection) => write!(
                 formatter,
                 "ProviderError::InvalidDefaultLanguage: The default language tag is invalid for the collection ‘{}’.",
                 collection
             ),
-            ProviderError::DefaultLanguageCount( ref collection, ref language ) => write!(
+            ProviderError::DefaultLanguageCount(collection, language) => write!(
                 formatter,
                 "ProviderError::DefaultLanguageCount: There are no localisation strings in the collection ‘{}’ for the \
                 default language tag ‘{}’.",
-                collection,
-                language
+                collection, language
             ),
-            ProviderError::Custom( ref error ) => write!(
-                formatter, "ProviderError::Custom: [{}].", error
-            ),
+            ProviderError::Custom(error) => {
+                write!(formatter, "ProviderError::Custom: [{}].", error)
+            }
         }
     }
 }
 
 impl Error for ProviderError {}
 
-impl From<RegistryError> for ProviderError {
-    fn from(error: RegistryError) -> ProviderError {
+impl From<LanguageTagRegistryError> for ProviderError {
+    fn from(error: LanguageTagRegistryError) -> ProviderError {
         ProviderError::LanguageTagRegistry(error)
     }
 }

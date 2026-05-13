@@ -10,16 +10,16 @@ use crate::SchemaError;
 #[cfg(feature = "log")]
 use log::{debug, error, trace};
 
-// These query statements are made available for localisation editors, ensuring
-// the query statements are correct for the specified schema version.
+// Making these query statements available to localisation editors, ensuring
+// they are correct for the specified schema version.
 //
 // Created these functions to avoid code duplicates of getting around a known
-// incorrect rust parsing error where preceding statements with attribute
-// "#[cfg(not(feature="sync"))]" inside `if` branch. The Github issues are
-// still open relating to this incorrect rust parsing error.
+// incorrect Rust parsing error where preceding statements with the attribute
+// "#[cfg(not(feature="sync"))]" inside the `if` branch. The GitHub issues
+// related to this incorrect Rust parsing error are still open.
 //
-// Some query statements does not require the schema version, as they are
-// generic in nature.
+// Some query statements do not require a schema version because they are
+// generic.
 
 // Database schema - These query statements are usually not cached.
 
@@ -34,6 +34,11 @@ pub fn query_create_database(schema_version: &str) -> Result<String, SchemaError
             NOT NULL, identifier TEXT UNIQUE NOT NULL, languageTag TEXT REFERENCES language \
             (tag) ON DELETE RESTRICT ON UPDATE NO ACTION NOT NULL, comment TEXT, added TEXT \
             NOT NULL) STRICT;
+            CREATE TABLE IF NOT EXISTS collectionData (rowID INTEGER PRIMARY KEY AUTOINCREMENT \
+            NOT NULL, collection TEXT NOT NULL ON DELETE \
+            RESTRICT ON UPDATE NO ACTION, languageTag TEXT NOT NULL \
+            ON DELETE RESTRICT ON UPDATE NO ACTION, count INTEGER NOT NULL, \
+            contributor TEXT NOT NULL, UNIQUE (collection)) STRICT;
             CREATE TABLE IF NOT EXISTS contributor (rowID INTEGER PRIMARY KEY AUTOINCREMENT \
             NOT NULL, collection TEXT NOT NULL REFERENCES collection (identifier) ON DELETE \
             RESTRICT ON UPDATE NO ACTION, languageTag TEXT NOT NULL REFERENCES language (tag) \
@@ -43,15 +48,15 @@ pub fn query_create_database(schema_version: &str) -> Result<String, SchemaError
             CREATE TABLE IF NOT EXISTS language (rowID INTEGER PRIMARY KEY AUTOINCREMENT NOT \
             NULL, tag TEXT UNIQUE NOT NULL, englishName TEXT, added TEXT NOT NULL) STRICT;
             CREATE TABLE IF NOT EXISTS languageData (rowID INTEGER PRIMARY KEY AUTOINCREMENT \
-            NOT NULL, collection TEXT NOT NULL REFERENCES collection (identifier) ON DELETE \
-            RESTRICT ON UPDATE NO ACTION, languageTag TEXT NOT NULL REFERENCES language (tag) \
+            NOT NULL, collection TEXT NOT NULL ON DELETE \
+            RESTRICT ON UPDATE NO ACTION, languageTag TEXT NOT NULL \
             ON DELETE RESTRICT ON UPDATE NO ACTION, count INTEGER NOT NULL, ratio REAL NOT \
-            NULL, UNIQUE (collection, languageTag)) STRICT;
+            NULL, contributor TEXT NOT NULL, UNIQUE (collection, languageTag)) STRICT;
             CREATE TABLE IF NOT EXISTS metadata (rowID INTEGER PRIMARY KEY AUTOINCREMENT NOT \
             NULL, collection TEXT NOT NULL REFERENCES collection (rowID) ON DELETE RESTRICT \
             ON UPDATE NO ACTION, key TEXT NOT NULL, value TEXT NOT NULL, comment TEXT, \
             verified TEXT, UNIQUE (collection, key)) STRICT;
-            CREATE TABLE IF NOT EXISTS pattern (rowID INTEGER PRIMARY KEY AUTOINCREMENT NOT \
+            CREATE TABLE IF NOT EXISTS message (rowID INTEGER PRIMARY KEY AUTOINCREMENT NOT \
             NULL, collection TEXT NOT NULL REFERENCES collection (identifier) ON DELETE \
             RESTRICT ON UPDATE NO ACTION, identifier TEXT NOT NULL, languageTag TEXT NOT NULL \
             REFERENCES language (tag) ON DELETE RESTRICT ON UPDATE NO ACTION, string TEXT NOT \
@@ -66,7 +71,7 @@ pub fn query_create_database(schema_version: &str) -> Result<String, SchemaError
 
 // Insert query statements (usually cached prepared statements).
 
-/// Inserts into the `collection` table.
+/// Inserts row into the `collection` table.
 pub fn query_insert_collection(schema_version: &str) -> Result<String, SchemaError> {
     match schema_version {
         "1.0" => Ok(
@@ -78,7 +83,7 @@ pub fn query_insert_collection(schema_version: &str) -> Result<String, SchemaErr
     }
 }
 
-/// Inserts into the `contributor` table.
+/// Inserts row into the `contributor` table.
 pub fn query_insert_contributor(schema_version: &str) -> Result<String, SchemaError> {
     match schema_version {
         "1.0" => Ok(
@@ -90,7 +95,7 @@ pub fn query_insert_contributor(schema_version: &str) -> Result<String, SchemaEr
     }
 }
 
-/// Inserts into the `language` table.
+/// Inserts row into the `language` table.
 pub fn query_insert_language(schema_version: &str) -> Result<String, SchemaError> {
     match schema_version {
         "1.0" => {
@@ -100,7 +105,7 @@ pub fn query_insert_language(schema_version: &str) -> Result<String, SchemaError
     }
 }
 
-/// Inserts into the `languageData` table.
+/// Inserts row into the `languageData` table.
 pub fn query_insert_language_data(schema_version: &str) -> Result<String, SchemaError> {
     match schema_version {
         "1.0" => Ok(
@@ -112,7 +117,7 @@ pub fn query_insert_language_data(schema_version: &str) -> Result<String, Schema
     }
 }
 
-/// Inserts into the `metadata` table.
+/// Inserts row into the `metadata` table.
 pub fn query_insert_metadata(schema_version: &str) -> Result<String, SchemaError> {
     match schema_version {
         "1.0" => Ok(
@@ -124,11 +129,11 @@ pub fn query_insert_metadata(schema_version: &str) -> Result<String, SchemaError
     }
 }
 
-/// Inserts into the `pattern` table.
-pub fn query_insert_pattern(schema_version: &str) -> Result<String, SchemaError> {
+/// Inserts row into the `message` table.
+pub fn query_insert_message(schema_version: &str) -> Result<String, SchemaError> {
     match schema_version {
         "1.0" => Ok(
-            "INSERT INTO pattern (collection, identifier, languageTag, string, \
+            "INSERT INTO message (collection, identifier, languageTag, string, \
             comment, verified) VALUES(?1, ?2, ?3, ?4, ?5, ?6)"
                 .to_string(),
         ),
@@ -197,11 +202,11 @@ pub fn query_update_metadata(schema_version: &str) -> Result<String, SchemaError
     }
 }
 
-/// Update row in the `pattern` table.
-pub fn query_update_pattern(schema_version: &str) -> Result<String, SchemaError> {
+/// Update row in the `message` table.
+pub fn query_update_message(schema_version: &str) -> Result<String, SchemaError> {
     match schema_version {
         "1.0" => Ok(
-            "UPDATE pattern SET collection = ?1, identifier = ?2, languageTag = ?3, \
+            "UPDATE message SET collection = ?1, identifier = ?2, languageTag = ?3, \
             string = ?4, comment = ?5, verified = ?6 WHERE rowID = ?7"
                 .to_string(),
         ),
@@ -247,6 +252,16 @@ pub fn query_select_entire_row_language_data(schema_version: &str) -> Result<Str
     }
 }
 
+/// Select entire rows of the table `collectionData` for specified collection.
+pub fn query_select_entire_row_collection_data(
+    schema_version: &str,
+) -> Result<String, SchemaError> {
+    match schema_version {
+        "1.0" => Ok("SELECT * FROM collectionData WHERE collection = ?1".to_string()),
+        &_ => Err(SchemaError::UnknownVersion(schema_version.to_string())),
+    }
+}
+
 /// Select entire rows of the table `metadata` for specified collection.
 pub fn query_select_entire_row_metadata(schema_version: &str) -> Result<String, SchemaError> {
     match schema_version {
@@ -255,10 +270,10 @@ pub fn query_select_entire_row_metadata(schema_version: &str) -> Result<String, 
     }
 }
 
-/// Select entire rows of the table `pattern` for specified collection and language tag.
-pub fn query_select_entire_row_pattern(schema_version: &str) -> Result<String, SchemaError> {
+/// Select entire rows of the table `message` for specified collection and language tag.
+pub fn query_select_entire_row_message(schema_version: &str) -> Result<String, SchemaError> {
     match schema_version {
-        "1.0" => Ok("SELECT * FROM pattern WHERE collection = ?1 AND languageTag = ?2".to_string()),
+        "1.0" => Ok("SELECT * FROM message WHERE collection = ?1 AND languageTag = ?2".to_string()),
         &_ => Err(SchemaError::UnknownVersion(schema_version.to_string())),
     }
 }

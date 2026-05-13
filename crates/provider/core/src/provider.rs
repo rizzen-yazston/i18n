@@ -3,8 +3,11 @@
 // For the terms of use, please see the file called `LICENSE-BSD-3-Clause` at
 // the top level of the `i18n_provider-rizzen-yazston` crate.
 
+#[cfg(doc)]
+use std::rc::Rc;
+
 use crate::ProviderError;
-use i18n_utility::LanguageTag; //{LanguageTag, TaggedString};
+use i18n_utility::LanguageTag;
 use std::collections::HashMap;
 
 #[cfg(not(feature = "sync"))]
@@ -14,76 +17,77 @@ use std::rc::Rc as RefCount;
 #[cfg(target_has_atomic = "ptr")]
 use std::sync::Arc as RefCount;
 
-/// A trait for retrieving language strings from a localisation data repository
-/// via a provider that implements the trait methods: `strings()` and
-/// `string()`. In addition, there are other trait methods for retrieving the
-/// default language for a collection, and supported languages for entire
-/// repository, collection and identifier respectively.
+/// A trait for retrieving localisation strings from a data repository via a
+/// provider that implements the trait methods: `message()`, `message()` and
+/// `message_exact_match()`. In addition, there are other trait methods for
+/// retrieving the default language for a collection and the supported languages
+/// for the entire data repository, the collection, and the identifier,
+/// respectively.
 ///
 /// The parameter `collection` is simply a collection of `identifier`s typically
-/// representing a dependant library (simply using the crate's name), though can
-/// also be application data grouped into collections. Within a data repository
-/// all `collection`s must be unique to avoid `identifier`s clashing from
-/// different collections.
+/// representing a dependent library (simply using the crate's name), though it
+/// can also be application data grouped into collections. Within a data
+/// repository,  all `collection`s must be unique to avoid `identifier`s
+/// clashing across different collections.
 ///
-/// The parameter `identifier` is an unique name given to a collection of
-/// localisation language strings, that expresses the same meaning across the
-/// supported languages.
+/// The parameter `identifier` is a unique name given to a localisation language
+/// message that expresses the same meaning across the supported languages.
 ///
 /// Both the `collection` and the `identifier` may consist of Unicode characters
 /// not having the properties of either Unicode's Pattern_Syntax or
 /// Pattern_White_Space ([UAX #31]).
 ///
 /// For an implementation example, see the
-/// `i18n_provider_sqlite3-rizzen-yazston` crate, which uses Sqlite3 for its
+/// `i18n_provider_sqlite3-rizzen-yazston` crate, which uses SSLite3 for its
 /// data store.
 ///
 /// [UAX #31]: https://www.unicode.org/reports/tr31/
 pub trait LocalisationProviderTrait {
-    /// Obtain a localisation string ([`TaggedString`]) from the data repository for
-    /// the provided parameters, though if an exact match is not found then search
-    /// using similar language tags, else [`None`] returned indicating no possible
-    /// match was found.
+    /// Obtain a localisation string ([`(String, RefCount<LanguageTag>)`]) from the
+    /// data repository for the provided parameters, though if not finding an exact
+    /// match, then search using similar language tags; else [`None`] is returned,
+    /// indicating the provider has no possible match.
     ///
-    /// If no string is found for the requested tag, the provider must remove the
-    /// right most subtag sequentially until either a match is found or there are no
-    /// more subtags remaining, at which the result is `None` (not found).
+    /// The provider must remove the rightmost subtag sequentially until finding a
+    /// string that matches the truncated language tag or no more subtags remain, at
+    /// which point the result is `None` (not found).
     ///
     /// If more than one string matches the requested tag, then only one string is
-    /// returned. This trait does not specify how the string is to be selected to be
-    /// returned, thus varied results may be experienced. Look at `strings()` method
-    /// to obtain all the strings, that matches the requested tag.
+    /// returned. This trait does not specify how the string is to be selected for
+    /// return, so that varied results may occur. Look at the `messages()` method
+    /// to obtain all the strings that match the requested tag.
     ///
     /// Return of [`ProviderError`] indicates there was an error in accessing the
     /// data repository.
-    fn string(
+    fn message(
         &self,
         collection: &str,
         identifier: &str,
         language_tag: &RefCount<LanguageTag>,
     ) -> Result<Option<(String, RefCount<LanguageTag>)>, ProviderError>;
 
-    /// Obtain a localisation string ([`TaggedString`]) only if there is an exact
+    /// Obtain a localisation string
+    /// `(`[`String`]`, `[`Rc`]`<`[`LanguageTag`]`>)` only if there is an exact
     /// match in the data repository for the provided parameters, else [`None`]
     /// returned indicating no match was found.
     ///
     /// Return of [`ProviderError`] indicates there was an error in accessing the
     /// data repository.
-    fn string_exact_match(
+    fn message_exact_match(
         &self,
         collection: &str,
         identifier: &str,
         language_tag: &RefCount<LanguageTag>,
     ) -> Result<Option<(String, RefCount<LanguageTag>)>, ProviderError>;
 
-    /// Similar to `string()`, except all the strings are returned for the matching
-    /// requested tag.
+    /// Similar to `message()`, except that the provider returns all the strings
+    /// matching the requested tag.
     ///
-    /// Empty [`Vec`] returned indicates no match was found.
+    /// An empty [`Vec`] returned indicates the provider has no match.
     ///
     /// Return of [`ProviderError`] indicates there was an error in accessing the
     /// data repository.
-    fn strings(
+    fn messages(
         &self,
         collection: &str,
         identifier: &str,
@@ -105,72 +109,87 @@ pub trait LocalisationProviderTrait {
     ///
     /// Return of [`ProviderError`] indicates there was an error in accessing the
     /// data repository.
-    fn collection_details(
-        &self,
-        collection: &str,
-    ) -> Result<RefCount<CollectionDetails>, ProviderError>;
+    fn collection_details(&self, collection: &str) -> Result<&CollectionDetails, ProviderError>;
 
     /// Obtain the information details [`RepositoryDetails`] of the provider's
     /// repository.
     ///
     /// Return of [`ProviderError`] indicates there was an error in accessing the
     /// data repository.
-    fn repository_details(&self) -> Result<RefCount<RepositoryDetails>, ProviderError>;
+    fn repository_details(&self) -> Result<&RepositoryDetails, ProviderError>;
+
+    /// Obtain the repository's primary language.
+    ///
+    /// Note: When calling this function `repository_language()` MUST NOT depend
+    /// on the repository details to be available.
+    ///
+    /// Note: [`RepositoryDetails::language`] MUST be the same language as
+    /// returned by this function `repository_language()`.
+    ///
+    /// Return of [`ProviderError`] indicates there was an error in accessing the
+    /// data repository.
+    fn repository_language(&self) -> Result<RefCount<LanguageTag>, ProviderError>;
+
+    /// Obtain a list of language tags found in the repository.
+    ///
+    /// Return of [`ProviderError`] indicates there was an error in accessing the
+    /// data repository.
+    fn languages(&self) -> Result<&Vec<RefCount<LanguageTag>>, ProviderError>;
 }
 
-/// Contains a list of available languages for an identifier of a collection in
-/// the provider's repository, where there exists a string for the language. The
-/// default language of the identifier is also provided.
+/// Contains a list of available languages for a collection identifier in the
+/// provider's repository, each represented by a message. Also provides the
+/// default language of the identifier.
 #[derive(Debug)]
 pub struct IdentifierDetails {
-    // The list of available languages for the identifier.
+    /// The list of available languages for the identifier.
     pub languages: Vec<RefCount<LanguageTag>>,
-    // The default language for the identifier.
-    pub default: RefCount<LanguageTag>,
+    /// The default language for the identifier.
+    pub language: RefCount<LanguageTag>,
 }
 
 /// Contains a list of available languages of a collection in the provider's
-/// repository. For each language: a string count, ratio against the default
-/// language, and contributors list is provided. The default language is
-/// indicated, and also total number of strings found for the collection.
+/// repository. For each language, the provider returns a message count, a ratio
+/// relative to the default language, and a contributors list. The default
+/// language is indicated, along with the total number of messages found for the
+/// collection.
 #[derive(Debug)]
 pub struct CollectionDetails {
-    // The list of available languages for the collection.
+    /// The list of available languages for the collection.
     pub languages: HashMap<RefCount<LanguageTag>, LanguageData>,
-    // The default language of the collection.
-    pub default: RefCount<LanguageTag>,
-    // The total number of strings for the collection.
+    /// The default language of the collection.
+    pub language: RefCount<LanguageTag>,
+    /// The total number of messages for the collection.
     pub total_strings: usize,
+    /// The unique list of all the contributors of the collection.
+    pub contributors: Vec<String>,
 }
 
 /// Data about an available language of a collection in the provider's
 /// repository.
 #[derive(Debug)]
 pub struct LanguageData {
-    // The number of strings for this language.
+    /// The number of messages for this language.
     pub count: usize,
-    // The ratio between this language and the default language of the collection.
+    /// The ratio between this language and the default language of the collection.
     pub ratio: f32,
-    // The list of contributors for this language.
+    /// The list of contributors for this language.
     pub contributors: Vec<String>,
 }
 
 /// Contains a list of available languages in the provider's repository. The
-/// default language is indicated, also total number of strings, and all the
-/// contributors for localisation.
-///
-/// Note: If there is no default language (default contains `None`), then the
-/// ratios of the languages will all be 0.0.
+/// default language is indicated, along with the total number of strings and
+/// all the contributors for localisation.
 #[derive(Debug)]
 pub struct RepositoryDetails {
-    // The unique list of all the collections' languages.
+    /// The unique list of all the collections' languages.
     pub languages: HashMap<RefCount<LanguageTag>, LanguageData>,
-    // The default language of repository, usually the application collection.
-    pub default: Option<RefCount<LanguageTag>>,
-    // The total number of localisation strings of all the collections.
+    /// The default language of repository, usually the application collection.
+    pub language: RefCount<LanguageTag>,
+    /// The total number of localisation messages of all the collections.
     pub total_strings: usize,
-    // The list of collections.
+    /// The list of collections.
     pub collections: Vec<String>,
-    // The unique list of all the contributors of all the collections.
+    /// The unique list of all the contributors of all the collections.
     pub contributors: Vec<String>,
 }

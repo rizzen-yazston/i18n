@@ -5,10 +5,13 @@
 
 //! Testing `Localiser`.
 
-use i18n_lexer::{DataProvider, IcuDataProvider};
-use i18n_localiser::{CommandRegistry, Localiser, LocaliserError};
+use i18n_lexer::IcuDataProvider;
+use i18n_localiser::{
+    CommandRegistry, Localiser, LocaliserError, LocaliserPreferences, script::DataProvider,
+};
 use i18n_provider_sqlite3::LocalisationProviderSqlite3;
 use i18n_utility::{LanguageTagRegistry, LocalisationData, PlaceholderValue};
+use icu_locale::LocaleExpander;
 use std::collections::HashMap;
 
 #[cfg(not(feature = "sync"))]
@@ -21,20 +24,26 @@ use std::sync::Arc as RefCount;
 use std::error::Error;
 
 #[test]
-fn format() -> Result<(), Box<dyn Error>> {
-    let icu_data_provider = RefCount::new(IcuDataProvider::try_new(DataProvider::Internal)?);
-    let language_tag_registry = RefCount::new(LanguageTagRegistry::new());
-    let lstring_provider =
-        LocalisationProviderSqlite3::try_new("./l10n/", &language_tag_registry, false)?;
+fn format_with_language() -> Result<(), Box<dyn Error>> {
+    let icu_data_provider = RefCount::new(IcuDataProvider::Internal);
+    let language_tag_registry = RefCount::new(LanguageTagRegistry::default());
+    let localisation_provider = Box::new(LocalisationProviderSqlite3::try_new(
+        "./l10n/",
+        &language_tag_registry,
+        false,
+    )?);
     let command_registry = RefCount::new(CommandRegistry::new());
+    let script_data_provider = RefCount::new(DataProvider::new());
+    let locale_expander = RefCount::new(LocaleExpander::new_extended());
+    let preferences = RefCount::new(LocaliserPreferences::default());
     let localiser = Localiser::try_new(
+        &RefCount::new(localisation_provider),
         &icu_data_provider,
         &language_tag_registry,
-        Box::new(lstring_provider),
         &command_registry,
-        true,
-        true,
-        "en-ZA",
+        &script_data_provider,
+        &locale_expander,
+        &preferences,
     )?;
     let mut values = HashMap::<String, PlaceholderValue>::new();
     values.insert(
@@ -53,7 +62,7 @@ fn format() -> Result<(), Box<dyn Error>> {
         "fallback".to_string(),
         PlaceholderValue::String("true".to_string()),
     );
-    let lstring = localiser.format(
+    let lstring = localiser.format_with_language(
         "i18n_localiser",
         "string_not_found",
         &values,
@@ -71,20 +80,26 @@ fn format() -> Result<(), Box<dyn Error>> {
 }
 
 #[test]
-fn format_with_defaults() -> Result<(), Box<dyn Error>> {
-    let icu_data_provider = RefCount::new(IcuDataProvider::try_new(DataProvider::Internal)?);
-    let language_tag_registry = RefCount::new(LanguageTagRegistry::new());
-    let lstring_provider =
-        LocalisationProviderSqlite3::try_new("./l10n/", &language_tag_registry, false)?;
+fn format() -> Result<(), Box<dyn Error>> {
+    let icu_data_provider = RefCount::new(IcuDataProvider::Internal);
+    let language_tag_registry = RefCount::new(LanguageTagRegistry::default());
+    let localisation_provider = Box::new(LocalisationProviderSqlite3::try_new(
+        "./l10n/",
+        &language_tag_registry,
+        false,
+    )?);
     let command_registry = RefCount::new(CommandRegistry::new());
+    let script_data_provider = RefCount::new(DataProvider::new());
+    let locale_expander = RefCount::new(LocaleExpander::new_extended());
+    let preferences = RefCount::new(LocaliserPreferences::default());
     let localiser = Localiser::try_new(
+        &RefCount::new(localisation_provider),
         &icu_data_provider,
         &language_tag_registry,
-        Box::new(lstring_provider),
         &command_registry,
-        true,
-        true,
-        "en-ZA",
+        &script_data_provider,
+        &locale_expander,
+        &preferences,
     )?;
     let mut values = HashMap::<String, PlaceholderValue>::new();
     values.insert(
@@ -95,7 +110,7 @@ fn format_with_defaults() -> Result<(), Box<dyn Error>> {
         "identifier".to_string(),
         PlaceholderValue::String("cache_entry".to_string()),
     );
-    let lstring = localiser.format_with_defaults("i18n_localiser", "cache_entry", &values)?;
+    let lstring = localiser.format("i18n_localiser", "cache_entry", &values)?;
     assert_eq!(
         lstring.0.as_str(),
         "Unable to get the string for the collection ‘i18n_localiser’ with the identifier \
@@ -106,22 +121,28 @@ fn format_with_defaults() -> Result<(), Box<dyn Error>> {
 }
 
 #[test]
-fn literal() -> Result<(), Box<dyn Error>> {
-    let icu_data_provider = RefCount::new(IcuDataProvider::try_new(DataProvider::Internal)?);
-    let language_tag_registry = RefCount::new(LanguageTagRegistry::new());
-    let lstring_provider =
-        LocalisationProviderSqlite3::try_new("./l10n/", &language_tag_registry, false)?;
+fn literal_with_language() -> Result<(), Box<dyn Error>> {
+    let icu_data_provider = RefCount::new(IcuDataProvider::Internal);
+    let language_tag_registry = RefCount::new(LanguageTagRegistry::default());
+    let localisation_provider = Box::new(LocalisationProviderSqlite3::try_new(
+        "./l10n/",
+        &language_tag_registry,
+        false,
+    )?);
     let command_registry = RefCount::new(CommandRegistry::new());
+    let script_data_provider = RefCount::new(DataProvider::new());
+    let locale_expander = RefCount::new(LocaleExpander::new_extended());
+    let preferences = RefCount::new(LocaliserPreferences::default());
     let localiser = Localiser::try_new(
+        &RefCount::new(localisation_provider),
         &icu_data_provider,
         &language_tag_registry,
-        Box::new(lstring_provider),
         &command_registry,
-        true,
-        true,
-        "en-ZA",
+        &script_data_provider,
+        &locale_expander,
+        &preferences,
     )?;
-    let lstring = localiser.literal(
+    let lstring = localiser.literal_with_language(
         "i18n_localiser",
         "cache_entry",
         &language_tag_registry.tag("en-ZA").unwrap(),
@@ -138,22 +159,28 @@ fn literal() -> Result<(), Box<dyn Error>> {
 }
 
 #[test]
-fn literal_with_defaults() -> Result<(), Box<dyn Error>> {
-    let icu_data_provider = RefCount::new(IcuDataProvider::try_new(DataProvider::Internal)?);
-    let language_tag_registry = RefCount::new(LanguageTagRegistry::new());
-    let lstring_provider =
-        LocalisationProviderSqlite3::try_new("./l10n/", &language_tag_registry, false)?;
+fn literal() -> Result<(), Box<dyn Error>> {
+    let icu_data_provider = RefCount::new(IcuDataProvider::Internal);
+    let language_tag_registry = RefCount::new(LanguageTagRegistry::default());
+    let localisation_provider = Box::new(LocalisationProviderSqlite3::try_new(
+        "./l10n/",
+        &language_tag_registry,
+        false,
+    )?);
     let command_registry = RefCount::new(CommandRegistry::new());
+    let script_data_provider = RefCount::new(DataProvider::new());
+    let locale_expander = RefCount::new(LocaleExpander::new_extended());
+    let preferences = RefCount::new(LocaliserPreferences::default());
     let localiser = Localiser::try_new(
+        &RefCount::new(localisation_provider),
         &icu_data_provider,
         &language_tag_registry,
-        Box::new(lstring_provider),
         &command_registry,
-        true,
-        true,
-        "en-ZA",
+        &script_data_provider,
+        &locale_expander,
+        &preferences,
     )?;
-    let lstring = localiser.literal_with_defaults("i18n_localiser", "cache_entry")?;
+    let lstring = localiser.literal("i18n_localiser", "cache_entry")?;
     assert_eq!(
         lstring.0.as_str(),
         "Unable to get the string for the collection ‘{collection}’ with the identifier \
@@ -164,20 +191,26 @@ fn literal_with_defaults() -> Result<(), Box<dyn Error>> {
 }
 
 #[test]
-fn format_localisation_data() -> Result<(), Box<dyn Error>> {
-    let icu_data_provider = RefCount::new(IcuDataProvider::try_new(DataProvider::Internal)?);
-    let language_tag_registry = RefCount::new(LanguageTagRegistry::new());
-    let lstring_provider =
-        LocalisationProviderSqlite3::try_new("./l10n/", &language_tag_registry, false)?;
+fn format_localisation_data_with_language() -> Result<(), Box<dyn Error>> {
+    let icu_data_provider = RefCount::new(IcuDataProvider::Internal);
+    let language_tag_registry = RefCount::new(LanguageTagRegistry::default());
+    let localisation_provider = Box::new(LocalisationProviderSqlite3::try_new(
+        "./l10n/",
+        &language_tag_registry,
+        false,
+    )?);
     let command_registry = RefCount::new(CommandRegistry::new());
+    let script_data_provider = RefCount::new(DataProvider::new());
+    let locale_expander = RefCount::new(LocaleExpander::new_extended());
+    let preferences = RefCount::new(LocaliserPreferences::default());
     let localiser = Localiser::try_new(
+        &RefCount::new(localisation_provider),
         &icu_data_provider,
         &language_tag_registry,
-        Box::new(lstring_provider),
         &command_registry,
-        true,
-        true,
-        "en-ZA",
+        &script_data_provider,
+        &locale_expander,
+        &preferences,
     )?;
     let language = language_tag_registry.tag("en-ZA").unwrap();
     let mut values = HashMap::<String, PlaceholderValue>::new();
@@ -202,7 +235,7 @@ fn format_localisation_data() -> Result<(), Box<dyn Error>> {
         identifier: "string_not_found".to_string(),
         values: Some(values),
     };
-    let lstring = localiser.format_localisation_data(&data, &language, None, None)?;
+    let lstring = localiser.format_localisation_data_with_language(&data, &language, None, None)?;
     assert_eq!(
         lstring.0.as_str(),
         "No string was found for the collection ‘i18n_localiser’ with identifier \
@@ -213,20 +246,26 @@ fn format_localisation_data() -> Result<(), Box<dyn Error>> {
 }
 
 #[test]
-fn format_localisation_data_with_defaults() -> Result<(), Box<dyn Error>> {
-    let icu_data_provider = RefCount::new(IcuDataProvider::try_new(DataProvider::Internal)?);
-    let language_tag_registry = RefCount::new(LanguageTagRegistry::new());
-    let lstring_provider =
-        LocalisationProviderSqlite3::try_new("./l10n/", &language_tag_registry, false)?;
+fn format_localisation_data() -> Result<(), Box<dyn Error>> {
+    let icu_data_provider = RefCount::new(IcuDataProvider::Internal);
+    let language_tag_registry = RefCount::new(LanguageTagRegistry::default());
+    let localisation_provider = Box::new(LocalisationProviderSqlite3::try_new(
+        "./l10n/",
+        &language_tag_registry,
+        false,
+    )?);
     let command_registry = RefCount::new(CommandRegistry::new());
+    let script_data_provider = RefCount::new(DataProvider::new());
+    let locale_expander = RefCount::new(LocaleExpander::new_extended());
+    let preferences = RefCount::new(LocaliserPreferences::default());
     let localiser = Localiser::try_new(
+        &RefCount::new(localisation_provider),
         &icu_data_provider,
         &language_tag_registry,
-        Box::new(lstring_provider),
         &command_registry,
-        true,
-        true,
-        "en-ZA",
+        &script_data_provider,
+        &locale_expander,
+        &preferences,
     )?;
     let mut values = HashMap::<String, PlaceholderValue>::new();
     values.insert(
@@ -250,7 +289,7 @@ fn format_localisation_data_with_defaults() -> Result<(), Box<dyn Error>> {
         identifier: "string_not_found".to_string(),
         values: Some(values),
     };
-    let lstring = localiser.format_localisation_data_with_defaults(&data)?;
+    let lstring = localiser.format_localisation_data(&data)?;
     assert_eq!(
         lstring.0.as_str(),
         "No string was found for the collection ‘i18n_localiser’ with identifier \
@@ -261,20 +300,26 @@ fn format_localisation_data_with_defaults() -> Result<(), Box<dyn Error>> {
 }
 
 #[test]
-fn format_error() -> Result<(), Box<dyn Error>> {
-    let icu_data_provider = RefCount::new(IcuDataProvider::try_new(DataProvider::Internal)?);
-    let language_tag_registry = RefCount::new(LanguageTagRegistry::new());
-    let lstring_provider =
-        LocalisationProviderSqlite3::try_new("./l10n/", &language_tag_registry, false)?;
+fn format_error_with_language() -> Result<(), Box<dyn Error>> {
+    let icu_data_provider = RefCount::new(IcuDataProvider::Internal);
+    let language_tag_registry = RefCount::new(LanguageTagRegistry::default());
+    let localisation_provider = Box::new(LocalisationProviderSqlite3::try_new(
+        "./l10n/",
+        &language_tag_registry,
+        false,
+    )?);
     let command_registry = RefCount::new(CommandRegistry::new());
+    let script_data_provider = RefCount::new(DataProvider::new());
+    let locale_expander = RefCount::new(LocaleExpander::new_extended());
+    let preferences = RefCount::new(LocaliserPreferences::default());
     let localiser = Localiser::try_new(
+        &RefCount::new(localisation_provider),
         &icu_data_provider,
         &language_tag_registry,
-        Box::new(lstring_provider),
         &command_registry,
-        true,
-        true,
-        "en-ZA",
+        &script_data_provider,
+        &locale_expander,
+        &preferences,
     )?;
     let language = language_tag_registry.tag("en-ZA").unwrap();
     let error = LocaliserError::StringNotFound(
@@ -284,7 +329,7 @@ fn format_error() -> Result<(), Box<dyn Error>> {
         false,
     );
     let lstring = localiser
-        .format_error(&error, &language, None, None)
+        .format_error_with_language(&error, &language, None, None)
         .unwrap();
     assert_eq!(
         lstring.0.as_str(),
@@ -296,20 +341,26 @@ fn format_error() -> Result<(), Box<dyn Error>> {
 }
 
 #[test]
-fn format_error_with_defaults() -> Result<(), Box<dyn Error>> {
-    let icu_data_provider = RefCount::new(IcuDataProvider::try_new(DataProvider::Internal)?);
-    let language_tag_registry = RefCount::new(LanguageTagRegistry::new());
-    let lstring_provider =
-        LocalisationProviderSqlite3::try_new("./l10n/", &language_tag_registry, false)?;
+fn format_error() -> Result<(), Box<dyn Error>> {
+    let icu_data_provider = RefCount::new(IcuDataProvider::Internal);
+    let language_tag_registry = RefCount::new(LanguageTagRegistry::default());
+    let localisation_provider = Box::new(LocalisationProviderSqlite3::try_new(
+        "./l10n/",
+        &language_tag_registry,
+        false,
+    )?);
     let command_registry = RefCount::new(CommandRegistry::new());
+    let script_data_provider = RefCount::new(DataProvider::new());
+    let locale_expander = RefCount::new(LocaleExpander::new_extended());
+    let preferences = RefCount::new(LocaliserPreferences::default());
     let localiser = Localiser::try_new(
+        &RefCount::new(localisation_provider),
         &icu_data_provider,
         &language_tag_registry,
-        Box::new(lstring_provider),
         &command_registry,
-        true,
-        true,
-        "en-ZA",
+        &script_data_provider,
+        &locale_expander,
+        &preferences,
     )?;
     let language = language_tag_registry.tag("en-ZA").unwrap();
     let error = LocaliserError::StringNotFound(
@@ -318,7 +369,7 @@ fn format_error_with_defaults() -> Result<(), Box<dyn Error>> {
         language.as_str().to_string(),
         false,
     );
-    let lstring = localiser.format_error_with_defaults(&error).unwrap();
+    let lstring = localiser.format_error(&error).unwrap();
     assert_eq!(
         lstring.0.as_str(),
         "LocaliserError::StringNotFound: ‘No string was found for the collection ‘application’ \

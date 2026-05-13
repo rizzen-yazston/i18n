@@ -5,7 +5,9 @@
 
 use core::fmt::{Display, Formatter, Result};
 use i18n_provider::{ProviderError, ProviderErrorTrait};
-use i18n_utility::{LocalisationData, LocalisationTrait, PlaceholderValue};
+use i18n_utility::{
+    LanguageTagRegistryError, LocalisationData, LocalisationTrait, PlaceholderValue,
+};
 use rusqlite::Error as Sqlite3Error;
 use std::{
     collections::HashMap,
@@ -21,21 +23,36 @@ use std::rc::Rc as RefCount;
 #[cfg(target_has_atomic = "ptr")]
 use std::sync::Arc as RefCount;
 
-/// The `ProviderSqlite3Error` type consists of the follow:
+/// The `ProviderSqlite3Error` type consists of the following:
 ///
 /// * `Io`: Wraps the file system [`IoError`],
 ///
 /// * `Sqlite3`: Wraps the Sqlite3 error [`Sqlite3Error`],
 ///
-/// * `NotDirectory`: Indicates provided path is not a directory,
+/// * `NotDirectory`: Indicates the provided path is not a directory,
 ///
-/// * `NoSqlite3Files`: Indicates no Sqlite3 was found in the directory,
+/// * `NoSqlite3Files`: Indicates no SQLite3 was found in the directory,
 ///
 /// * `PathConversion`: Supposed to be infallible, yet may return an error,
 ///
-/// * `NotExists`: Indicates path does not exists,
+/// * `NotExists`: Indicates the path does not exist,
 ///
-/// * `Schema`: Indicates the schema of the Sqlite3 file is invalid.
+/// * `Schema`: Indicates the schema of the SQLite3 file is invalid,
+///
+/// * `LanguageTagRegistry`: Wraps the `LanguageTagRegistry`
+///   [`LanguageTagRegistryError`],
+///
+/// * `MissingAIO`: Indicates the provided path does not contain the `__all_in_one__.sqlite3` file,
+///
+/// * `MissingLanguageKey`: The 'metadata' table is missing the key 'language' in all the SQLite3 files,
+///
+/// * `Collection`: Indicates the collection is missing in the repository,
+///
+/// * `LanguageTag`: Indicates the language tag is missing in the repository,
+///
+/// * `CollectionLanguageTag`: Indicates the language tag for the collection is missing in the repository,
+///
+/// * `MissingCollection`: Indicates the collection is missing in the table `collectionData`, while existing in the table `languageData`.
 #[derive(Debug, Clone)]
 #[non_exhaustive]
 pub enum ProviderSqlite3Error {
@@ -46,6 +63,13 @@ pub enum ProviderSqlite3Error {
     PathConversion,
     NotExists(PathBuf),
     Schema(SchemaError),
+    LanguageTagRegistry(LanguageTagRegistryError),
+    MissingAIO(PathBuf),
+    MissingLanguageKey(PathBuf),
+    Collection(String),
+    LanguageTag(String),
+    CollectionLanguageTag(String, String), // collection, language tag,
+    MissingCollection(String),
 }
 
 impl ProviderErrorTrait for ProviderSqlite3Error {}
@@ -54,7 +78,7 @@ impl LocalisationTrait for ProviderSqlite3Error {
     fn localisation_data(&self) -> LocalisationData {
         let type_string = PlaceholderValue::String("ProviderSqlite3Error".to_string());
         match self {
-            ProviderSqlite3Error::Io(ref error) => {
+            ProviderSqlite3Error::Io(error) => {
                 // Currently no localisation is available for this error type: IoError.
                 let mut values = HashMap::<String, PlaceholderValue>::new();
                 values.insert("type".to_string(), type_string);
@@ -72,7 +96,7 @@ impl LocalisationTrait for ProviderSqlite3Error {
                     values: Some(values),
                 }
             }
-            ProviderSqlite3Error::Sqlite3(ref error) => {
+            ProviderSqlite3Error::Sqlite3(error) => {
                 // Currently no localisation is available for this error type: Sqlite3Error.
                 let mut values = HashMap::<String, PlaceholderValue>::new();
                 values.insert("type".to_string(), type_string);
@@ -90,7 +114,7 @@ impl LocalisationTrait for ProviderSqlite3Error {
                     values: Some(values),
                 }
             }
-            ProviderSqlite3Error::NotDirectory(ref path) => {
+            ProviderSqlite3Error::NotDirectory(path) => {
                 let mut message_values = HashMap::<String, PlaceholderValue>::new();
                 message_values.insert(
                     "path".to_string(),
@@ -117,7 +141,7 @@ impl LocalisationTrait for ProviderSqlite3Error {
                     values: Some(values),
                 }
             }
-            ProviderSqlite3Error::NoSqlite3Files(ref path) => {
+            ProviderSqlite3Error::NoSqlite3Files(path) => {
                 let mut message_values = HashMap::<String, PlaceholderValue>::new();
                 message_values.insert(
                     "path".to_string(),
@@ -166,7 +190,7 @@ impl LocalisationTrait for ProviderSqlite3Error {
                     values: Some(values),
                 }
             }
-            ProviderSqlite3Error::NotExists(ref path) => {
+            ProviderSqlite3Error::NotExists(path) => {
                 let mut message_values = HashMap::<String, PlaceholderValue>::new();
                 message_values.insert(
                     "path".to_string(),
@@ -193,16 +217,193 @@ impl LocalisationTrait for ProviderSqlite3Error {
                     values: Some(values),
                 }
             }
-            ProviderSqlite3Error::Schema(ref error) => {
+            ProviderSqlite3Error::Schema(error) => {
                 let mut values = HashMap::<String, PlaceholderValue>::new();
                 values.insert("type".to_string(), type_string);
                 values.insert(
                     "variant".to_string(),
-                    PlaceholderValue::String("SchemaInvalid".to_string()),
+                    PlaceholderValue::String("Schema".to_string()),
                 );
                 values.insert(
                     "message".to_string(),
                     PlaceholderValue::LocalisationData(error.localisation_data()),
+                );
+                LocalisationData {
+                    collection: "i18n_localiser".to_string(),
+                    identifier: "error_format_enum".to_string(),
+                    values: Some(values),
+                }
+            }
+            ProviderSqlite3Error::LanguageTagRegistry(error) => {
+                let mut values = HashMap::<String, PlaceholderValue>::new();
+                values.insert("type".to_string(), type_string);
+                values.insert(
+                    "variant".to_string(),
+                    PlaceholderValue::String("LanguageTagRegistry".to_string()),
+                );
+                values.insert(
+                    "message".to_string(),
+                    PlaceholderValue::LocalisationData(error.localisation_data()),
+                );
+                LocalisationData {
+                    collection: "i18n_localiser".to_string(),
+                    identifier: "error_format_enum".to_string(),
+                    values: Some(values),
+                }
+            }
+            ProviderSqlite3Error::MissingAIO(path) => {
+                let mut message_values = HashMap::<String, PlaceholderValue>::new();
+                message_values.insert(
+                    "path".to_string(),
+                    PlaceholderValue::String(path.display().to_string()),
+                );
+                let message = LocalisationData {
+                    collection: "i18n_provider_sqlite3".to_string(),
+                    identifier: "missing_aio".to_string(),
+                    values: Some(message_values),
+                };
+                let mut values = HashMap::<String, PlaceholderValue>::new();
+                values.insert("type".to_string(), type_string);
+                values.insert(
+                    "variant".to_string(),
+                    PlaceholderValue::String("MissingAIO".to_string()),
+                );
+                values.insert(
+                    "message".to_string(),
+                    PlaceholderValue::LocalisationData(message),
+                );
+                LocalisationData {
+                    collection: "i18n_localiser".to_string(),
+                    identifier: "error_format_enum".to_string(),
+                    values: Some(values),
+                }
+            }
+            ProviderSqlite3Error::MissingLanguageKey(path) => {
+                let mut message_values = HashMap::<String, PlaceholderValue>::new();
+                message_values.insert(
+                    "path".to_string(),
+                    PlaceholderValue::String(path.display().to_string()),
+                );
+                let message = LocalisationData {
+                    collection: "i18n_provider_sqlite3".to_string(),
+                    identifier: "missing_language".to_string(),
+                    values: Some(message_values),
+                };
+                let mut values = HashMap::<String, PlaceholderValue>::new();
+                values.insert("type".to_string(), type_string);
+                values.insert(
+                    "variant".to_string(),
+                    PlaceholderValue::String("MissingLanguageKey".to_string()),
+                );
+                values.insert(
+                    "message".to_string(),
+                    PlaceholderValue::LocalisationData(message),
+                );
+                LocalisationData {
+                    collection: "i18n_localiser".to_string(),
+                    identifier: "error_format_enum".to_string(),
+                    values: Some(values),
+                }
+            }
+            ProviderSqlite3Error::Collection(collection) => {
+                let mut message_values = HashMap::<String, PlaceholderValue>::new();
+                message_values.insert(
+                    "collection".to_string(),
+                    PlaceholderValue::String(collection.to_string()),
+                );
+                let message = LocalisationData {
+                    collection: "i18n_provider_sqlite3".to_string(),
+                    identifier: "collection".to_string(),
+                    values: Some(message_values),
+                };
+                let mut values = HashMap::<String, PlaceholderValue>::new();
+                values.insert("type".to_string(), type_string);
+                values.insert(
+                    "variant".to_string(),
+                    PlaceholderValue::String("Collection".to_string()),
+                );
+                values.insert(
+                    "message".to_string(),
+                    PlaceholderValue::LocalisationData(message),
+                );
+                LocalisationData {
+                    collection: "i18n_localiser".to_string(),
+                    identifier: "error_format_enum".to_string(),
+                    values: Some(values),
+                }
+            }
+            ProviderSqlite3Error::LanguageTag(tag) => {
+                let mut message_values = HashMap::<String, PlaceholderValue>::new();
+                message_values.insert("tag".to_string(), PlaceholderValue::String(tag.to_string()));
+                let message = LocalisationData {
+                    collection: "i18n_provider_sqlite3".to_string(),
+                    identifier: "language_tag".to_string(),
+                    values: Some(message_values),
+                };
+                let mut values = HashMap::<String, PlaceholderValue>::new();
+                values.insert("type".to_string(), type_string);
+                values.insert(
+                    "variant".to_string(),
+                    PlaceholderValue::String("LanguageTag".to_string()),
+                );
+                values.insert(
+                    "message".to_string(),
+                    PlaceholderValue::LocalisationData(message),
+                );
+                LocalisationData {
+                    collection: "i18n_localiser".to_string(),
+                    identifier: "error_format_enum".to_string(),
+                    values: Some(values),
+                }
+            }
+            ProviderSqlite3Error::CollectionLanguageTag(collection, tag) => {
+                let mut message_values = HashMap::<String, PlaceholderValue>::new();
+                message_values.insert("tag".to_string(), PlaceholderValue::String(tag.to_string()));
+                message_values.insert(
+                    "collection".to_string(),
+                    PlaceholderValue::String(collection.to_string()),
+                );
+                let message = LocalisationData {
+                    collection: "i18n_provider_sqlite3".to_string(),
+                    identifier: "collection_language_tag".to_string(),
+                    values: Some(message_values),
+                };
+                let mut values = HashMap::<String, PlaceholderValue>::new();
+                values.insert("type".to_string(), type_string);
+                values.insert(
+                    "variant".to_string(),
+                    PlaceholderValue::String("CollectionLanguageTag".to_string()),
+                );
+                values.insert(
+                    "message".to_string(),
+                    PlaceholderValue::LocalisationData(message),
+                );
+                LocalisationData {
+                    collection: "i18n_localiser".to_string(),
+                    identifier: "error_format_enum".to_string(),
+                    values: Some(values),
+                }
+            }
+            ProviderSqlite3Error::MissingCollection(collection) => {
+                let mut message_values = HashMap::<String, PlaceholderValue>::new();
+                message_values.insert(
+                    "collection".to_string(),
+                    PlaceholderValue::String(collection.to_string()),
+                );
+                let message = LocalisationData {
+                    collection: "i18n_provider_sqlite3".to_string(),
+                    identifier: "missing_collection".to_string(),
+                    values: Some(message_values),
+                };
+                let mut values = HashMap::<String, PlaceholderValue>::new();
+                values.insert("type".to_string(), type_string);
+                values.insert(
+                    "variant".to_string(),
+                    PlaceholderValue::String("MissingCollection".to_string()),
+                );
+                values.insert(
+                    "message".to_string(),
+                    PlaceholderValue::LocalisationData(message),
                 );
                 LocalisationData {
                     collection: "i18n_localiser".to_string(),
@@ -242,10 +443,50 @@ impl Display for ProviderSqlite3Error {
                 "ProviderSqlite3Error::NotExists: Provided path ‘{}’ does not exist.",
                 path.display()
             ),
-            ProviderSqlite3Error::Schema(ref error) => write!(
+            ProviderSqlite3Error::Schema(ref error) => {
+                write!(formatter, "ProviderSqlite3Error::Schema: [{}].", error)
+            }
+            ProviderSqlite3Error::LanguageTagRegistry(ref error) => {
+                write!(
+                    formatter,
+                    "ProviderSqlite3Error::LanguageRegistry: [{}].",
+                    error
+                )
+            }
+            ProviderSqlite3Error::MissingAIO(ref path) => write!(
                 formatter,
-                "ProviderSqlite3Error::SchemaInvalid: [{}].",
-                error
+                "ProviderSqlite3Error::MissingAIO: Provided path ‘{}’ does not contain the \
+                required file __all_in_one__.sqlite3.",
+                path.display()
+            ),
+            ProviderSqlite3Error::MissingLanguageKey(ref path) => write!(
+                formatter,
+                "ProviderSqlite3Error::MissingLanguageKey: All the Sqlite3 files found in the ‘{}’ is missing the key 'language' in the table 'metadata'.",
+                path.display()
+            ),
+            ProviderSqlite3Error::Collection(ref collection) => write!(
+                formatter,
+                "ProviderSqlite3Error::Collection: The collection ‘{}’ is not found \
+                in the repository.",
+                collection
+            ),
+            ProviderSqlite3Error::LanguageTag(ref tag) => write!(
+                formatter,
+                "ProviderSqlite3Error::LanguageTag: The language tag ‘{}’ is not found \
+                in the repository.",
+                tag
+            ),
+            ProviderSqlite3Error::CollectionLanguageTag(ref collection, ref tag) => write!(
+                formatter,
+                "ProviderSqlite3Error::CollectionLanguageTag: The language tag ‘{}’ is not \
+                found for the collection ‘{}’ in the repository.",
+                tag, collection
+            ),
+            ProviderSqlite3Error::MissingCollection(ref collection) => write!(
+                formatter,
+                "ProviderSqlite3Error::MissingCollection: The collection ‘{}’ is not found \
+                in the table ‘collectionData’, while existing in the table ‘languageData’.",
+                collection
             ),
         }
     }
@@ -277,16 +518,22 @@ impl From<ProviderSqlite3Error> for ProviderError {
     }
 }
 
-/// The `SchemaError` type consists of the follow:
+impl From<LanguageTagRegistryError> for ProviderSqlite3Error {
+    fn from(error: LanguageTagRegistryError) -> ProviderSqlite3Error {
+        ProviderSqlite3Error::LanguageTagRegistry(error)
+    }
+}
+
+/// The `SchemaError` type consists of the following:
 ///
-/// * `Sqlite3`: Wraps the Sqlite3 error [`Sqlite3Error`],
+/// * `Sqlite3`: Wraps the SQLite3 error [`Sqlite3Error`],
 ///
-/// * `MissingTable`: The database is missing required table,
+/// * `MissingTable`: The database is missing the required table,
 ///
-/// * `Version`: The database is using incorrect schema version,
+/// * `Version`: The database is using the incorrect schema version,
 ///
 /// * `MissingVersion`: The database is missing the schema version in the
-///     `metadata` table,
+///   `metadata` table,
 ///
 /// * `UnknownVersion`: Missing the required schema version,
 ///
@@ -294,12 +541,12 @@ impl From<ProviderSqlite3Error> for ProviderError {
 ///
 /// * `ColumnProperty`: Table column is missing a specific property,
 ///
-/// * `ColumnDefault`: The default value of table column is incorrect,
+/// * `ColumnDefault`: The default value of the table column is incorrect,
 ///
-/// * `ColumnMismatch`: The default value of the table column does not match
-///     the column type,
+/// * `ColumnMismatch`: The default value of the table column does not match the
+///   column type,
 ///
-/// * `ColumnType`: Unknown column type, possible new Sqlite Storage Type.
+/// * `ColumnType`: Unknown column type, possible new SQLite Storage Type.
 #[derive(Debug, Clone)]
 #[non_exhaustive]
 pub enum SchemaError {
@@ -319,7 +566,7 @@ impl LocalisationTrait for SchemaError {
     fn localisation_data(&self) -> LocalisationData {
         let type_string = PlaceholderValue::String("SchemaError".to_string());
         match self {
-            SchemaError::Sqlite3(ref error) => {
+            SchemaError::Sqlite3(error) => {
                 // Currently no localisation is available for this error type: Sqlite3Error.
                 let mut values = HashMap::<String, PlaceholderValue>::new();
                 values.insert("type".to_string(), type_string);
@@ -364,7 +611,7 @@ impl LocalisationTrait for SchemaError {
                     values: Some(values),
                 }
             }
-            SchemaError::Version(ref path, ref version) => {
+            SchemaError::Version(path, version) => {
                 let mut message_values = HashMap::<String, PlaceholderValue>::new();
                 message_values.insert("path".to_string(), PlaceholderValue::String(path.clone()));
                 message_values.insert(
@@ -392,7 +639,7 @@ impl LocalisationTrait for SchemaError {
                     values: Some(values),
                 }
             }
-            SchemaError::MissingVersion(ref path) => {
+            SchemaError::MissingVersion(path) => {
                 let mut message_values = HashMap::<String, PlaceholderValue>::new();
                 message_values.insert("path".to_string(), PlaceholderValue::String(path.clone()));
                 let message = LocalisationData {
@@ -416,7 +663,7 @@ impl LocalisationTrait for SchemaError {
                     values: Some(values),
                 }
             }
-            SchemaError::UnknownVersion(ref version) => {
+            SchemaError::UnknownVersion(version) => {
                 let mut message_values = HashMap::<String, PlaceholderValue>::new();
                 message_values.insert(
                     "version".to_string(),
@@ -613,19 +860,16 @@ impl LocalisationTrait for SchemaError {
 impl Display for SchemaError {
     fn fmt(&self, formatter: &mut Formatter) -> Result {
         match *self {
-            SchemaError::Sqlite3(ref error) => write!(
-                formatter, "SchemaError::Sqlite3: [{}].", error
-            ),
-            SchemaError::MissingTable(ref name) => write!(
-                formatter,
-                "The database is missing table ‘{}’.",
-                name
-            ),
+            SchemaError::Sqlite3(ref error) => {
+                write!(formatter, "SchemaError::Sqlite3: [{}].", error)
+            }
+            SchemaError::MissingTable(ref name) => {
+                write!(formatter, "The database is missing table ‘{}’.", name)
+            }
             SchemaError::Version(ref path, ref version) => write!(
                 formatter,
                 "SchemaError::Version: The Sqlite3 file ‘{}’ is using unsupported schema version ‘{}’.",
-                path,
-                version,
+                path, version,
             ),
             SchemaError::MissingVersion(ref path) => write!(
                 formatter,
@@ -641,35 +885,28 @@ impl Display for SchemaError {
             SchemaError::MissingColumn(ref table, ref column) => write!(
                 formatter,
                 "The table ‘{}’ is missing column ‘{}’.",
-                table,
-                column
+                table, column
             ),
             SchemaError::ColumnProperty(ref table, ref column, ref property) => write!(
                 formatter,
                 "The column ‘{}’ of table ‘{}’ is missing property ‘{}’.",
-                column,
-                table,
-                property
+                column, table, property
             ),
             SchemaError::ColumnDefault(ref table, ref column, ref default) => write!(
                 formatter,
                 "The column ‘{}’ of table ‘{}’ must have a default value of ‘{}’.",
-                column,
-                table,
-                default
+                column, table, default
             ),
             SchemaError::ColumnMismatch(ref table, ref column) => write!(
                 formatter,
                 "Check `verify_schema()` as default value type does not match column type for \
                 the column ‘{}’ of table ‘{}’.",
-                table,
-                column
+                table, column
             ),
             SchemaError::ColumnType(ref table, ref column) => write!(
                 formatter,
                 "The column ‘{}’ of table ‘{}’ has unknown type. Possible new storage type in Sqlite3.",
-                column,
-                table,
+                column, table,
             ),
         }
     }

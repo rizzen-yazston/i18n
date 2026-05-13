@@ -21,7 +21,7 @@ exclude = [
 [workspace.package]
 authors = [ "Rizzen Yazston" ]
 categories = [ "internationalization", "localization", "rust-patterns" ]
-edition = "2021"
+edition = "2024"
 homepage = "https://github.com/rizzen-yazston/i18n"
 include = [
     "src/**/*",
@@ -32,7 +32,7 @@ include = [
 keywords = [ "internationalization", "localization", "icu4x" ]
 license = "BSD-3-Clause"
 repository = "https://github.com/rizzen-yazston/i18n"
-rust-version = "1.70.0"
+rust-version = "1.88.0"
 version = "0.10.1" # Keep below crates in sync.
 
 [workspace.dependencies]
@@ -48,33 +48,55 @@ i18n_utility-rizzen-yazston = { version = "0.10.1", path = "crates/utility", def
 #i18n_renderer-rizzen-yazston = { version = "0.0.0", path = "experimental/renderer", default-features = false }
 
 # ICU dependencies
-icu_provider = { version = "1.5.0", default-features = false, features = [ "serde" ] }
-icu_provider_fs = { version = "1.5.0", default-features = false }
-icu_provider_blob = { version = "1.5.0", default-features = false }
-icu_properties = { version = "1.5.0", default-features = false }
-icu_segmenter = { version = "1.5.0", default-features = false, features = [ "serde" ] }
-icu_locid = { version = "1.5.0", default-features = false }
-icu_locid_transform = { version = "1.5.0", default-features = false }
-icu_plurals = { version = "1.5.0", default-features = false }
-icu_decimal = { version = "1.5.0", default-features = false }
-icu_calendar = { version = "1.5.0", default-features = false }
-icu_datetime = { version = "1.5.0", default-features = false }
-fixed_decimal = { version = "0.5.6", default-features = false, features = [ "ryu" ] }
+icu_provider = { version = "2.2.0", default-features = false, features = [ "serde" ] }
+icu_provider_fs = { version = "2.2.0", default-features = false }
+icu_provider_blob = { version = "2.2.0", default-features = false }
+icu_properties = { version = "2.2.0", default-features = false, features = [ "serde" ] }
+icu_segmenter = { version = "2.2.0", default-features = false, features = [ "serde" ] }
+icu_locale_core = { version = "2.2.0", default-features = false, features = [ "alloc" ] }
+icu_locale = { version = "2.2.0", default-features = false }#, features = [ "alloc" ] }
+icu_plurals = { version = "2.2.0", default-features = false }
+icu_decimal = { version = "2.2.0", default-features = false }
+icu_calendar = { version = "2.2.0", default-features = false }
+icu_datetime = { version = "2.2.0", default-features = false, features = [ "serde", "compiled_data", "ixdtf" ] } # Formatter
+icu_time = { version = "2.2.0", default-features = false }
+icu_experimental = { version = "0.5.0", default-features = false, features = [ "serde", "compiled_data" ] }
+fixed_decimal = { version = "0.7.2", default-features = false, features = [ "ryu" ] }
+
 # Use when trying out the new features of ICU on the master branch
-#icu_provider = { git = "https://github.com/unicode-org/icu4x", branch = "main", features = [ "serde" ], optional = true, default-features = false }
-#icu_provider_fs = { git = "https://github.com/unicode-org/icu4x", branch = "main", optional = true, default-features = false }
-#icu_provider_blob = { git = "https://github.com/unicode-org/icu4x", branch = "main", optional = true, default-features = false }
-#icu_properties = { git = "https://github.com/unicode-org/icu4x", branch = "main", default-features = false }
-#icu_segmenter = { git = "https://github.com/unicode-org/icu4x", branch = "main", default-features = false }
-#icu_locid = { git = "https://github.com/unicode-org/icu4x", branch = "main", default-features = false }
+#icu_provider = { git = "https://github.com/unicode-org/icu4x", branch = "main", features = [ "serde" ], default-features = false }
+#icu_provider_fs = { git = "https://github.com/unicode-org/icu4x", branch = "main", default-features = false }
+#icu_provider_blob = { git = "https://github.com/unicode-org/icu4x", branch = "main", default-features = false }
+#icu_properties = { git = "https://github.com/unicode-org/icu4x", branch = "main", default-features = false, features = [ "serde" ] }
+#icu_segmenter = { git = "https://github.com/unicode-org/icu4x", branch = "main", default-features = false, features = [ "serde" ] }
+#icu_locale_core = { git = "https://github.com/unicode-org/icu4x", branch = "main", default-features = false, features = [ "alloc" ] }
+#icu_locale = { git = "https://github.com/unicode-org/icu4x", branch = "main", default-features = false, features = [ "alloc" ] }
 #icu_plurals = { git = "https://github.com/unicode-org/icu4x", branch = "main", default-features = false }
 #icu_decimal = { git = "https://github.com/unicode-org/icu4x", branch = "main", default-features = false }
 #icu_calendar = { git = "https://github.com/unicode-org/icu4x", branch = "main", default-features = false }
-#icu_datetime = { git = "https://github.com/unicode-org/icu4x", branch = "main", default-features = false }
-#fixed_decimal = { git = "https://github.com/unicode-org/icu4x", branch = "main", features = [ "ryu" ], default-features = false }
+#icu_datetime = { git = "https://github.com/unicode-org/icu4x", branch = "main", default-features = false, features = [ "serde", "compiled_data", "ixdtf" ] }
+#icu_time = { git = "https://github.com/unicode-org/icu4x", branch = "main", default-features = false }
+#icu_experimental = { git = "https://github.com/unicode-org/icu4x", branch = "main", default-features = false, features = [ "serde", "compiled_data" ] }
+#fixed_decimal = { git = "https://github.com/unicode-org/icu4x", branch = "main", default-features = false, features = [ "ryu" ] }
+
+# Used to test bug fixes created on local repository.
+#icu_provider = { path = "../contributor/icu4x/provider/core", features = [ "serde" ], default-features = false }
+#icu_provider_fs = { path = "../contributor/icu4x/provider/fs", default-features = false }
+#icu_provider_blob = { path = "../contributor/icu4x/provider/blob", default-features = false }
+#icu_properties = { path = "../contributor/icu4x/components/properties", default-features = false, features = [ "serde" ] }
+#icu_segmenter = { path = "../contributor/icu4x/components/segmenter", default-features = false, features = [ "serde" ] }
+#icu_locale_core = { path = "../contributor/icu4x/components/locale_core", default-features = false, features = [ "alloc" ] }
+#icu_locale = { path = "../contributor/icu4x/components/locale", default-features = false, features = [ "alloc" ] }
+#icu_plurals = { path = "../contributor/icu4x/components/plurals", default-features = false }
+#icu_decimal = { path = "../contributor/icu4x/components/decimal", default-features = false }
+#icu_calendar = { path = "../contributor/icu4x/components/calendar", default-features = false }
+#icu_datetime = { path = "../contributor/icu4x/components/datetime", default-features = false, features = [ "serde", "compiled_data", "ixdtf" ] }
+#icu_time = { path = "../contributor/icu4x/components/time", default-features = false }
+#icu_experimental = { path = "../contributor/icu4x/components/experimental", default-features = false, features = [ "serde", "compiled_data" ] }
+#fixed_decimal = { path = "../contributor/icu4x/utils/fixed_decimal", default-features = false, features = [ "ryu" ] }
 
 # Other dependendies
 log = { version = "0.4.22", default-features = false }
 os_info = { version = "3.8.2", default-features = false }
-rusqlite = { version = "0.32.1", default-features = false }
-phf = { version = "0.11.3", features = ["macros"] } # Used for static hashmaps
+rusqlite = { version = "0.39.0", default-features = false, features = [ "cache" ] }
+phf = { version = "0.13.1", features = ["macros"] } # Used for static hashmaps

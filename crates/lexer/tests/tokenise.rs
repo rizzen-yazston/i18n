@@ -5,7 +5,7 @@
 
 //! Testing `tokenise()`.
 
-use i18n_lexer::{DataProvider, IcuDataProvider, LexerIterator, TokenType};
+use i18n_lexer::{/*DataProvider, */ IcuDataProvider, LexerIterator, TokenType};
 
 #[cfg(not(feature = "sync"))]
 use std::rc::Rc as RefCount;
@@ -18,7 +18,9 @@ use std::error::Error;
 
 #[test]
 fn tokenise_single_byte_character_string() -> Result<(), Box<dyn Error>> {
-    let icu_data_provider = RefCount::new(IcuDataProvider::try_new(DataProvider::Internal)?);
+    let icu_data_provider = RefCount::new(
+        IcuDataProvider::Internal, /*try_new(/*DataProvider::Internal*/)?*/
+    );
     let mut grammar_tokens = 0;
     let mut syntax_tokens = 0;
     let mut white_space_tokens = 0;
@@ -64,7 +66,9 @@ fn tokenise_single_byte_character_string() -> Result<(), Box<dyn Error>> {
 
 #[test]
 fn tokenise_multi_byte_character_string() -> Result<(), Box<dyn Error>> {
-    let icu_data_provider = RefCount::new(IcuDataProvider::try_new(DataProvider::Internal)?);
+    let icu_data_provider = RefCount::new(
+        IcuDataProvider::Internal, /*try_new(DataProvider::Internal)?*/
+    );
     let mut grammar_tokens = 0;
     let mut syntax_tokens = 0;
     let mut white_space_tokens = 0;

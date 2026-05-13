@@ -9,16 +9,16 @@ use std::collections::HashMap;
 
 use crate::SchemaError;
 use phf::phf_map;
-use rusqlite::{types::Type as StorageType, Connection /* , Row*/};
+use rusqlite::{Connection, types::Type as StorageType};
 
 #[cfg(feature = "log")]
 use log::{debug, error, trace};
 
-/// The latest schema version that should be used for creating new databases or
-/// converting existing database to this schema version.
+/// The latest schema version to use when creating new databases or converting
+/// existing databases to this version.
 pub const LATEST_SCHEMA_VERSION: &str = "1.0";
 
-/// The schema definition for various supported schema versions.
+/// The schema definitions for various supported schema versions.
 pub const SCHEMAS: phf::Map<
     &'static str,
     phf::Map<&'static str, phf::Map<&'static str, ColumnDefinition>>,
@@ -26,31 +26,57 @@ pub const SCHEMAS: phf::Map<
     "1.0" => phf_map! {
         "collection" => phf_map! {
             "rowID" => ColumnDefinition {
-                type_: StorageType::Integer,
+                storage: StorageType::Integer,
                 not_null: true,
                 pk: true,
                 default: DefaultValue::Null,
             },
             "identifier" => ColumnDefinition {
-                type_: StorageType::Text,
+                storage: StorageType::Text,
                 not_null: true,
                 pk: false,
                 default: DefaultValue::Null,
             },
             "languageTag" => ColumnDefinition {
-                type_: StorageType::Text,
+                storage: StorageType::Text,
                 not_null: true,
                 pk: false,
                 default: DefaultValue::Null,
             },
             "comment" => ColumnDefinition {
-                type_: StorageType::Text,
+                storage: StorageType::Text,
                 not_null: false,
                 pk: false,
                 default: DefaultValue::Null,
             },
             "added" => ColumnDefinition {
-                type_: StorageType::Text,
+                storage: StorageType::Text,
+                not_null: true,
+                pk: false,
+                default: DefaultValue::Null,
+            },
+        },
+        "collectionData" => phf_map! {
+            "rowID" => ColumnDefinition {
+                storage: StorageType::Integer,
+                not_null: true,
+                pk: true,
+                default: DefaultValue::Null,
+            },
+            "collection" => ColumnDefinition {
+                storage: StorageType::Text,
+                not_null: true,
+                pk: false,
+                default: DefaultValue::Null,
+            },
+            "languageTag" => ColumnDefinition {
+                storage: StorageType::Text,
+                not_null: true,
+                pk: false,
+                default: DefaultValue::Null,
+            },
+            "contributor" => ColumnDefinition {
+                storage: StorageType::Text,
                 not_null: true,
                 pk: false,
                 default: DefaultValue::Null,
@@ -58,43 +84,43 @@ pub const SCHEMAS: phf::Map<
         },
         "contributor" => phf_map! {
             "rowID" => ColumnDefinition {
-                type_: StorageType::Integer,
+                storage: StorageType::Integer,
                 not_null: true,
                 pk: true,
                 default: DefaultValue::Null,
             },
             "collection" => ColumnDefinition {
-                type_: StorageType::Text,
+                storage: StorageType::Text,
                 not_null: true,
                 pk: false,
                 default: DefaultValue::Null,
             },
             "languageTag" => ColumnDefinition {
-                type_: StorageType::Text,
+                storage: StorageType::Text,
                 not_null: true,
                 pk: false,
                 default: DefaultValue::Null,
             },
             "contributor" => ColumnDefinition {
-                type_: StorageType::Text,
+                storage: StorageType::Text,
                 not_null: true,
                 pk: false,
                 default: DefaultValue::Null,
             },
             "substituteFor" => ColumnDefinition {
-                type_: StorageType::Text,
+                storage: StorageType::Text,
                 not_null: false,
                 pk: false,
                 default: DefaultValue::Null,
             },
             "comment" => ColumnDefinition {
-                type_: StorageType::Text,
+                storage: StorageType::Text,
                 not_null: false,
                 pk: false,
                 default: DefaultValue::Null,
             },
             "verified" => ColumnDefinition {
-                type_: StorageType::Text,
+                storage: StorageType::Text,
                 not_null: false,
                 pk: false,
                 default: DefaultValue::Null,
@@ -102,25 +128,25 @@ pub const SCHEMAS: phf::Map<
         },
         "language" => phf_map! {
             "rowID" => ColumnDefinition {
-                type_: StorageType::Integer,
+                storage: StorageType::Integer,
                 not_null: true,
                 pk: true,
                 default: DefaultValue::Null,
             },
             "tag" => ColumnDefinition {
-                type_: StorageType::Text,
+                storage: StorageType::Text,
                 not_null: true,
                 pk: false,
                 default: DefaultValue::Null,
             },
             "englishName" => ColumnDefinition {
-                type_: StorageType::Text,
+                storage: StorageType::Text,
                 not_null: false,
                 pk: false,
                 default: DefaultValue::Null,
             },
             "added" => ColumnDefinition {
-                type_: StorageType::Text,
+                storage: StorageType::Text,
                 not_null: true,
                 pk: false,
                 default: DefaultValue::Null,
@@ -128,25 +154,31 @@ pub const SCHEMAS: phf::Map<
         },
         "languageData" => phf_map! {
             "rowID" => ColumnDefinition {
-                type_: StorageType::Integer,
+                storage: StorageType::Integer,
                 not_null: true,
                 pk: true,
                 default: DefaultValue::Null,
             },
             "collection" => ColumnDefinition {
-                type_: StorageType::Text,
+                storage: StorageType::Text,
                 not_null: true,
                 pk: false,
                 default: DefaultValue::Null,
             },
             "languageTag" => ColumnDefinition {
-                type_: StorageType::Text,
+                storage: StorageType::Text,
                 not_null: true,
                 pk: false,
                 default: DefaultValue::Null,
             },
             "ratio" => ColumnDefinition {
-                type_: StorageType::Real,
+                storage: StorageType::Real,
+                not_null: true,
+                pk: false,
+                default: DefaultValue::Null,
+            },
+            "contributor" => ColumnDefinition {
+                storage: StorageType::Text,
                 not_null: true,
                 pk: false,
                 default: DefaultValue::Null,
@@ -154,81 +186,81 @@ pub const SCHEMAS: phf::Map<
         },
         "metadata" => phf_map! {
             "rowID" => ColumnDefinition {
-                type_: StorageType::Integer,
+                storage: StorageType::Integer,
                 not_null: true,
                 pk: true,
                 default: DefaultValue::Null,
             },
             "collection" => ColumnDefinition {
-                type_: StorageType::Text,
+                storage: StorageType::Text,
                 not_null: true,
                 pk: false,
                 default: DefaultValue::Null,
             },
             "key" => ColumnDefinition {
-                type_: StorageType::Text,
+                storage: StorageType::Text,
                 not_null: true,
                 pk: false,
                 default: DefaultValue::Null,
             },
             "value" => ColumnDefinition {
-                type_: StorageType::Text,
+                storage: StorageType::Text,
                 not_null: true,
                 pk: false,
                 default: DefaultValue::Null,
             },
             "comment" => ColumnDefinition {
-                type_: StorageType::Text,
+                storage: StorageType::Text,
                 not_null: false,
                 pk: false,
                 default: DefaultValue::Null,
             },
             "verified" => ColumnDefinition {
-                type_: StorageType::Text,
+                storage: StorageType::Text,
                 not_null: false,
                 pk: false,
                 default: DefaultValue::Null,
             },
         },
-        "pattern" => phf_map! {
+        "message" => phf_map! {
             "rowID" => ColumnDefinition {
-                type_: StorageType::Integer,
+                storage: StorageType::Integer,
                 not_null: true,
                 pk: true,
                 default: DefaultValue::Null,
             },
             "collection" => ColumnDefinition {
-                type_: StorageType::Text,
+                storage: StorageType::Text,
                 not_null: true,
                 pk: false,
                 default: DefaultValue::Null,
             },
             "identifier" => ColumnDefinition {
-                type_: StorageType::Text,
+                storage: StorageType::Text,
                 not_null: true,
                 pk: false,
                 default: DefaultValue::Null,
             },
             "languageTag" => ColumnDefinition {
-                type_: StorageType::Text,
+                storage: StorageType::Text,
                 not_null: true,
                 pk: false,
                 default: DefaultValue::Null,
             },
             "string" => ColumnDefinition {
-                type_: StorageType::Text,
+                storage: StorageType::Text,
                 not_null: true,
                 pk: false,
                 default: DefaultValue::Null,
             },
             "comment" => ColumnDefinition {
-                type_: StorageType::Text,
+                storage: StorageType::Text,
                 not_null: false,
                 pk: false,
                 default: DefaultValue::Null,
             },
             "verified" => ColumnDefinition {
-                type_: StorageType::Text,
+                storage: StorageType::Text,
                 not_null: false,
                 pk: false,
                 default: DefaultValue::Null,
@@ -237,22 +269,29 @@ pub const SCHEMAS: phf::Map<
     }
 };
 
-/// Column information.
+/// Column information to use for verifying the database schema.
+///
+/// storage: The storage type used for the column.
+/// not_null: When `true`, the value can't be a `Null` value.
+/// pk: When `true`, the column is the table's primary key.
+/// default: When using a `Null` value in insert queries, use the default value.
 pub struct ColumnDefinition<'a> {
-    pub type_: StorageType,
+    pub storage: StorageType,
     pub not_null: bool,
     pub pk: bool,
     pub default: DefaultValue<'a>,
 }
 
-/// Column default value
+/// Column default value.
+///
+/// Columns that allow `Null` values may contain the `Null` variant.
 #[allow(dead_code)]
 pub enum DefaultValue<'a> {
     Blob(&'a [u8]),
     Integer(isize),
     Real(f64),
     Text(&'a str),
-    Null, // Columns that allow `Null`, may have this variant as a column value.
+    Null,
 }
 
 impl<'a> DefaultValue<'a> {
@@ -268,18 +307,30 @@ impl<'a> DefaultValue<'a> {
     }
 }
 
-/// Retrieved column definition data
+/// Retrieved column definition data from database schema.
+///
+/// storage: The storage type used for the column.
+/// not_null: When `true`, the value can't be a `Null` value.
+/// pk: When `true`, the column is the table's primary key.
+/// default: When using a `Null` value in insert queries, use the default value.
 pub struct ColumnData {
-    type_: StorageType,
-    not_null: usize,
-    pk: usize,
+    storage: StorageType,
+    not_null: bool,
+    pk: bool,
     default: ColumnValue,
 }
 
 /// Holds the column's value.
 ///
-/// For large usize, u128 and i128 use Blob to store the value, as sqlite
-/// supports up to to i64.
+/// Columns that allow `Null` values may contain the `Null` variant.
+///
+/// For large integers such as `usize`, `u64`, `u128` and `i128`, use the `Blob`
+/// variant to store the value, as SQLite3 supports integer sizes up to `i64`
+/// (`isize`).
+///
+/// Another way to handle `u64` values is to cast the value to `i64` using
+/// `u64::cast_signed()` before inserting values into the table, and use
+/// `i64::cast_unsigned()` on the retrieved value to obtain the `u64` value.
 #[allow(dead_code)]
 #[derive(Debug, Clone, PartialEq)]
 pub enum ColumnValue {
@@ -290,8 +341,8 @@ pub enum ColumnValue {
     Null, // Columns that allow `Null`, may have this variant as a column value.
 }
 
-/// Database schema verification. The schema version is return if successfully
-/// verified.
+/// Verify the database schema. Returns the schema version if verification is
+/// successful.
 pub fn verify_schema(connection: &Connection) -> Result<String, SchemaError> {
     let mut schema_version = String::new();
     let mut table_list = Vec::new();
@@ -343,12 +394,12 @@ pub fn verify_schema(connection: &Connection) -> Result<String, SchemaError> {
                 connection.prepare_cached(&query_table_information(schema_table.0))?;
             let mut rows = statement.query([])?;
             while let Some(row) = rows.next()? {
-                // The cid (usize) is at index 0 of row
+                // The cid (isize) is at index 0 of row
                 let name: String = row.get(1)?;
-                let not_null: usize = row.get(3)?;
-                let pk: usize = row.get(5)?;
-                let type_: String = row.get(2)?;
-                let storage_type = match type_.as_str() {
+                let not_null: bool = row.get(3)?;
+                let pk: bool = row.get(5)?;
+                let storage: String = row.get(2)?;
+                let storage_type = match storage.as_str() {
                     "INTEGER" => StorageType::Integer,
                     "REAL" => StorageType::Real,
                     "TEXT" => StorageType::Text,
@@ -377,7 +428,7 @@ pub fn verify_schema(connection: &Connection) -> Result<String, SchemaError> {
                 column_list.insert(
                     name,
                     ColumnData {
-                        type_: storage_type,
+                        storage: storage_type,
                         not_null,
                         pk,
                         default,
@@ -399,14 +450,14 @@ pub fn verify_schema(connection: &Connection) -> Result<String, SchemaError> {
                     schema_column.0.to_string(),
                 ));
             };
-            if schema_column.1.type_ != column.type_ {
+            if schema_column.1.storage != column.storage {
                 return Err(SchemaError::ColumnProperty(
                     schema_table.0.to_string(),
                     schema_column.0.to_string(),
-                    schema_column.1.type_.to_string(),
+                    schema_column.1.storage.to_string(),
                 ));
             }
-            if (schema_column.1.not_null as usize) != column.not_null {
+            if schema_column.1.not_null != column.not_null {
                 return Err(SchemaError::ColumnProperty(
                     schema_table.0.to_string(),
                     schema_column.0.to_string(),
@@ -417,7 +468,7 @@ pub fn verify_schema(connection: &Connection) -> Result<String, SchemaError> {
                     .to_string(),
                 ));
             }
-            if (schema_column.1.pk as usize) != column.pk {
+            if schema_column.1.pk != column.pk {
                 return Err(SchemaError::ColumnProperty(
                     schema_table.0.to_string(),
                     schema_column.0.to_string(),
@@ -435,7 +486,7 @@ pub fn verify_schema(connection: &Connection) -> Result<String, SchemaError> {
                         return Err(SchemaError::ColumnMismatch(
                             schema_table.0.to_string(),
                             schema_column.0.to_string(),
-                        ))
+                        ));
                     }
                 },
                 DefaultValue::Blob(schema_value) => match &column.default {
@@ -452,7 +503,7 @@ pub fn verify_schema(connection: &Connection) -> Result<String, SchemaError> {
                         return Err(SchemaError::ColumnMismatch(
                             schema_table.0.to_string(),
                             schema_column.0.to_string(),
-                        ))
+                        ));
                     }
                 },
                 DefaultValue::Integer(schema_value) => match column.default {
@@ -469,7 +520,7 @@ pub fn verify_schema(connection: &Connection) -> Result<String, SchemaError> {
                         return Err(SchemaError::ColumnMismatch(
                             schema_table.0.to_string(),
                             schema_column.0.to_string(),
-                        ))
+                        ));
                     }
                 },
                 DefaultValue::Real(schema_value) => match column.default {
@@ -486,7 +537,7 @@ pub fn verify_schema(connection: &Connection) -> Result<String, SchemaError> {
                         return Err(SchemaError::ColumnMismatch(
                             schema_table.0.to_string(),
                             schema_column.0.to_string(),
-                        ))
+                        ));
                     }
                 },
                 DefaultValue::Text(schema_value) => match &column.default {
@@ -503,7 +554,7 @@ pub fn verify_schema(connection: &Connection) -> Result<String, SchemaError> {
                         return Err(SchemaError::ColumnMismatch(
                             schema_table.0.to_string(),
                             schema_column.0.to_string(),
-                        ))
+                        ));
                     }
                 },
             }
@@ -513,21 +564,26 @@ pub fn verify_schema(connection: &Connection) -> Result<String, SchemaError> {
 }
 
 // Created these functions to avoid code duplicates of getting around a known
-// incorrect rust parsing error where preceding statements with attribute
-// "#[cfg(not(feature="sync"))]" inside `if` branch. The Github issues are
-// still open relating to this incorrect rust parsing error.
+// incorrect Rust parsing error where preceding statements with the attribute
+// "#[cfg(not(feature="sync"))]" inside `if` branch. The GitHub issues related
+// to this incorrect Rust parsing error are still open.
 //
-// Some query statements does not require the schema version, as they are
-// generic in nature.
+// Some query statements do not require a schema version because they are
+// generic.
 
 /// Obtain the list of tables.
 pub fn query_tables() -> String {
     "SELECT name FROM pragma_table_list;".to_string()
 }
 
-/// Obtain the schema version.
+/// Obtain the schema version stored in the `metadata` table.
 pub fn query_schema_version() -> String {
     "SELECT value FROM metadata WHERE key = 'schema_version'".to_string()
+}
+
+/// Obtain the repository language stored in the `metadata` table.
+pub fn query_repository_language() -> String {
+    "SELECT value FROM metadata WHERE key = 'language_tag'".to_string()
 }
 
 /// Obtain table information.
@@ -538,23 +594,23 @@ pub fn query_table_information(table: &str) -> String {
 // Internal structs, enum, and functions
 
 // Created these functions to avoid code duplicates of getting around a known
-// incorrect rust parsing error where preceding statements with attribute
-// "#[cfg(not(feature="sync"))]" inside `if` branch. The Github issues are
-// still open relating to this incorrect parsing error.
+// incorrect Rust parsing error where preceding statements with the attribute
+// "#[cfg(not(feature="sync"))]" inside `if` branch. The GitHub issues related
+// to this incorrect Rust parsing error are still open.
 //
 // Supports schema version for future updates.
 //
-// These are internal provider specific select query statements.
+// These are the provider's specific select query statements.
 
-/// Select string(s) from `pattern` table.
-pub(crate) fn query_select_pattern(
+/// Select string(s) from `message` table.
+pub(crate) fn query_select_message(
     schema_version: &str,
     only_one: bool,
     exact: bool,
 ) -> Result<String, SchemaError> {
     match schema_version {
         "1.0" => {
-            let mut query = "SELECT string, languageTag FROM pattern WHERE identifier = \
+            let mut query = "SELECT string, languageTag FROM message WHERE identifier = \
             ?1 AND languageTag"
                 .to_string();
             if exact {
@@ -588,7 +644,7 @@ pub(crate) fn query_select_identifier_languages(
 ) -> Result<String, SchemaError> {
     match schema_version {
         "1.0" => Ok(
-            "SELECT languageTag FROM pattern WHERE identifier = ?1 AND collection = ?2".to_string(),
+            "SELECT languageTag FROM message WHERE identifier = ?1 AND collection = ?2".to_string(),
         ),
         &_ => Err(SchemaError::UnknownVersion(schema_version.to_string())),
     }
@@ -609,16 +665,42 @@ pub(crate) fn query_select_contributors(schema_version: &str) -> Result<String, 
 pub(crate) fn query_select_count(schema_version: &str) -> Result<String, SchemaError> {
     match schema_version {
         "1.0" => Ok(
-            "SELECT count( * ) FROM pattern WHERE languageTag = ?1 AND collection = ?2".to_string(),
+            "SELECT count( * ) FROM message WHERE languageTag = ?1 AND collection = ?2".to_string(),
         ),
         &_ => Err(SchemaError::UnknownVersion(schema_version.to_string())),
     }
 }
 
 /// Select the default language for collection from the `collection` table.
-pub(crate) fn query_select_default(schema_version: &str) -> Result<String, SchemaError> {
+pub(crate) fn query_select_collection_language(
+    schema_version: &str,
+) -> Result<String, SchemaError> {
     match schema_version {
         "1.0" => Ok("SELECT languageTag FROM collection WHERE identifier = ?1".to_string()),
+        &_ => Err(SchemaError::UnknownVersion(schema_version.to_string())),
+    }
+}
+
+/// Select entire rows from the table `languageData`.
+pub(crate) fn query_select_language_data(schema_version: &str) -> Result<String, SchemaError> {
+    match schema_version {
+        "1.0" => Ok("SELECT * FROM languageData".to_string()),
+        &_ => Err(SchemaError::UnknownVersion(schema_version.to_string())),
+    }
+}
+
+/// Select entire rows from the table `collectionData`.
+pub(crate) fn query_select_collection_data(schema_version: &str) -> Result<String, SchemaError> {
+    match schema_version {
+        "1.0" => Ok("SELECT * FROM collectionData".to_string()),
+        &_ => Err(SchemaError::UnknownVersion(schema_version.to_string())),
+    }
+}
+
+/// Select language tags from the table `language`.
+pub(crate) fn query_select_language_tag(schema_version: &str) -> Result<String, SchemaError> {
+    match schema_version {
+        "1.0" => Ok("SELECT tag FROM language".to_string()),
         &_ => Err(SchemaError::UnknownVersion(schema_version.to_string())),
     }
 }

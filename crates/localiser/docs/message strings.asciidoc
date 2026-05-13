@@ -1,0 +1,242 @@
+= Message Strings
+:numbering_systems: https://github.com/unicode-org/cldr/blob/main/common/bcp47/number.xml
+:calendars: https://github.com/unicode-org/cldr/blob/main/common/bcp47/calendar.xml
+
+Message strings are text strings containing pattern placeholders; later, the actual text value
+replaces the placeholder. Enclosing the text within a pair of braces (`{}`) represents a
+placeholder, or the special number sign placeholder (`#`) within submessages of placeholders.
+
+== Grammar
+
+Below is the complete grammar of message strings. Rust string formatting modules and the Unicode
+ICU's Pattern strings inspire the grammar presented here.
+
+```
+; Empty string is possible and is allowed.
+entire              = main named_group?
+
+main                = text* [ syntax text* ]*
+
+; Where the branch must be unique.
+named_group         = `#` [ PWS* `{` ! branch PWS+ text* [ syntax / `#` text* ]* `}` PWS* ]+
+
+syntax              = [ backtick [ backtick / `#` / `{` / `}` ] ] / \
+                        [ `{` literal_text+ / command / placeholder `}` ]
+command             = `#` identifier+ [ PWS* `#` ]? [ PWS+ parameter ]+
+parameter           = literal_text+ / identifier+
+placeholder         = identifier+ [ PWS+ simple / complex ]?
+
+; Simple patterns
+; Add other types when available in ICU, such as `currency`
+simple              = decimal / date_time / duration
+
+; decimal - Where the keywords must be unique.
+decimal             = `decimal` [ PWS+ ! [ \ ; How the thousands separator is displayed.
+                        numbering_system \ ; Numbering system to use
+                        ; How the thousands separator is displayed.
+                        / `group#` `auto` / `never` / `always` / `min2` \
+                        ] ]*
+
+; date-time - Where the keywords must be unique.
+date_time           = `date_time` [ PWS+ ! [ \
+                        ; Field sets
+                        length_date \ ; Length to use for the fields.
+                        / length_week \ ; Day of the week length, if differs to length
+                        / date_fields \ ; Date fields to use, or none
+                        / time_precision \ ; Time fields to use, or none
+                        / zone \ ; Time zone styling to use, or none
+                        / alignment \ ; Alignment into columns
+                        / year \ ; Year styling
+
+                        ; Preferences
+                        / numbering \ ; Numbering system to use
+                        / hour_cycle \ ; Military or AM/PM
+                        / calendar \ ; Use specified calendar instead of locale's calendar
+                        ] ]*
+date_fields         = `date#` `none` \ ; Do not display
+                        / `d` \ ; Day
+                        / `md` / `ymd` / `de` / `mde` / `ymde`
+                        / `e` \ ; Day of the week
+                        / `m` \ ; Month
+                        / `ym` \
+                        / `y` ; Year
+time_precision      = `time#` `none` \ ; Do not display
+                        / `h` \ ; Only hour
+                        / `hm` \ ; Hour and minute
+                        / `hM` \ ; Hour and optional minute
+                        / [ `hms` `1`-`9`? ] ; Hour, minute, second and optional subsecond
+zone                = `zone#` `none` / `specific_long` / `specific_short` / `offset_long` \
+                        / `offset_short` / `generic_long` / `generic_short` / `location` \
+                        / `exemplar_city`
+length_date         = `length#` length
+length_week         = `week#` length
+length              = `long` \ ; Fully written out if locale supports
+                        / `medium` \ ; Usually abbreviation
+                        / `short` ; Usually numerical
+year                = `year#` `auto` / `full` / `with_era` / `no_era`
+alignment           = `alignment#` `auto` / `column`
+hour_cycle          = `hour#` [ `a`-`z` / `0`-`9` ]3 ; -u-hc-????????
+calendar            = `calendar#` `a`-`z`3-8 [ `-` `a`-`z`3-8 ]? ; -u-ca-????????-????????
+
+; duration - Where the keywords must be unique.
+duration            = `duration` [ PWS+ ! [ \
+                        numbering_system \ ; Numbering system to use
+                        / [ `year#` visibility ] \
+                        / [ `month#` visibility ] \
+                        / [ `week#` visibility ] \
+                        / [ `day#` visibility ] \
+                        / [ `hour#` visibility ] \
+                        / [ `minute#` visibility ] \
+                        / [ `second#` visibility ] \
+                        / [ `millisecond#` visibility ] \
+                        / [ `microsecond#` visibility ] \
+                        / [ `nanosecond#` visibility ] \
+                        / [ `fraction#` `all` / `0`-`9` ] \
+                        / [ `year_style#` date_style ] \
+                        / [ `month_style#` date_style ] \
+                        / [ `week_style#` date_style ] \
+                        / [ `day_style#` date_style ] \
+                        / [ `hour_style#` time_style ] \
+                        / [ `minute_style#` time_style ] \
+                        / [ `second_style#` time_style ] \
+                        / [ `millisecond_style#` subsecond_style ] \
+                        / [ `microsecond_style#` subsecond_style ] \
+                        / [ `nanosecond_style#` subsecond_style ] \
+                        ] ]*
+time_style          = subsecond_style / `two`
+subsecond_style     = date_style / `numeric`
+date_style          = `long` / `short` / `narrow`
+visibility          = `none` / `always` / `auto`
+
+; numbering system keyword
+numbering           = `numbers#` `a`-`z`4-8 ; -u-nu-????????
+
+; complex patterns
+complex             = plural / select
+
+; plurals - where keyword must be unique.
+plural              = `ordinal` / `plural` other \
+                        [ PWS+ ! [ `zero` / `one` / `two` / `few` / `many` ] `#` branch ]*
+
+; select - where selector must be unique.
+select              = `select` other [ PWS+ !selector `#` branch ]+
+selector            = identifier+
+
+other               = PWS+ `other#` branch
+branch              = identifier+
+identifier          = . ~ [ PWS / PS ]
+
+; Translatable text.
+text                = . ~ [ `{` / `}` / `#` / backtick ]
+
+; It is possible to have empty literal strings, and must not be translated.
+literal_text        = backtick [ . ~ backtick ]* backtick
+
+; All unicode character with property Pattern_Syntax, excludes 0x5f (low line (underscore)).
+PS                  = .Pattern_Syntax
+
+; All unicode character with property Pattern_White_Space.
+PWS                 = .Pattern_White_Space
+
+backtick            = 0x60
+```
+
+=== Constraints
+
+These are additional conditions that can't be represented in the grammar above:
+
+=== Defaults for optional keywords
+
+* For `decimal`: both `group` and `sign` keywords are optional, and the default value is `auto`.
+  Included the value of `auto` when explicitly stating the option.
+
+* For `date_time`: the keywords `date_length`, `time_length`, `date_set`, `time_set`, `hour` and `calendar` are optional:
+
+** For `date_length`, the default value is `medium`. The CLDR has no date length entry for locales.
+   Included the value of `medium` when explicitly stating the option.
+
+** For `time_length`, the default value is `long`. The CLDR has no time length entry for locales.
+   Included the value of `long` when explicitly stating the option.
+
+** For `date_set`, the default value is `DM`. The CLDR has no fieldset entry for locales.
+
+** For `time_set`, the default value is `HM`. The CLDR has no fieldset entry for locales.
+
+** For `hour`, the default value is `23` if the locale does not provide an hour format. Included the
+   value of `23` when explicitly stating the option.
+
+** For `calendar`, the default value is `gregory` if the locale does not provide a calendar.
+   Included the value of `gregory` when explicitly stating the option.
+
+== Note
+
+* For `date_length`, the values mean:
+
+** `long` usually indicates the full written form of the month name.
+
+** `medium` usually indicates the month abbreviation is used.
+
+** `short` usually indicates the numerical value of the month.
+
+** Locales (language and region) may only support a subset of the above date values.
+
+* For keyword `length_week`, already present but has no effect. Currently, ICU4X does not support this feature of having different lengths for month and week, though it is planned for a future release.
+
+* Currently, the ICU4X date-time format builder `FieldSetBuilder` has only one `length` field used
+  for both the date and time fieldsets; thus, there is no separate `length_week` keyword.
+
+* For `ordinal` and `plural`, only positive integers are allowed for values, which translates to
+  the `plural_category` using the ICU4X's PluralRules.
+
+* See the CLDR for supported {numbering_systems}[Numbering Systems] values.
+
+* See the CLDR for supported {calendars}[Calendars] values.
+
+== Examples
+
+* Most basic pattern, just a simple text string: "An example with no patterns.".
+
+* A complex pattern example: "There {dogs_number plural other#dogs one#one_dog} in the park.#{dogs
+  are # dogs}{one_dog is 1 dog}"
+
+== Future
+
+* For the date-time pattern, in the future, implement the keyword `length_week` once ICU4X supports different lengths for month and week.
+
+== Design Ideas
+
+* Empty strings are valid. Can mean there is no available localised version of a string, and
+  should bypass the entire parsing process, as there is nothing to do.
+
+* In text sections, when preceding a grammar syntax character with a backtick, the syntax character
+  is treated as a literal text character: backtick `++``++`, number sign `++`#++`, curly brackets
+  `++`{++` and `++`}++`, and combinations such as `++`{`#++`.
+
+=== Literal characters
+
+* `++``++` is literal `++`++` in text string.
+
+* `++`{++` is literal `{` in text string.
+
+* `++`}++` is literal `}` in text string.
+
+* `++`#++` is a literal `#` in text substring.
+
+* `++`{`#++` is literal `{#` in text string. Both need to be escaped.
+
+* Future: `{}` is literal `{}` in text string as it is just an empty pattern.
+
+=== patterns
+
+* After `++#++` separator of main string, `++{++identifier {text}}` is a named selection branch for
+  complex pattern types, that branches on values. Placing the branches at the end of the entire
+  string.
+
+* `++#++` is a pattern for the number in plural formatting substring.
+
+* `{++`text`++}` indicates literal constant text, usually the names of people, places, or products.
+
+* `{#command [parameter]*}` indicates a user-defined command (a call-back function) to produce
+  constant string, such as file paths.
+
+* `{identifier [parameter]*}` pattern for some value.

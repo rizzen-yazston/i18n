@@ -11,7 +11,7 @@ use std::iter::FromIterator;
 use std::path::PathBuf;
 use std::str::FromStr;
 
-/// Registry for pattern commands callback functions.
+/// A registry for pattern commands callback functions.
 ///
 /// # Examples
 ///
@@ -94,9 +94,8 @@ impl CommandRegistry {
     /// }
     /// ```
     pub fn insert(
-        //<T: AsRef<str>>(
         &self,
-        command: &str, //T,
+        command: &str,
         function: fn(Vec<PlaceholderValue>) -> Result<String, CommandError>,
     ) -> Result<(), CommandError> {
         {
@@ -133,9 +132,8 @@ impl CommandRegistry {
     /// ```
     #[allow(clippy::type_complexity)]
     pub fn command(
-        //<T: AsRef<str>>(
         &self,
-        command: &str, //T,
+        command: &str,
     ) -> Result<fn(Vec<PlaceholderValue>) -> Result<String, CommandError>, CommandError> {
         let binding = self.registry.borrow();
         let Some(result) = binding.get(command) else {
@@ -177,6 +175,7 @@ impl Default for CommandRegistry {
 /// The following commands are provided by this crate.
 ///
 /// Format a file path according to the OS being used.
+///
 /// Requires 1 parameter having type of [`PlaceholderValue`]`::String`.
 /// Additional parameters are simply ignored.
 pub fn file_path(parameters: Vec<PlaceholderValue>) -> Result<String, CommandError> {
@@ -189,7 +188,7 @@ pub fn file_path(parameters: Vec<PlaceholderValue>) -> Result<String, CommandErr
             return Err(CommandError::InvalidType(
                 "command identifier".to_string(),
                 0,
-            ))
+            ));
         }
     };
     if parameters.len() < 2 {
@@ -203,8 +202,10 @@ pub fn file_path(parameters: Vec<PlaceholderValue>) -> Result<String, CommandErr
     Ok(path.display().to_string())
 }
 
-/// Select a or an for english words passed as parameter.
-/// Requires 1 parameter having type of [`PlaceholderValue`]`::String`.
+/// A very simplistic implementation to select a or an for English words passed
+/// as parameter.
+///
+/// Requires only 1 parameter having type of [`PlaceholderValue`]`::String`.
 /// Additional parameters are simply ignored.
 pub fn english_a_or_an(parameters: Vec<PlaceholderValue>) -> Result<String, CommandError> {
     let command = match &parameters[0] {
@@ -216,7 +217,7 @@ pub fn english_a_or_an(parameters: Vec<PlaceholderValue>) -> Result<String, Comm
             return Err(CommandError::InvalidType(
                 "command identifier".to_string(),
                 0,
-            ))
+            ));
         }
     };
     if parameters.len() < 2 {

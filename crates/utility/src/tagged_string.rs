@@ -15,19 +15,19 @@ use std::sync::Arc as RefCount;
 
 /// Tagged string.
 ///
-/// The immutable `TaggedString` type simply associates an identifier tag
+/// The immutable `TaggedString` type associates an identifier tag
 /// ([`Rc`]`<`[`LanguageTag`]`>` or [`Arc`]`<LanguageTag>`) to a text string
 /// (String).
 ///
-/// In the context of the `i18n` project, the identifier tag is expected to be a
-/// [BCP 47 Language Tag] string, even though any identifier could be used.
+/// In the context of the `i18n` project, the identifier tag needs to be a
+/// [BCP 47 Language Tag] string.
 ///
 /// # Examples
 ///
 /// ```
 /// use i18n_utility::{TaggedString, LanguageTagRegistry};
 ///
-/// let registry = LanguageTagRegistry::new();
+/// let registry = LanguageTagRegistry::default();
 /// let string = "This is a test string.";
 /// let tag = registry.tag("en-ZA").expect("Failed to canonicalise language tag.");
 /// let tagged_string = TaggedString::new(string, &tag);
@@ -53,7 +53,7 @@ impl TaggedString {
     /// ```
     /// use i18n_utility::{TaggedString, LanguageTagRegistry};
     ///
-    /// let registry = LanguageTagRegistry::new();
+    /// let registry = LanguageTagRegistry::default();
     /// let string = "This is a test string.";
     /// let tag = registry.tag("en-ZA").expect("Failed to canonicalise language tag.");
     /// let tagged_string = TaggedString::new( string, &tag );
@@ -78,7 +78,7 @@ impl TaggedString {
     /// ```
     /// use i18n_utility::{TaggedString, LanguageTagRegistry};
     ///
-    /// let registry = LanguageTagRegistry::new();
+    /// let registry = LanguageTagRegistry::default();
     /// let string = "This is a test string.";
     /// let tag = registry.tag("en-ZA").expect("Failed to canonicalise language tag.");
     /// let tagged_string = TaggedString::new( string, &tag );
@@ -102,7 +102,7 @@ impl TaggedString {
     /// ```
     /// use i18n_utility::{TaggedString, LanguageTagRegistry};
     ///
-    /// let registry = LanguageTagRegistry::new();
+    /// let registry = LanguageTagRegistry::default();
     /// let tag = registry.tag("en-ZA").expect("Failed to canonicalise language tag.");
     /// let tagged_string = TaggedString::new( "This is a test string.", &tag );
     /// assert_eq!( tagged_string.tag(), &tag, "Locale failed." );
@@ -128,7 +128,7 @@ mod tests {
 
     #[test]
     fn string_with_tag() {
-        let registry = LanguageTagRegistry::new();
+        let registry = LanguageTagRegistry::new(false);
         let string = "This is a test string.";
         let tag = registry.tag("en-ZA").unwrap();
         let tagged_string = TaggedString::new(string, &tag);

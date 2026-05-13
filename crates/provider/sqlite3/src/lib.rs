@@ -8,14 +8,14 @@
 //!
 //! This crate consists of five modules:
 //!
-//! * [`editor`]: Additional functionality for localisation editors,
+//! * `editor`: Additional functionality for localisation editors,
 //!
-//! * [`error`]: Contains the error enum for the Sqlite3 provider,
+//! * [`error`]: Contains the error enum for the SQLite3 provider,
 //!
-//! * [`provider`]: The provider implementation using Sqlite3 for the data
-//!     store,
+//! * [`provider`]: The provider implementation using SQLite3 for the data
+//!   store,
 //!
-//! * `schema`: Contains the database query functions.
+//! * [`schema`]: Contains the database schema and query functions.
 //!
 //! # Features
 //!
@@ -25,18 +25,19 @@
 //!
 //! * `log`: To provide some logging information.
 //!
-//! * `sync`: Allow for rust's concurrency capabilities to be used. Use of `Arc`
-//!     and `Mutex` instead `Rc` and `RefCell`.
+//! * `sync`: Allow the use of Rust's concurrency capabilities. Use of `Arc`
+//!   and `Mutex` instead of `Rc` and `RefCell`.
 //!
 //! # Modules
 //!
-//! ## `provider`: Sqlite3 provider for localisation strings.
+//! ## `provider`: SQLite3 provider for localisation strings.
 //!
-//! This crate implements [`LocalisationProviderTrait`] using Sqlite3 as the
-//! data store for localisation strings. As a directory path is used at the time
-//! of creating a `LocalisationProviderSqlite3` instance, it means that an
-//! application can have multiple data stores for both application localisation
-//! strings, and also for data packages' localisation strings.
+//! This crate implements [`LocalisationProviderTrait`] using SQLite3 as the
+//! data store for localisation strings. The `LocalisationProviderSqlite3`
+//! instance stores the directory path internally; there may be multiple
+//! `LocalisationProviderSqlite3` instances, each having a different directory
+//! path. An application can have multiple data stores for both application
+//! localisation strings and data-package localisation strings.
 //!
 //! ### Examples
 //!
@@ -49,14 +50,14 @@
 //!
 //! fn main() -> Result<(), Box<dyn Error>> {
 //!     let path = "./l10n/";
-//!     let registry = Rc::new( LanguageTagRegistry::new() );
+//!     let registry = Rc::new( LanguageTagRegistry::default() );
 //!     let tag = registry.tag( "en" )?;
 //!     let provider = LocalisationProviderSqlite3::try_new(
 //!         path,
 //!         &registry,
 //!         false
 //!     )?;
-//!     let strings = provider.strings(
+//!     let strings = provider.messages(
 //!         "i18n_provider_sqlite3",
 //!         "path_conversion",
 //!         &tag,
@@ -68,7 +69,7 @@
 //! }
 //! ```
 //!
-//! # Localisation Sqlite3 templates
+//! # Localisation SQLite3 templates
 //!
 //! Can find the templates `all_in_one.sqlite3` and component
 //! `application.sqlite3` for the application in the `l10n` directory.
@@ -83,9 +84,6 @@ use std::rc::Rc;
 use std::cell::RefCell;
 
 #[cfg(doc)]
-use i18n_utility::TaggedString;
-
-#[cfg(doc)]
 use i18n_provider::LocalisationProviderTrait;
 
 pub mod provider;
@@ -95,7 +93,7 @@ pub use error::*;
 pub mod schema;
 pub use schema::*;
 
-//#[cfg(feature = "editor")]
+#[cfg(feature = "editor")]
 pub mod editor;
-
-pub use editor::*; // this is temporary
+#[cfg(feature = "editor")]
+pub use editor::*;

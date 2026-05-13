@@ -8,7 +8,7 @@
 use crate::{IcuDataProvider, LexerError};
 
 #[allow(unused_imports)]
-use icu_properties::sets::CodePointSetData;
+use icu_properties::CodePointSetData;
 
 #[cfg(feature = "buffer")]
 #[allow(unused_imports)]
@@ -27,10 +27,9 @@ use icu_provider_blob::BlobDataProvider;
 #[cfg(feature = "fs")]
 use icu_provider_fs::FsDataProvider;
 
+use core::iter::IntoIterator;
 use std::vec::IntoIter;
 use std::{char, str};
-//use core::fmt::{Display, Formatter, Result as FmtResult};
-use core::iter::IntoIterator;
 
 #[cfg(not(feature = "sync"))]
 use std::rc::Rc as RefCount;
@@ -54,17 +53,17 @@ use icu_provider_fs::FsDataProvider;
 /// The available token types:
 ///
 /// * WhiteSpace contains only white space (Pattern_White_Space ([UAX #31]))
-///     characters;
+///   characters;
 ///
-/// * Identifier contains only characters, that are not white space, or syntax
-///     (including grammar);
+/// * Identifier contains only characters that are not white space, or syntax
+///   (including grammar);
 ///
 /// * Grammar contains a single syntax character: any of the valid grammar
-///     syntax characters;
+///   syntax characters;
 ///
 /// * Syntax contains only syntax (Pattern_Syntax (UAX #31)) characters, which
-///     generally consists of punctuation and control characters, and not
-///     including grammar syntax characters.
+///   generally consist of punctuation and control characters, and does not
+///   include grammar syntax characters.
 ///
 /// [UAX #31]: https://www.unicode.org/reports/tr31/
 #[derive(Debug, Copy, Clone, PartialEq)]
@@ -76,15 +75,15 @@ pub enum TokenType {
 }
 
 /// A simple generic token struct, which contains a string slice of the original
-/// string and information pertaining to the slice. The information assigned to
-/// the string slice are:
+/// string and information about the slice. The information assigned to
+/// the string slice is:
 ///
 /// * a token type;
 ///
-/// * the starting position of token in terms of bytes, characters and
-///     graphemes;
+/// * the starting position of the token in terms of bytes, characters, and
+///   graphemes;
 ///
-/// * the length of token in terms of bytes, characters and graphemes.
+/// * the length of a token in terms of bytes, characters and graphemes.
 #[derive(Debug, Clone)]
 pub struct Token {
     pub string: String,           // Fragment of the original string.
@@ -102,7 +101,8 @@ pub struct Token {
 /// provided grammar syntax and ICU data provider.
 ///
 /// The `LexerIterator` appears to be a borrow iterator, though internally an
-/// owned iterator is used containing copy of the provided string reference.
+/// owned iterator is used that contains a copy of the provided string
+/// reference.
 ///
 /// See module documentation for two examples.
 pub struct LexerIterator {
@@ -142,11 +142,15 @@ impl LexerIterator {
         let grammar = grammar.chars().collect::<Vec<_>>();
         let token_type = if icu_data_provider
             .white_space()
-            .as_borrowed()
+            //.as_borrowed()
             .contains(character)
         {
             TokenType::WhiteSpace
-        } else if icu_data_provider.syntax().as_borrowed().contains(character) {
+        } else if icu_data_provider
+            .syntax()
+            //.as_borrowed()
+            .contains(character)
+        {
             if grammar.contains(&character) {
                 TokenType::Grammar
             } else {
@@ -178,14 +182,14 @@ impl LexerIterator {
         if self
             .icu_data_provider
             .white_space()
-            .as_borrowed()
+            //.as_borrowed()
             .contains(*character)
         {
             TokenType::WhiteSpace
         } else if self
             .icu_data_provider
             .syntax()
-            .as_borrowed()
+            //.as_borrowed()
             .contains(*character)
         {
             if self.grammar.contains(character) {

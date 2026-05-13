@@ -6,11 +6,16 @@
 use i18n_utility::{Category, ScriptData, ScriptDirection};
 use std::collections::HashMap;
 
+/// A data provider for script information.
+///
+/// Note: Makes use of CLDR 48.2 (2026-03-30) and ISO 15924 for creating this
+/// compiled data struct.
 pub struct DataProvider {
     data: HashMap<String, ScriptData>,
 }
 
 impl DataProvider {
+    /// Create a new `DataProvider` instance.
     pub fn new() -> DataProvider {
         let mut data = HashMap::<String, ScriptData>::new();
         data.insert(
@@ -19,6 +24,7 @@ impl DataProvider {
                 category: Category::Alphabetic,
                 directions: vec![ScriptDirection::DownLeft],
                 historic: false,
+                english: "Adlam".to_string(),
             },
         );
         data.insert(
@@ -27,6 +33,7 @@ impl DataProvider {
                 category: Category::Alphabetic,
                 directions: vec![ScriptDirection::DownRight],
                 historic: true,
+                english: "Caucasian Albanian".to_string(),
             },
         );
         data.insert(
@@ -35,6 +42,7 @@ impl DataProvider {
                 category: Category::Abugida,
                 directions: vec![ScriptDirection::DownRight],
                 historic: true,
+                english: "Ahom".to_string(),
             },
         );
         data.insert(
@@ -43,6 +51,7 @@ impl DataProvider {
                 category: Category::Abjad,
                 directions: vec![ScriptDirection::DownLeft],
                 historic: false,
+                english: "Arabic".to_string(),
             },
         );
         data.insert(
@@ -51,6 +60,7 @@ impl DataProvider {
                 category: Category::Abjad,
                 directions: vec![ScriptDirection::DownLeft],
                 historic: true,
+                english: "Imperial Aramaic".to_string(),
             },
         );
         data.insert(
@@ -59,6 +69,7 @@ impl DataProvider {
                 category: Category::Alphabetic,
                 directions: vec![ScriptDirection::DownLeft],
                 historic: false,
+                english: "Armenian".to_string(),
             },
         );
         data.insert(
@@ -67,6 +78,7 @@ impl DataProvider {
                 category: Category::Alphabetic,
                 directions: vec![ScriptDirection::DownLeft],
                 historic: true,
+                english: "Avestan".to_string(),
             },
         );
         data.insert(
@@ -75,6 +87,7 @@ impl DataProvider {
                 category: Category::Abugida,
                 directions: vec![ScriptDirection::DownRight],
                 historic: false,
+                english: "Balinese".to_string(),
             },
         );
         data.insert(
@@ -83,6 +96,7 @@ impl DataProvider {
                 category: Category::Syllabic,
                 directions: vec![ScriptDirection::DownRight],
                 historic: false,
+                english: "Bamum".to_string(),
             },
         );
         data.insert(
@@ -91,6 +105,7 @@ impl DataProvider {
                 category: Category::Alphabetic,
                 directions: vec![ScriptDirection::DownRight],
                 historic: true,
+                english: "Bassa Vah".to_string(),
             },
         );
         data.insert(
@@ -99,6 +114,7 @@ impl DataProvider {
                 category: Category::Abugida,
                 directions: vec![ScriptDirection::DownRight],
                 historic: false,
+                english: "Batak".to_string(),
             },
         );
         data.insert(
@@ -107,6 +123,16 @@ impl DataProvider {
                 category: Category::Abugida,
                 directions: vec![ScriptDirection::DownRight],
                 historic: false,
+                english: "Bangla".to_string(),
+            },
+        );
+        data.insert(
+            "Berf".to_string(),
+            ScriptData {
+                category: Category::Alphabetic,
+                directions: vec![ScriptDirection::DownRight],
+                historic: false,
+                english: "Beria Erfe".to_string(),
             },
         );
         data.insert(
@@ -115,6 +141,7 @@ impl DataProvider {
                 category: Category::Abugida,
                 directions: vec![ScriptDirection::DownRight],
                 historic: true,
+                english: "Bhaiksuki".to_string(),
             },
         );
         data.insert(
@@ -123,6 +150,7 @@ impl DataProvider {
                 category: Category::Alphabetic,
                 directions: vec![ScriptDirection::DownRight, ScriptDirection::DownLeft],
                 historic: false,
+                english: "Bopomofo".to_string(),
             },
         );
         data.insert(
@@ -131,14 +159,17 @@ impl DataProvider {
                 category: Category::Abugida,
                 directions: vec![ScriptDirection::DownRight],
                 historic: true,
+                english: "Brahmi".to_string(),
             },
         );
         data.insert(
+            // Not in the CLDR.
             "Brai".to_string(),
             ScriptData {
                 category: Category::Alphabetic,
-                directions: vec![ScriptDirection::DownRight],
+                directions: vec![ScriptDirection::DownRight, ScriptDirection::DownLeft],
                 historic: false,
+                english: "Braille".to_string(),
             },
         );
         data.insert(
@@ -147,6 +178,7 @@ impl DataProvider {
                 category: Category::Abugida,
                 directions: vec![ScriptDirection::DownRight],
                 historic: false,
+                english: "Buginese".to_string(),
             },
         );
         data.insert(
@@ -155,6 +187,7 @@ impl DataProvider {
                 category: Category::Abugida,
                 directions: vec![ScriptDirection::DownRight],
                 historic: false,
+                english: "Buhid".to_string(),
             },
         );
         data.insert(
@@ -163,6 +196,7 @@ impl DataProvider {
                 category: Category::Abugida,
                 directions: vec![ScriptDirection::DownRight],
                 historic: false,
+                english: "Chakma".to_string(),
             },
         );
         data.insert(
@@ -171,6 +205,7 @@ impl DataProvider {
                 category: Category::Abugida,
                 directions: vec![ScriptDirection::DownRight],
                 historic: false,
+                english: "Unified Canadian Aboriginal Syllabics".to_string(),
             },
         );
         data.insert(
@@ -179,6 +214,7 @@ impl DataProvider {
                 category: Category::Alphabetic,
                 directions: vec![ScriptDirection::DownRight, ScriptDirection::DownLeft],
                 historic: true,
+                english: "Carian".to_string(),
             },
         );
         data.insert(
@@ -187,6 +223,7 @@ impl DataProvider {
                 category: Category::Abugida,
                 directions: vec![ScriptDirection::DownRight],
                 historic: false,
+                english: "Cham".to_string(),
             },
         );
         data.insert(
@@ -195,6 +232,7 @@ impl DataProvider {
                 category: Category::Syllabic,
                 directions: vec![ScriptDirection::DownRight],
                 historic: false,
+                english: "Cherokee".to_string(),
             },
         );
         data.insert(
@@ -203,6 +241,7 @@ impl DataProvider {
                 category: Category::Abjad,
                 directions: vec![ScriptDirection::DownLeft],
                 historic: true,
+                english: "Chorasmian".to_string(),
             },
         );
         data.insert(
@@ -211,6 +250,7 @@ impl DataProvider {
                 category: Category::Alphabetic,
                 directions: vec![ScriptDirection::DownRight],
                 historic: true,
+                english: "Coptic".to_string(),
             },
         );
         data.insert(
@@ -219,6 +259,7 @@ impl DataProvider {
                 category: Category::Syllabic,
                 directions: vec![ScriptDirection::DownRight],
                 historic: true,
+                english: "Cypro-Minoan".to_string(),
             },
         );
         data.insert(
@@ -227,6 +268,7 @@ impl DataProvider {
                 category: Category::Syllabic,
                 directions: vec![ScriptDirection::DownLeft],
                 historic: true,
+                english: "Cypriot".to_string(),
             },
         );
         data.insert(
@@ -235,6 +277,7 @@ impl DataProvider {
                 category: Category::Alphabetic,
                 directions: vec![ScriptDirection::DownRight],
                 historic: false,
+                english: "Cyrillic".to_string(),
             },
         );
         data.insert(
@@ -243,6 +286,7 @@ impl DataProvider {
                 category: Category::Alphabetic,
                 directions: vec![ScriptDirection::DownRight],
                 historic: false,
+                english: "Cyrillic (Old Church Slavonic variant)".to_string(),
             },
         );
         data.insert(
@@ -251,6 +295,7 @@ impl DataProvider {
                 category: Category::Abugida,
                 directions: vec![ScriptDirection::DownRight],
                 historic: false,
+                english: "Devanagari (Nagari)".to_string(),
             },
         );
         data.insert(
@@ -259,6 +304,7 @@ impl DataProvider {
                 category: Category::Abugida,
                 directions: vec![ScriptDirection::DownRight],
                 historic: true,
+                english: "Dives Akuru".to_string(),
             },
         );
         data.insert(
@@ -267,6 +313,7 @@ impl DataProvider {
                 category: Category::Abugida,
                 directions: vec![ScriptDirection::DownRight],
                 historic: true,
+                english: "Dogra".to_string(),
             },
         );
         data.insert(
@@ -275,6 +322,7 @@ impl DataProvider {
                 category: Category::Alphabetic,
                 directions: vec![ScriptDirection::DownRight],
                 historic: false,
+                english: "Deseret (Mormon)".to_string(),
             },
         );
         data.insert(
@@ -283,6 +331,31 @@ impl DataProvider {
                 category: Category::Special,
                 directions: vec![ScriptDirection::DownRight],
                 historic: false,
+                english: "Duployan shorthand, Duployan stenography".to_string(),
+            },
+        );
+        data.insert(
+            "Egyd".to_string(),
+            ScriptData {
+                category: Category::Logographic,
+                directions: vec![
+                    ScriptDirection::DownRight,
+                    ScriptDirection::DownLeft, // Boustrophedon
+                ],
+                historic: true,
+                english: "Egyptian demotic".to_string(),
+            },
+        );
+        data.insert(
+            "Egyh".to_string(),
+            ScriptData {
+                category: Category::Logographic,
+                directions: vec![
+                    ScriptDirection::DownRight,
+                    ScriptDirection::DownLeft, // Boustrophedon
+                ],
+                historic: true,
+                english: "Egyptian hieratic".to_string(),
             },
         );
         data.insert(
@@ -294,6 +367,7 @@ impl DataProvider {
                     ScriptDirection::DownLeft, // Boustrophedon
                 ],
                 historic: true,
+                english: "Egyptian hieroglyphs".to_string(),
             },
         );
         data.insert(
@@ -302,6 +376,7 @@ impl DataProvider {
                 category: Category::Alphabetic,
                 directions: vec![ScriptDirection::DownRight],
                 historic: true,
+                english: "Elbasan".to_string(),
             },
         );
         data.insert(
@@ -310,6 +385,7 @@ impl DataProvider {
                 category: Category::Abjad,
                 directions: vec![ScriptDirection::DownLeft],
                 historic: true,
+                english: "Elymaic".to_string(),
             },
         );
         data.insert(
@@ -318,6 +394,7 @@ impl DataProvider {
                 category: Category::Abugida,
                 directions: vec![ScriptDirection::DownRight],
                 historic: true,
+                english: "Ethiopic (Geʻez)".to_string(),
             },
         );
         data.insert(
@@ -326,6 +403,7 @@ impl DataProvider {
                 category: Category::Alphabetic,
                 directions: vec![ScriptDirection::DownLeft],
                 historic: false,
+                english: "Garay".to_string(),
             },
         );
         data.insert(
@@ -334,6 +412,7 @@ impl DataProvider {
                 category: Category::Alphabetic,
                 directions: vec![ScriptDirection::DownRight],
                 historic: false,
+                english: "Khutsuri (Asomtavruli and Nuskhuri)".to_string(),
             },
         );
         data.insert(
@@ -342,6 +421,7 @@ impl DataProvider {
                 category: Category::Alphabetic,
                 directions: vec![ScriptDirection::DownRight],
                 historic: false,
+                english: "Georgian (Mkhedruli and Mtavruli)".to_string(),
             },
         );
         data.insert(
@@ -350,6 +430,7 @@ impl DataProvider {
                 category: Category::Alphabetic,
                 directions: vec![ScriptDirection::DownRight],
                 historic: true,
+                english: "Glagolitic".to_string(),
             },
         );
         data.insert(
@@ -358,6 +439,7 @@ impl DataProvider {
                 category: Category::Abugida,
                 directions: vec![ScriptDirection::DownRight],
                 historic: false,
+                english: "Gunjala Gondi".to_string(),
             },
         );
         data.insert(
@@ -366,6 +448,7 @@ impl DataProvider {
                 category: Category::Abugida,
                 directions: vec![ScriptDirection::DownRight],
                 historic: false,
+                english: "Masaram Gondi".to_string(),
             },
         );
         data.insert(
@@ -374,6 +457,7 @@ impl DataProvider {
                 category: Category::Alphabetic,
                 directions: vec![ScriptDirection::DownRight],
                 historic: true,
+                english: "Gothic".to_string(),
             },
         );
         data.insert(
@@ -382,6 +466,7 @@ impl DataProvider {
                 category: Category::Abugida,
                 directions: vec![ScriptDirection::DownRight],
                 historic: false,
+                english: "Grantha".to_string(),
             },
         );
         data.insert(
@@ -393,6 +478,7 @@ impl DataProvider {
                     ScriptDirection::DownLeft, // Boustrophedon
                 ],
                 historic: false,
+                english: "Greek".to_string(),
             },
         );
         data.insert(
@@ -401,6 +487,7 @@ impl DataProvider {
                 category: Category::Abugida,
                 directions: vec![ScriptDirection::DownRight],
                 historic: false,
+                english: "Gujarati".to_string(),
             },
         );
         data.insert(
@@ -409,6 +496,7 @@ impl DataProvider {
                 category: Category::Abugida,
                 directions: vec![ScriptDirection::DownRight],
                 historic: false,
+                english: "Gurung Khema".to_string(),
             },
         );
         data.insert(
@@ -417,6 +505,7 @@ impl DataProvider {
                 category: Category::Abugida,
                 directions: vec![ScriptDirection::DownRight],
                 historic: false,
+                english: "Gurmukhi".to_string(),
             },
         );
         data.insert(
@@ -430,6 +519,7 @@ impl DataProvider {
                     ScriptDirection::RightDown,
                 ],
                 historic: false,
+                english: "Han with Bopomofo (alias for Han + Bopomofo)".to_string(),
             },
         );
         data.insert(
@@ -442,6 +532,7 @@ impl DataProvider {
                     ScriptDirection::RightDown, // Historical
                 ],
                 historic: false,
+                english: "Hangul (Hangŭl, Hangeul)".to_string(),
             },
         );
         data.insert(
@@ -450,6 +541,7 @@ impl DataProvider {
                 category: Category::Logographic,
                 directions: vec![ScriptDirection::LeftDown, ScriptDirection::DownRight],
                 historic: false,
+                english: "Han (Hanzi, Kanji, Hanja)".to_string(),
             },
         );
         data.insert(
@@ -462,6 +554,7 @@ impl DataProvider {
                     ScriptDirection::DownRight,
                 ],
                 historic: false,
+                english: "Hanunoo (Hanunóo)".to_string(),
             },
         );
         data.insert(
@@ -470,6 +563,7 @@ impl DataProvider {
                 category: Category::Logographic,
                 directions: vec![ScriptDirection::LeftDown, ScriptDirection::DownRight],
                 historic: false,
+                english: "Han (Simplified variant)".to_string(),
             },
         );
         data.insert(
@@ -478,6 +572,7 @@ impl DataProvider {
                 category: Category::Logographic,
                 directions: vec![ScriptDirection::LeftDown, ScriptDirection::DownRight],
                 historic: false,
+                english: "Han (Traditional variant)".to_string(),
             },
         );
         data.insert(
@@ -486,6 +581,7 @@ impl DataProvider {
                 category: Category::Abjad,
                 directions: vec![ScriptDirection::DownLeft],
                 historic: true,
+                english: "Hatran".to_string(),
             },
         );
         data.insert(
@@ -494,6 +590,7 @@ impl DataProvider {
                 category: Category::Abjad,
                 directions: vec![ScriptDirection::DownLeft],
                 historic: false,
+                english: "Hebrew".to_string(),
             },
         );
         data.insert(
@@ -502,6 +599,7 @@ impl DataProvider {
                 category: Category::Syllabic,
                 directions: vec![ScriptDirection::LeftDown, ScriptDirection::DownRight],
                 historic: false,
+                english: "Hiragana".to_string(),
             },
         );
         data.insert(
@@ -514,6 +612,8 @@ impl DataProvider {
                     ScriptDirection::RightDown, // Monuments
                 ],
                 historic: true,
+                english: "Anatolian Hieroglyphs (Luwian Hieroglyphs, Hittite Hieroglyphs)"
+                    .to_string(),
             },
         );
         data.insert(
@@ -522,6 +622,7 @@ impl DataProvider {
                 category: Category::Syllabic,
                 directions: vec![ScriptDirection::DownRight],
                 historic: false,
+                english: "Pahawh Hmong".to_string(),
             },
         );
         data.insert(
@@ -530,6 +631,16 @@ impl DataProvider {
                 category: Category::Syllabic,
                 directions: vec![ScriptDirection::DownRight],
                 historic: false,
+                english: "Nyiakeng Puachue Hmong".to_string(),
+            },
+        );
+        data.insert(
+            "Hntl".to_string(),
+            ScriptData {
+                category: Category::Alphabetic,
+                directions: vec![ScriptDirection::DownRight],
+                historic: false,
+                english: "Han (Traditional variant) with Latin (alias for Hant + Latn)".to_string(),
             },
         );
         data.insert(
@@ -538,6 +649,7 @@ impl DataProvider {
                 category: Category::Syllabic,
                 directions: vec![ScriptDirection::LeftDown, ScriptDirection::DownRight],
                 historic: false,
+                english: "Japanese syllabaries (alias for Hiragana + Katakana)".to_string(),
             },
         );
         data.insert(
@@ -546,6 +658,16 @@ impl DataProvider {
                 category: Category::Alphabetic,
                 directions: vec![ScriptDirection::DownLeft],
                 historic: true,
+                english: "Old Hungarian (Hungarian Runic)".to_string(),
+            },
+        );
+        data.insert(
+            "Inds".to_string(),
+            ScriptData {
+                category: Category::Alphabetic,
+                directions: vec![ScriptDirection::DownLeft, ScriptDirection::DownRight],
+                historic: true,
+                english: "Indus (Harappan)".to_string(),
             },
         );
         data.insert(
@@ -554,6 +676,7 @@ impl DataProvider {
                 category: Category::Alphabetic,
                 directions: vec![ScriptDirection::DownLeft, ScriptDirection::DownRight],
                 historic: true,
+                english: "Old Italic (Etruscan, Oscan, etc.)".to_string(),
             },
         );
         data.insert(
@@ -562,6 +685,7 @@ impl DataProvider {
                 category: Category::Alphabetic,
                 directions: vec![ScriptDirection::LeftDown, ScriptDirection::DownRight],
                 historic: false,
+                english: "Jamo (alias for Jamo subset of Hangul)".to_string(),
             },
         );
         data.insert(
@@ -570,6 +694,7 @@ impl DataProvider {
                 category: Category::Abugida,
                 directions: vec![ScriptDirection::DownRight],
                 historic: false,
+                english: "Javanese".to_string(),
             },
         );
         data.insert(
@@ -578,6 +703,16 @@ impl DataProvider {
                 category: Category::Syllabic,
                 directions: vec![ScriptDirection::LeftDown, ScriptDirection::DownRight],
                 historic: false,
+                english: "Japanese (alias for Han + Hiragana + Katakana)".to_string(),
+            },
+        );
+        data.insert(
+            "Jurc".to_string(),
+            ScriptData {
+                category: Category::Logographic,
+                directions: vec![ScriptDirection::LeftDown],
+                historic: true,
+                english: "Jurchen".to_string(),
             },
         );
         data.insert(
@@ -586,6 +721,7 @@ impl DataProvider {
                 category: Category::Alphabetic,
                 directions: vec![ScriptDirection::DownRight],
                 historic: false,
+                english: "Kayah Li".to_string(),
             },
         );
         data.insert(
@@ -594,6 +730,7 @@ impl DataProvider {
                 category: Category::Syllabic,
                 directions: vec![ScriptDirection::LeftDown, ScriptDirection::DownRight],
                 historic: false,
+                english: "Katakana".to_string(),
             },
         );
         data.insert(
@@ -602,6 +739,7 @@ impl DataProvider {
                 category: Category::Abugida,
                 directions: vec![ScriptDirection::DownRight],
                 historic: true,
+                english: "Kawi".to_string(),
             },
         );
         data.insert(
@@ -610,6 +748,7 @@ impl DataProvider {
                 category: Category::Abugida,
                 directions: vec![ScriptDirection::DownLeft],
                 historic: true,
+                english: "Kharoshthi".to_string(),
             },
         );
         data.insert(
@@ -618,6 +757,7 @@ impl DataProvider {
                 category: Category::Abugida,
                 directions: vec![ScriptDirection::DownRight],
                 historic: false,
+                english: "Khmer".to_string(),
             },
         );
         data.insert(
@@ -626,6 +766,16 @@ impl DataProvider {
                 category: Category::Abugida,
                 directions: vec![ScriptDirection::DownLeft],
                 historic: true,
+                english: "Khojki".to_string(),
+            },
+        );
+        data.insert(
+            "Kitl".to_string(),
+            ScriptData {
+                category: Category::Logographic,
+                directions: vec![ScriptDirection::LeftDown],
+                historic: true,
+                english: "Khitan large script".to_string(),
             },
         );
         data.insert(
@@ -634,6 +784,7 @@ impl DataProvider {
                 category: Category::Logographic,
                 directions: vec![ScriptDirection::LeftDown],
                 historic: true,
+                english: "Khitan small script".to_string(),
             },
         );
         data.insert(
@@ -642,6 +793,7 @@ impl DataProvider {
                 category: Category::Abugida,
                 directions: vec![ScriptDirection::DownLeft],
                 historic: true,
+                english: "Kannada".to_string(),
             },
         );
         data.insert(
@@ -654,6 +806,16 @@ impl DataProvider {
                     ScriptDirection::RightDown, // Historical
                 ],
                 historic: false,
+                english: "Korean (alias for Hangul + Han)".to_string(),
+            },
+        );
+        data.insert(
+            "Kpel".to_string(),
+            ScriptData {
+                category: Category::Syllabic,
+                directions: vec![ScriptDirection::DownRight],
+                historic: false,
+                english: "Kpelle".to_string(),
             },
         );
         data.insert(
@@ -662,6 +824,7 @@ impl DataProvider {
                 category: Category::Abugida,
                 directions: vec![ScriptDirection::DownRight],
                 historic: false,
+                english: "Kirat Rai".to_string(),
             },
         );
         data.insert(
@@ -670,6 +833,7 @@ impl DataProvider {
                 category: Category::Abugida,
                 directions: vec![ScriptDirection::DownLeft],
                 historic: true,
+                english: "Kaithi".to_string(),
             },
         );
         data.insert(
@@ -678,6 +842,7 @@ impl DataProvider {
                 category: Category::Abugida,
                 directions: vec![ScriptDirection::DownRight],
                 historic: false,
+                english: "Tai Tham (Lanna)".to_string(),
             },
         );
         data.insert(
@@ -686,6 +851,7 @@ impl DataProvider {
                 category: Category::Abugida,
                 directions: vec![ScriptDirection::DownRight],
                 historic: false,
+                english: "Lao".to_string(),
             },
         );
         data.insert(
@@ -694,6 +860,7 @@ impl DataProvider {
                 category: Category::Alphabetic,
                 directions: vec![ScriptDirection::DownRight],
                 historic: false,
+                english: "Latin (Fraktur variant)".to_string(),
             },
         );
         data.insert(
@@ -702,6 +869,7 @@ impl DataProvider {
                 category: Category::Alphabetic,
                 directions: vec![ScriptDirection::DownRight],
                 historic: false,
+                english: "Latin (Gaelic variant)".to_string(),
             },
         );
         data.insert(
@@ -710,6 +878,16 @@ impl DataProvider {
                 category: Category::Alphabetic,
                 directions: vec![ScriptDirection::DownRight],
                 historic: false,
+                english: "Latin".to_string(),
+            },
+        );
+        data.insert(
+            "Leke".to_string(),
+            ScriptData {
+                category: Category::Abugida,
+                directions: vec![ScriptDirection::DownRight],
+                historic: false,
+                english: "Leke".to_string(),
             },
         );
         data.insert(
@@ -718,6 +896,7 @@ impl DataProvider {
                 category: Category::Abugida,
                 directions: vec![ScriptDirection::DownRight],
                 historic: false,
+                english: "Lepcha (Róng)".to_string(),
             },
         );
         data.insert(
@@ -726,6 +905,7 @@ impl DataProvider {
                 category: Category::Abugida,
                 directions: vec![ScriptDirection::DownRight],
                 historic: false,
+                english: "Limbu".to_string(),
             },
         );
         data.insert(
@@ -734,6 +914,7 @@ impl DataProvider {
                 category: Category::Syllabic,
                 directions: vec![ScriptDirection::DownRight],
                 historic: true,
+                english: "Linear A".to_string(),
             },
         );
         data.insert(
@@ -742,6 +923,7 @@ impl DataProvider {
                 category: Category::Syllabic,
                 directions: vec![ScriptDirection::DownRight],
                 historic: true,
+                english: "Linear B".to_string(),
             },
         );
         data.insert(
@@ -750,6 +932,16 @@ impl DataProvider {
                 category: Category::Alphabetic,
                 directions: vec![ScriptDirection::DownRight],
                 historic: false,
+                english: "Lisu (Fraser)".to_string(),
+            },
+        );
+        data.insert(
+            "Loma".to_string(),
+            ScriptData {
+                category: Category::Syllabic,
+                directions: vec![ScriptDirection::DownRight],
+                historic: false,
+                english: "Loma".to_string(),
             },
         );
         data.insert(
@@ -758,6 +950,7 @@ impl DataProvider {
                 category: Category::Alphabetic,
                 directions: vec![ScriptDirection::DownRight],
                 historic: true,
+                english: "Lycian".to_string(),
             },
         );
         data.insert(
@@ -766,6 +959,7 @@ impl DataProvider {
                 category: Category::Alphabetic,
                 directions: vec![ScriptDirection::DownLeft],
                 historic: true,
+                english: "Lydian".to_string(),
             },
         );
         data.insert(
@@ -774,6 +968,7 @@ impl DataProvider {
                 category: Category::Abugida,
                 directions: vec![ScriptDirection::DownRight],
                 historic: true,
+                english: "Mahajani".to_string(),
             },
         );
         data.insert(
@@ -782,6 +977,7 @@ impl DataProvider {
                 category: Category::Abugida,
                 directions: vec![ScriptDirection::DownRight],
                 historic: true,
+                english: "Makasar".to_string(),
             },
         );
         data.insert(
@@ -790,6 +986,7 @@ impl DataProvider {
                 category: Category::Alphabetic,
                 directions: vec![ScriptDirection::DownLeft],
                 historic: false,
+                english: "Mandaic, Mandaean".to_string(),
             },
         );
         data.insert(
@@ -798,6 +995,7 @@ impl DataProvider {
                 category: Category::Abjad,
                 directions: vec![ScriptDirection::DownLeft],
                 historic: true,
+                english: "Manichaean".to_string(),
             },
         );
         data.insert(
@@ -806,6 +1004,16 @@ impl DataProvider {
                 category: Category::Abugida,
                 directions: vec![ScriptDirection::DownRight],
                 historic: true,
+                english: "Marchen".to_string(),
+            },
+        );
+        data.insert(
+            "Maya".to_string(),
+            ScriptData {
+                category: Category::Logographic,
+                directions: vec![ScriptDirection::RightDown],
+                historic: true,
+                english: "Mayan hieroglyphs".to_string(),
             },
         );
         data.insert(
@@ -814,6 +1022,7 @@ impl DataProvider {
                 category: Category::Alphabetic,
                 directions: vec![ScriptDirection::DownRight],
                 historic: false,
+                english: "Medefaidrin (Oberi Okaime, Oberi Ɔkaimɛ)".to_string(),
             },
         );
         data.insert(
@@ -822,6 +1031,7 @@ impl DataProvider {
                 category: Category::Syllabic,
                 directions: vec![ScriptDirection::DownLeft],
                 historic: false,
+                english: "Mende Kikakui".to_string(),
             },
         );
         data.insert(
@@ -830,6 +1040,7 @@ impl DataProvider {
                 category: Category::Abugida,
                 directions: vec![ScriptDirection::DownLeft],
                 historic: true,
+                english: "Meroitic Cursive".to_string(),
             },
         );
         data.insert(
@@ -838,6 +1049,7 @@ impl DataProvider {
                 category: Category::Abugida,
                 directions: vec![ScriptDirection::DownLeft],
                 historic: true,
+                english: "Meroitic Hieroglyphs".to_string(),
             },
         );
         data.insert(
@@ -846,6 +1058,7 @@ impl DataProvider {
                 category: Category::Abugida,
                 directions: vec![ScriptDirection::DownRight],
                 historic: false,
+                english: "Malayalam".to_string(),
             },
         );
         data.insert(
@@ -854,6 +1067,7 @@ impl DataProvider {
                 category: Category::Abugida,
                 directions: vec![ScriptDirection::DownRight],
                 historic: true,
+                english: "Modi, Moḍī".to_string(),
             },
         );
         data.insert(
@@ -862,6 +1076,16 @@ impl DataProvider {
                 category: Category::Alphabetic,
                 directions: vec![ScriptDirection::RightDown, ScriptDirection::DownRight],
                 historic: false,
+                english: "Mongolian".to_string(),
+            },
+        );
+        data.insert(
+            "Moon".to_string(),
+            ScriptData {
+                category: Category::Alphabetic,
+                directions: vec![ScriptDirection::DownRight, ScriptDirection::DownLeft],
+                historic: false,
+                english: "Moon (Moon code, Moon script, Moon type)".to_string(),
             },
         );
         data.insert(
@@ -870,6 +1094,7 @@ impl DataProvider {
                 category: Category::Alphabetic,
                 directions: vec![ScriptDirection::DownRight],
                 historic: false,
+                english: "Mro, Mru".to_string(),
             },
         );
         data.insert(
@@ -878,6 +1103,7 @@ impl DataProvider {
                 category: Category::Abugida,
                 directions: vec![ScriptDirection::DownRight],
                 historic: false,
+                english: "Meitei Mayek (Meithei, Meetei)".to_string(),
             },
         );
         data.insert(
@@ -886,6 +1112,7 @@ impl DataProvider {
                 category: Category::Abugida,
                 directions: vec![ScriptDirection::DownRight],
                 historic: true,
+                english: "Multani".to_string(),
             },
         );
         data.insert(
@@ -894,6 +1121,7 @@ impl DataProvider {
                 category: Category::Abugida,
                 directions: vec![ScriptDirection::DownRight],
                 historic: false,
+                english: "Myanmar (Burmese)".to_string(),
             },
         );
         data.insert(
@@ -902,6 +1130,7 @@ impl DataProvider {
                 category: Category::Alphabetic,
                 directions: vec![ScriptDirection::DownRight],
                 historic: false,
+                english: "Nag Mundari".to_string(),
             },
         );
         data.insert(
@@ -910,6 +1139,7 @@ impl DataProvider {
                 category: Category::Abugida,
                 directions: vec![ScriptDirection::DownRight],
                 historic: true,
+                english: "Nandinagari".to_string(),
             },
         );
         data.insert(
@@ -918,6 +1148,7 @@ impl DataProvider {
                 category: Category::Abjad,
                 directions: vec![ScriptDirection::DownLeft],
                 historic: true,
+                english: "Old North Arabian (Ancient North Arabian)".to_string(),
             },
         );
         data.insert(
@@ -926,6 +1157,7 @@ impl DataProvider {
                 category: Category::Abjad,
                 directions: vec![ScriptDirection::DownLeft],
                 historic: true,
+                english: "Nabataean".to_string(),
             },
         );
         data.insert(
@@ -934,6 +1166,25 @@ impl DataProvider {
                 category: Category::Abugida,
                 directions: vec![ScriptDirection::DownRight],
                 historic: true,
+                english: "Newa, Newar, Newari, Nepāla lipi".to_string(),
+            },
+        );
+        data.insert(
+            "Nkdb".to_string(),
+            ScriptData {
+                category: Category::Logographic,
+                directions: vec![ScriptDirection::DownLeft],
+                historic: false,
+                english: "Naxi Dongba (Nakhi Tomba)".to_string(),
+            },
+        );
+        data.insert(
+            "Nkgb".to_string(),
+            ScriptData {
+                category: Category::Syllabic,
+                directions: vec![ScriptDirection::DownLeft],
+                historic: false,
+                english: "Naxi Geba (Nakhi Geba)".to_string(),
             },
         );
         data.insert(
@@ -942,6 +1193,7 @@ impl DataProvider {
                 category: Category::Alphabetic,
                 directions: vec![ScriptDirection::DownLeft],
                 historic: false,
+                english: "N’Ko".to_string(),
             },
         );
         data.insert(
@@ -950,6 +1202,7 @@ impl DataProvider {
                 category: Category::Syllabic,
                 directions: vec![ScriptDirection::LeftDown],
                 historic: true,
+                english: "Nüshu".to_string(),
             },
         );
         data.insert(
@@ -958,6 +1211,7 @@ impl DataProvider {
                 category: Category::Alphabetic,
                 directions: vec![ScriptDirection::UpRight, ScriptDirection::DownRight],
                 historic: true,
+                english: "Ogham".to_string(),
             },
         );
         data.insert(
@@ -966,6 +1220,7 @@ impl DataProvider {
                 category: Category::Alphabetic,
                 directions: vec![ScriptDirection::DownRight],
                 historic: false,
+                english: "Ol Chiki (Ol Cemet’, Ol, Santali)".to_string(),
             },
         );
         data.insert(
@@ -974,6 +1229,7 @@ impl DataProvider {
                 category: Category::Alphabetic,
                 directions: vec![ScriptDirection::DownRight],
                 historic: false,
+                english: "Ol Onal".to_string(),
             },
         );
         data.insert(
@@ -982,6 +1238,7 @@ impl DataProvider {
                 category: Category::Alphabetic,
                 directions: vec![ScriptDirection::DownLeft],
                 historic: true,
+                english: "Old Turkic, Orkhon Runic".to_string(),
             },
         );
         data.insert(
@@ -990,6 +1247,7 @@ impl DataProvider {
                 category: Category::Abugida,
                 directions: vec![ScriptDirection::DownRight],
                 historic: false,
+                english: "Oriya (Odia)".to_string(),
             },
         );
         data.insert(
@@ -998,6 +1256,7 @@ impl DataProvider {
                 category: Category::Alphabetic,
                 directions: vec![ScriptDirection::DownRight],
                 historic: false,
+                english: "Osage".to_string(),
             },
         );
         data.insert(
@@ -1006,6 +1265,7 @@ impl DataProvider {
                 category: Category::Alphabetic,
                 directions: vec![ScriptDirection::DownRight],
                 historic: true,
+                english: "Osmanya".to_string(),
             },
         );
         data.insert(
@@ -1014,6 +1274,7 @@ impl DataProvider {
                 category: Category::Alphabetic,
                 directions: vec![ScriptDirection::RightDown, ScriptDirection::DownLeft],
                 historic: true,
+                english: "Old Uyghur".to_string(),
             },
         );
         data.insert(
@@ -1022,6 +1283,7 @@ impl DataProvider {
                 category: Category::Abjad,
                 directions: vec![ScriptDirection::DownLeft],
                 historic: true,
+                english: "Palmyrene".to_string(),
             },
         );
         data.insert(
@@ -1030,6 +1292,25 @@ impl DataProvider {
                 category: Category::Alphabetic,
                 directions: vec![ScriptDirection::DownRight],
                 historic: true,
+                english: "Pau Cin Hau".to_string(),
+            },
+        );
+        data.insert(
+            "Pcun".to_string(),
+            ScriptData {
+                category: Category::Ideographic,
+                directions: vec![ScriptDirection::DownRight],
+                historic: true,
+                english: "Proto-Cuneiform".to_string(),
+            },
+        );
+        data.insert(
+            "Pelm".to_string(),
+            ScriptData {
+                category: Category::Ideographic,
+                directions: vec![ScriptDirection::DownRight],
+                historic: true,
+                english: "Proto-Elamite".to_string(),
             },
         );
         data.insert(
@@ -1038,6 +1319,7 @@ impl DataProvider {
                 category: Category::Alphabetic,
                 directions: vec![ScriptDirection::DownRight],
                 historic: true,
+                english: "Old Permic".to_string(),
             },
         );
         data.insert(
@@ -1046,6 +1328,7 @@ impl DataProvider {
                 category: Category::Alphabetic,
                 directions: vec![ScriptDirection::RightDown],
                 historic: true,
+                english: "Phags-pa".to_string(),
             },
         );
         data.insert(
@@ -1054,6 +1337,7 @@ impl DataProvider {
                 category: Category::Abjad,
                 directions: vec![ScriptDirection::DownLeft],
                 historic: true,
+                english: "Inscriptional Pahlavi".to_string(),
             },
         );
         data.insert(
@@ -1062,6 +1346,7 @@ impl DataProvider {
                 category: Category::Abjad,
                 directions: vec![ScriptDirection::DownLeft],
                 historic: true,
+                english: "Psalter Pahlavi".to_string(),
             },
         );
         data.insert(
@@ -1070,6 +1355,7 @@ impl DataProvider {
                 category: Category::Abjad,
                 directions: vec![ScriptDirection::DownLeft],
                 historic: true,
+                english: "Book Pahlavi".to_string(),
             },
         );
         data.insert(
@@ -1078,6 +1364,7 @@ impl DataProvider {
                 category: Category::Abjad,
                 directions: vec![ScriptDirection::DownLeft],
                 historic: true,
+                english: "Phoenician".to_string(),
             },
         );
         data.insert(
@@ -1086,6 +1373,16 @@ impl DataProvider {
                 category: Category::Abugida,
                 directions: vec![ScriptDirection::DownRight],
                 historic: false,
+                english: "Miao (Pollard)".to_string(),
+            },
+        );
+        data.insert(
+            "Piqd".to_string(),
+            ScriptData {
+                category: Category::Alphabetic,
+                directions: vec![ScriptDirection::DownRight],
+                historic: false,
+                english: "Klingon (KLI pIqaD)".to_string(),
             },
         );
         data.insert(
@@ -1094,6 +1391,34 @@ impl DataProvider {
                 category: Category::Abjad,
                 directions: vec![ScriptDirection::DownLeft],
                 historic: true,
+                english: "Inscriptional Parthian".to_string(),
+            },
+        );
+        data.insert(
+            "Prti".to_string(),
+            ScriptData {
+                category: Category::Abjad,
+                directions: vec![ScriptDirection::DownLeft],
+                historic: true,
+                english: "Inscriptional Parthian".to_string(),
+            },
+        );
+        data.insert(
+            "Psin".to_string(),
+            ScriptData {
+                category: Category::Logographic,
+                directions: vec![ScriptDirection::DownLeft],
+                historic: true,
+                english: "Proto-Sinaitic".to_string(),
+            },
+        );
+        data.insert(
+            "Ranj".to_string(),
+            ScriptData {
+                category: Category::Abugida,
+                directions: vec![ScriptDirection::DownRight],
+                historic: false,
+                english: "Ranjana".to_string(),
             },
         );
         data.insert(
@@ -1102,6 +1427,7 @@ impl DataProvider {
                 category: Category::Abugida,
                 directions: vec![ScriptDirection::DownRight],
                 historic: false,
+                english: "Rejang (Redjang, Kaganga)".to_string(),
             },
         );
         data.insert(
@@ -1110,6 +1436,16 @@ impl DataProvider {
                 category: Category::Alphabetic,
                 directions: vec![ScriptDirection::DownLeft],
                 historic: false,
+                english: "Hanifi Rohingya".to_string(),
+            },
+        );
+        data.insert(
+            "Roro".to_string(),
+            ScriptData {
+                category: Category::Logographic,
+                directions: vec![ScriptDirection::DownLeft, ScriptDirection::DownRight],
+                historic: true,
+                english: "Rongorongo".to_string(),
             },
         );
         data.insert(
@@ -1121,6 +1457,7 @@ impl DataProvider {
                     ScriptDirection::DownLeft, // Boustrophedon
                 ],
                 historic: true,
+                english: "Runic".to_string(),
             },
         );
         data.insert(
@@ -1129,6 +1466,16 @@ impl DataProvider {
                 category: Category::Abjad,
                 directions: vec![ScriptDirection::DownLeft],
                 historic: true,
+                english: "Samaritan".to_string(),
+            },
+        );
+        data.insert(
+            "Sara".to_string(),
+            ScriptData {
+                category: Category::Abugida,
+                directions: vec![ScriptDirection::DownLeft],
+                historic: true,
+                english: "Sarati".to_string(),
             },
         );
         data.insert(
@@ -1137,6 +1484,7 @@ impl DataProvider {
                 category: Category::Abjad,
                 directions: vec![ScriptDirection::DownLeft],
                 historic: true,
+                english: "Old South Arabian".to_string(),
             },
         );
         data.insert(
@@ -1145,6 +1493,16 @@ impl DataProvider {
                 category: Category::Abugida,
                 directions: vec![ScriptDirection::DownRight],
                 historic: false,
+                english: "Saurashtra".to_string(),
+            },
+        );
+        data.insert(
+            "Seal".to_string(),
+            ScriptData {
+                category: Category::Logographic,
+                directions: vec![ScriptDirection::LeftDown, ScriptDirection::RightDown],
+                historic: true,
+                english: "(Small) Seal".to_string(),
             },
         );
         data.insert(
@@ -1153,6 +1511,7 @@ impl DataProvider {
                 category: Category::Logographic,
                 directions: vec![ScriptDirection::DownRight, ScriptDirection::RightDown],
                 historic: false,
+                english: "SignWriting".to_string(),
             },
         );
         data.insert(
@@ -1161,6 +1520,7 @@ impl DataProvider {
                 category: Category::Alphabetic,
                 directions: vec![ScriptDirection::DownRight],
                 historic: false,
+                english: "Shavian (Shaw)".to_string(),
             },
         );
         data.insert(
@@ -1169,6 +1529,16 @@ impl DataProvider {
                 category: Category::Abugida,
                 directions: vec![ScriptDirection::DownRight],
                 historic: false,
+                english: "Sharada, Śāradā".to_string(),
+            },
+        );
+        data.insert(
+            "Shui".to_string(),
+            ScriptData {
+                category: Category::Logographic,
+                directions: vec![ScriptDirection::LeftDown],
+                historic: false,
+                english: "Shuishu".to_string(),
             },
         );
         data.insert(
@@ -1177,14 +1547,16 @@ impl DataProvider {
                 category: Category::Abugida,
                 directions: vec![ScriptDirection::DownRight],
                 historic: true,
+                english: "Siddham, Siddhaṃ, Siddhamātṛkā".to_string(),
             },
         );
         data.insert(
-            "Shrd".to_string(),
+            "Sidt".to_string(),
             ScriptData {
-                category: Category::Abugida,
-                directions: vec![ScriptDirection::DownRight],
-                historic: false,
+                category: Category::Alphabetic,
+                directions: vec![ScriptDirection::DownLeft],
+                historic: true,
+                english: "Sidetic".to_string(),
             },
         );
         data.insert(
@@ -1193,6 +1565,7 @@ impl DataProvider {
                 category: Category::Abugida,
                 directions: vec![ScriptDirection::DownRight],
                 historic: false,
+                english: "Khudawadi, Sindhi".to_string(),
             },
         );
         data.insert(
@@ -1201,6 +1574,7 @@ impl DataProvider {
                 category: Category::Abugida,
                 directions: vec![ScriptDirection::DownRight],
                 historic: false,
+                english: "Sinhala".to_string(),
             },
         );
         data.insert(
@@ -1209,6 +1583,7 @@ impl DataProvider {
                 category: Category::Abjad,
                 directions: vec![ScriptDirection::RightDown, ScriptDirection::DownLeft],
                 historic: true,
+                english: "Sogdian".to_string(),
             },
         );
         data.insert(
@@ -1217,6 +1592,7 @@ impl DataProvider {
                 category: Category::Abjad,
                 directions: vec![ScriptDirection::RightDown, ScriptDirection::DownLeft],
                 historic: true,
+                english: "Old Sogdian".to_string(),
             },
         );
         data.insert(
@@ -1225,6 +1601,7 @@ impl DataProvider {
                 category: Category::Alphabetic,
                 directions: vec![ScriptDirection::DownRight],
                 historic: false,
+                english: "Sora Sompeng".to_string(),
             },
         );
         data.insert(
@@ -1233,6 +1610,7 @@ impl DataProvider {
                 category: Category::Abugida,
                 directions: vec![ScriptDirection::DownRight],
                 historic: true,
+                english: "Soyombo".to_string(),
             },
         );
         data.insert(
@@ -1241,6 +1619,7 @@ impl DataProvider {
                 category: Category::Abugida,
                 directions: vec![ScriptDirection::DownRight],
                 historic: false,
+                english: "Sundanese".to_string(),
             },
         );
         data.insert(
@@ -1249,6 +1628,7 @@ impl DataProvider {
                 category: Category::Alphabetic,
                 directions: vec![ScriptDirection::DownRight],
                 historic: false,
+                english: "Sunuwar".to_string(),
             },
         );
         data.insert(
@@ -1257,6 +1637,7 @@ impl DataProvider {
                 category: Category::Abugida,
                 directions: vec![ScriptDirection::DownRight],
                 historic: false,
+                english: "Syloti Nagri".to_string(),
             },
         );
         data.insert(
@@ -1265,6 +1646,7 @@ impl DataProvider {
                 category: Category::Abjad,
                 directions: vec![ScriptDirection::DownLeft],
                 historic: false,
+                english: "Syriac".to_string(),
             },
         );
         data.insert(
@@ -1273,6 +1655,7 @@ impl DataProvider {
                 category: Category::Abjad,
                 directions: vec![ScriptDirection::DownLeft],
                 historic: false,
+                english: "Syriac (Estrangelo variant)".to_string(),
             },
         );
         data.insert(
@@ -1281,6 +1664,7 @@ impl DataProvider {
                 category: Category::Abjad,
                 directions: vec![ScriptDirection::DownLeft],
                 historic: false,
+                english: "Syriac (Western variant)".to_string(),
             },
         );
         data.insert(
@@ -1289,6 +1673,7 @@ impl DataProvider {
                 category: Category::Abjad,
                 directions: vec![ScriptDirection::DownLeft],
                 historic: false,
+                english: "Syriac (Eastern variant)".to_string(),
             },
         );
         data.insert(
@@ -1297,6 +1682,7 @@ impl DataProvider {
                 category: Category::Abugida,
                 directions: vec![ScriptDirection::DownRight],
                 historic: false,
+                english: "Tagbanwa".to_string(),
             },
         );
         data.insert(
@@ -1305,6 +1691,7 @@ impl DataProvider {
                 category: Category::Abugida,
                 directions: vec![ScriptDirection::DownRight],
                 historic: false,
+                english: "Takri, Ṭākrī, Ṭāṅkrī".to_string(),
             },
         );
         data.insert(
@@ -1313,6 +1700,7 @@ impl DataProvider {
                 category: Category::Abugida,
                 directions: vec![ScriptDirection::DownRight],
                 historic: false,
+                english: "Tai Le".to_string(),
             },
         );
         data.insert(
@@ -1321,6 +1709,7 @@ impl DataProvider {
                 category: Category::Abugida,
                 directions: vec![ScriptDirection::DownRight],
                 historic: false,
+                english: "New Tai Lue".to_string(),
             },
         );
         data.insert(
@@ -1329,6 +1718,7 @@ impl DataProvider {
                 category: Category::Abugida,
                 directions: vec![ScriptDirection::DownRight],
                 historic: false,
+                english: "Tamil".to_string(),
             },
         );
         data.insert(
@@ -1337,6 +1727,7 @@ impl DataProvider {
                 category: Category::Logographic,
                 directions: vec![ScriptDirection::LeftDown, ScriptDirection::DownRight],
                 historic: true,
+                english: "Tangut".to_string(),
             },
         );
         data.insert(
@@ -1345,6 +1736,7 @@ impl DataProvider {
                 category: Category::Abugida,
                 directions: vec![ScriptDirection::DownRight],
                 historic: false,
+                english: "Tai Viet".to_string(),
             },
         );
         data.insert(
@@ -1353,6 +1745,7 @@ impl DataProvider {
                 category: Category::Abugida,
                 directions: vec![ScriptDirection::LeftDown, ScriptDirection::DownRight],
                 historic: true,
+                english: "Tai Yo".to_string(),
             },
         );
         data.insert(
@@ -1361,6 +1754,16 @@ impl DataProvider {
                 category: Category::Abugida,
                 directions: vec![ScriptDirection::DownRight],
                 historic: false,
+                english: "Telugu".to_string(),
+            },
+        );
+        data.insert(
+            "Teng".to_string(),
+            ScriptData {
+                category: Category::Abugida,
+                directions: vec![ScriptDirection::DownRight],
+                historic: false,
+                english: "Tengwar".to_string(),
             },
         );
         data.insert(
@@ -1375,6 +1778,7 @@ impl DataProvider {
                     ScriptDirection::DownRight,
                 ],
                 historic: false,
+                english: "Tifinagh (Berber)".to_string(),
             },
         );
         data.insert(
@@ -1383,6 +1787,7 @@ impl DataProvider {
                 category: Category::Abugida,
                 directions: vec![ScriptDirection::DownRight],
                 historic: false,
+                english: "Tagalog (Baybayin, Alibata)".to_string(),
             },
         );
         data.insert(
@@ -1391,6 +1796,7 @@ impl DataProvider {
                 category: Category::Abugida,
                 directions: vec![ScriptDirection::DownLeft],
                 historic: false,
+                english: "Thaana".to_string(),
             },
         );
         data.insert(
@@ -1399,6 +1805,7 @@ impl DataProvider {
                 category: Category::Abugida,
                 directions: vec![ScriptDirection::DownRight],
                 historic: false,
+                english: "Thai".to_string(),
             },
         );
         data.insert(
@@ -1407,6 +1814,7 @@ impl DataProvider {
                 category: Category::Abugida,
                 directions: vec![ScriptDirection::DownRight],
                 historic: false,
+                english: "Tibetan".to_string(),
             },
         );
         data.insert(
@@ -1415,6 +1823,7 @@ impl DataProvider {
                 category: Category::Abugida,
                 directions: vec![ScriptDirection::DownRight],
                 historic: false,
+                english: "Tirhuta".to_string(),
             },
         );
         data.insert(
@@ -1423,6 +1832,7 @@ impl DataProvider {
                 category: Category::Alphabetic,
                 directions: vec![ScriptDirection::DownRight],
                 historic: false,
+                english: "Tangsa".to_string(),
             },
         );
         data.insert(
@@ -1431,6 +1841,16 @@ impl DataProvider {
                 category: Category::Alphabetic,
                 directions: vec![ScriptDirection::DownLeft],
                 historic: false,
+                english: "Todhri".to_string(),
+            },
+        );
+        data.insert(
+            "Tols".to_string(),
+            ScriptData {
+                category: Category::Alphabetic,
+                directions: vec![ScriptDirection::DownRight],
+                historic: false,
+                english: "Tolong Siki".to_string(),
             },
         );
         data.insert(
@@ -1439,6 +1859,7 @@ impl DataProvider {
                 category: Category::Alphabetic,
                 directions: vec![ScriptDirection::DownRight],
                 historic: false,
+                english: "Toto".to_string(),
             },
         );
         data.insert(
@@ -1447,6 +1868,7 @@ impl DataProvider {
                 category: Category::Abugida,
                 directions: vec![ScriptDirection::DownRight],
                 historic: false,
+                english: "Tulu-Tigalari".to_string(),
             },
         );
         data.insert(
@@ -1455,6 +1877,7 @@ impl DataProvider {
                 category: Category::Abjad,
                 directions: vec![ScriptDirection::DownRight],
                 historic: true,
+                english: "Ugaritic".to_string(),
             },
         );
         data.insert(
@@ -1463,6 +1886,16 @@ impl DataProvider {
                 category: Category::Syllabic,
                 directions: vec![ScriptDirection::DownRight],
                 historic: false,
+                english: "Vai".to_string(),
+            },
+        );
+        data.insert(
+            "Visp".to_string(),
+            ScriptData {
+                category: Category::Alphabetic,
+                directions: vec![ScriptDirection::DownRight],
+                historic: false,
+                english: "Visible Speech".to_string(),
             },
         );
         data.insert(
@@ -1471,6 +1904,7 @@ impl DataProvider {
                 category: Category::Alphabetic,
                 directions: vec![ScriptDirection::DownRight],
                 historic: true,
+                english: "Vithkuqi".to_string(),
             },
         );
         data.insert(
@@ -1479,6 +1913,7 @@ impl DataProvider {
                 category: Category::Alphabetic,
                 directions: vec![ScriptDirection::DownRight],
                 historic: false,
+                english: "Warang Citi (Varang Kshiti)".to_string(),
             },
         );
         data.insert(
@@ -1487,6 +1922,16 @@ impl DataProvider {
                 category: Category::Alphabetic,
                 directions: vec![ScriptDirection::DownRight],
                 historic: false,
+                english: "Wancho".to_string(),
+            },
+        );
+        data.insert(
+            "Wole".to_string(),
+            ScriptData {
+                category: Category::Syllabic,
+                directions: vec![ScriptDirection::DownRight],
+                historic: false,
+                english: "Woleai".to_string(),
             },
         );
         data.insert(
@@ -1495,6 +1940,7 @@ impl DataProvider {
                 category: Category::Syllabic,
                 directions: vec![ScriptDirection::DownRight],
                 historic: true,
+                english: "Old Persian".to_string(),
             },
         );
         data.insert(
@@ -1503,6 +1949,7 @@ impl DataProvider {
                 category: Category::Logographic,
                 directions: vec![ScriptDirection::DownRight],
                 historic: true,
+                english: "Cuneiform, Sumero-Akkadian".to_string(),
             },
         );
         data.insert(
@@ -1511,28 +1958,38 @@ impl DataProvider {
                 category: Category::Abjad,
                 directions: vec![ScriptDirection::DownLeft],
                 historic: false,
+                english: "Yezidi".to_string(),
             },
         );
         data.insert(
-            "Yezi".to_string(),
+            "Yiii".to_string(),
             ScriptData {
                 category: Category::Syllabic,
                 directions: vec![ScriptDirection::DownLeft],
                 historic: false,
+                english: "Yi".to_string(),
             },
         );
         data.insert(
-            "Zand".to_string(),
+            "Zanb".to_string(),
             ScriptData {
                 category: Category::Abugida,
                 directions: vec![ScriptDirection::DownRight],
                 historic: true,
+                english: "Zanabazar Square (Zanabazarin Dörböljin Useg, Xewtee Dörböljin Bicig, Horizontal Square Script)".to_string(),
             },
         );
         DataProvider { data }
     }
 
+    /// Obtain the script information.
     pub fn get(&self, script: &str) -> Option<&ScriptData> {
         self.data.get(script)
+    }
+}
+
+impl Default for DataProvider {
+    fn default() -> Self {
+        Self::new()
     }
 }

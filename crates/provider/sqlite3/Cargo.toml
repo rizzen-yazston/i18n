@@ -32,7 +32,7 @@ editor = []
 [dependencies]
 i18n_utility-rizzen-yazston = { workspace = true }
 i18n_provider-rizzen-yazston = { workspace = true }
-icu_locid = { workspace = true }
+icu_locale_core = { workspace = true }
 rusqlite = { workspace = true }
 log = { workspace = true }
 phf = { workspace = true }

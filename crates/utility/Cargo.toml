@@ -28,11 +28,14 @@ all-features = true
 sync = []
 icu_extended = []
 log = []
+experimental = []
 
 [dependencies]
-icu_locid = { workspace = true }
-icu_locid_transform = { workspace = true }
+icu_locale_core = { workspace = true }
+icu_locale = { workspace = true }
 icu_calendar = { workspace = true }
+icu_time = { workspace = true }
+icu_experimental = { workspace = true }
 fixed_decimal = { workspace = true }
 log = { workspace = true }
 
