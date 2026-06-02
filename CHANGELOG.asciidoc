@@ -1,7 +1,7 @@
 = Changelog
 Rizzen Yazston
 
-== i18n 0.11.0 (2026-06-??)
+== i18n 0.11.0 (2026-06-02)
 
 * Updated dependencies to `icu` 2.2.0.
 

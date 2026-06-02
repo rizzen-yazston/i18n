@@ -3,7 +3,7 @@ Rizzen Yazston
 
 == Workspace
 
-* [] Version number bumped
+* [x] Version number bumped
 * [x] Dependencies updated
 * [x] README.asciidoc checked
 * [x] CHANGELOG.asciidoc updated
