@@ -26,16 +26,27 @@ all-features = true
 
 [features]
 default = [ "icu_compiled_data" ]
-#default = [ "icu_compiled_data", "icu_data_fallback", "icu_buffer", "experimental", "sync", "icu_locale_extend" ]
+#default = [ "experimental", "icu_buffer", "icu_compiled_data", "icu_data_fallback", "icu_locale_extend", "log", "sync" ]
 editor = [
     "i18n_provider_sqlite3-rizzen-yazston/editor",
+]
+experimental = [
+    "i18n_core-rizzen-yazston/experimental",
+    "i18n_lexer-rizzen-yazston/experimental",
+    "i18n_provider-rizzen-yazston/experimental",
+    "i18n_provider_sqlite3-rizzen-yazston/experimental",
 ]
 icu_buffer = [
     "i18n_core-rizzen-yazston/icu_buffer",
     "i18n_lexer-rizzen-yazston/icu_buffer",
+    "i18n_provider-rizzen-yazston/icu_buffer",
+    "i18n_provider_sqlite3-rizzen-yazston/icu_buffer",
 ]
 icu_compiled_data = [
+    "i18n_core-rizzen-yazston/icu_compiled_data",
     "i18n_lexer-rizzen-yazston/icu_compiled_data",
+    "i18n_provider-rizzen-yazston/icu_compiled_data",
+    "i18n_provider_sqlite3-rizzen-yazston/icu_compiled_data",
     "icu_calendar/compiled_data",
     "icu_datetime/compiled_data",
     "icu_decimal/compiled_data",
@@ -45,13 +56,18 @@ icu_compiled_data = [
 icu_data_fallback = [
     "i18n_core-rizzen-yazston/icu_data_fallback",
     "i18n_lexer-rizzen-yazston/icu_data_fallback",
+    "i18n_provider-rizzen-yazston/icu_data_fallback",
+    "i18n_provider_sqlite3-rizzen-yazston/icu_data_fallback",
 ]
 icu_locale_extend = [
     "i18n_core-rizzen-yazston/icu_locale_extend",
+    "i18n_provider-rizzen-yazston/icu_locale_extend",
+    "i18n_provider_sqlite3-rizzen-yazston/icu_locale_extend",
 ]
 log = [
     "i18n_core-rizzen-yazston/log",
     "i18n_lexer-rizzen-yazston/log",
+    "i18n_provider-rizzen-yazston/log",
     "i18n_provider_sqlite3-rizzen-yazston/log",
 ]
 sync = [
@@ -59,9 +75,6 @@ sync = [
     "i18n_lexer-rizzen-yazston/sync",
     "i18n_provider-rizzen-yazston/sync",
     "i18n_provider_sqlite3-rizzen-yazston/sync",
-]
-experimental = [
-    "i18n_core-rizzen-yazston/experimental",
 ]
 
 [dependencies]

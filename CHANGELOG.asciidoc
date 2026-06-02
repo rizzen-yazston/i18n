@@ -1,6 +1,12 @@
 = Changelog
 Rizzen Yazston
 
+== i18n 0.11.1 (2026-06-02)
+
+* Fixed errors that occurred during publishing of version 0.11.0.
+
+* Version 0.11.0 on crates.io was yanked.
+
 == i18n 0.11.0 (2026-06-02)
 
 * Updated dependencies to `icu` 2.2.0.

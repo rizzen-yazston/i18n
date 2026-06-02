@@ -26,10 +26,36 @@ all-features = true
 
 [features]
 default = []
-#default = [ "sync", "editor" ]
-sync = [ "i18n_core-rizzen-yazston/sync", "i18n_provider-rizzen-yazston/sync" ]
-log = [ "i18n_core-rizzen-yazston/log", ]
+#default = [ "experimental", "icu_buffer", "icu_compiled_data", "icu_data_fallback", "icu_locale_extend", "log", "sync" ]
 editor = []
+experimental = [
+    "i18n_core-rizzen-yazston/experimental",
+    "i18n_provider-rizzen-yazston/experimental"
+]
+icu_buffer = [
+    "i18n_core-rizzen-yazston/icu_buffer",
+    "i18n_provider-rizzen-yazston/icu_buffer"
+]
+icu_compiled_data = [
+    "i18n_core-rizzen-yazston/icu_compiled_data",
+    "i18n_provider-rizzen-yazston/icu_compiled_data"
+]
+icu_data_fallback = [
+    "i18n_core-rizzen-yazston/icu_data_fallback",
+    "i18n_provider-rizzen-yazston/icu_data_fallback"
+]
+icu_locale_extend = [
+    "i18n_core-rizzen-yazston/icu_locale_extend",
+    "i18n_provider-rizzen-yazston/icu_locale_extend"
+]
+log = [
+    "i18n_core-rizzen-yazston/log",
+    "i18n_provider-rizzen-yazston/log"
+]
+sync = [
+    "i18n_core-rizzen-yazston/sync",
+    "i18n_provider-rizzen-yazston/sync"
+]
 
 [dependencies]
 i18n_core-rizzen-yazston = { workspace = true }
