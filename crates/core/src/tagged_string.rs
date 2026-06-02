@@ -3,7 +3,6 @@
 // For the terms of use, please see the file called `LICENSE-BSD-3-Clause` at
 // the top level of the `i18n_core-rizzen-yazston` crate.
 
-use crate::language::LanguageTag;
 use std::fmt;
 
 #[cfg(not(feature = "sync"))]
@@ -15,9 +14,8 @@ use std::sync::Arc as RefCount;
 
 /// Tagged string.
 ///
-/// The immutable `TaggedString` type associates an identifier tag
-/// ([`Rc`]`<`[`LanguageTag`]`>` or [`Arc`]`<LanguageTag>`) to a text string
-/// (String).
+/// The immutable `TaggedString` type that associates an identifier tag
+/// ([`Rc`]`<`[`String`]`>` or [`Arc`]`<String>`) to a text string (`String`).
 ///
 /// In the context of the `i18n` project, the identifier tag needs to be a
 /// [BCP 47 Language Tag] string.
@@ -29,7 +27,8 @@ use std::sync::Arc as RefCount;
 ///
 /// let registry = LanguageTagRegistry::default();
 /// let string = "This is a test string.";
-/// let tag = registry.tag("en-ZA").expect("Failed to canonicalise language tag.");
+/// let tag = registry.normalise("en-ZA")
+///     .expect("Failed to normalise language tag.");
 /// let tagged_string = TaggedString::new(string, &tag);
 /// assert_eq!(tagged_string.as_str(), string, "String failed.");
 /// assert_eq!(tagged_string.tag(), &tag, "Language tag failed.");
@@ -41,12 +40,12 @@ use std::sync::Arc as RefCount;
 #[derive(PartialEq, Debug, Clone)]
 pub struct TaggedString {
     string: String,
-    tag: RefCount<LanguageTag>,
+    tag: RefCount<String>,
 }
 
 impl TaggedString {
     /// Creates a `TaggedString` from string slice [`str`] and an identifier tag as
-    /// `&`[`Rc`]`<`[`LanguageTag`]`>` or `&`[`Arc`]`<LanguageTag>`.
+    /// `&`[`Rc`]`<`[`String`]`>` or `&`[`Arc`]`<String>`.
     ///
     /// # Examples
     ///
@@ -55,7 +54,8 @@ impl TaggedString {
     ///
     /// let registry = LanguageTagRegistry::default();
     /// let string = "This is a test string.";
-    /// let tag = registry.tag("en-ZA").expect("Failed to canonicalise language tag.");
+    /// let tag = registry.normalise("en-ZA")
+    ///     .expect("Failed to normalise language tag.");
     /// let tagged_string = TaggedString::new( string, &tag );
     /// assert_eq!(tagged_string.as_str(), string, "String failed.");
     /// assert_eq!(tagged_string.tag(), &tag, "Language tag failed.");
@@ -64,7 +64,7 @@ impl TaggedString {
     /// [`str`]: core::str
     /// [`Rc`]: std::rc::Rc
     /// [`Arc`]: std::sync::Arc
-    pub fn new<T: Into<String>>(string: T, tag: &RefCount<LanguageTag>) -> Self {
+    pub fn new<T: Into<String>>(string: T, tag: &RefCount<String>) -> Self {
         TaggedString {
             string: string.into(),
             tag: RefCount::clone(tag),
@@ -80,7 +80,8 @@ impl TaggedString {
     ///
     /// let registry = LanguageTagRegistry::default();
     /// let string = "This is a test string.";
-    /// let tag = registry.tag("en-ZA").expect("Failed to canonicalise language tag.");
+    /// let tag = registry.normalise("en-ZA")
+    ///     .expect("Failed to normalise language tag.");
     /// let tagged_string = TaggedString::new( string, &tag );
     /// assert_eq!( tagged_string.as_str(), string, "String failed." );
     /// ```
@@ -94,8 +95,8 @@ impl TaggedString {
         &self.string
     }
 
-    /// Returns a reference to the tag [`Rc`]`<`[`LanguageTag`]`>` or
-    /// [`Arc`]`<LanguageTag>`.
+    /// Returns a reference to the tag [`Rc`]`<`[`String`]`>` or
+    /// [`Arc`]`<String>`.
     ///
     /// # Examples
     ///
@@ -103,13 +104,14 @@ impl TaggedString {
     /// use i18n_core::{TaggedString, LanguageTagRegistry};
     ///
     /// let registry = LanguageTagRegistry::default();
-    /// let tag = registry.tag("en-ZA").expect("Failed to canonicalise language tag.");
+    /// let tag = registry.normalise("en-ZA")
+    ///     .expect("Failed to normalise language tag.");
     /// let tagged_string = TaggedString::new( "This is a test string.", &tag );
     /// assert_eq!( tagged_string.tag(), &tag, "Locale failed." );
     /// ```
     /// [`Rc`]: std::rc::Rc
     /// [`Arc`]: std::sync::Arc
-    pub fn tag(&self) -> &RefCount<LanguageTag> {
+    pub fn tag(&self) -> &RefCount<String> {
         &self.tag
     }
 }
@@ -128,9 +130,9 @@ mod tests {
 
     #[test]
     fn string_with_tag() {
-        let registry = LanguageTagRegistry::new(false);
+        let registry = LanguageTagRegistry::new();
         let string = "This is a test string.";
-        let tag = registry.tag("en-ZA").unwrap();
+        let tag = registry.normalise("en-ZA").unwrap();
         let tagged_string = TaggedString::new(string, &tag);
         assert_eq!(tagged_string.tag(), &tag, "Language tag failed.");
         assert_eq!(tagged_string.as_str(), string, "String failed.");

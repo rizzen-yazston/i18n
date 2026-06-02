@@ -11,6 +11,10 @@ The repository contains the following crates:
 
 - `i18n`: The convenience meta crate that contains selected available crates,
 
+- `i18n_core`: Contains the `LanguageTagRegistry``, and the `TaggedString` type.
+
+- `i18n_extra`: Contains components that are not used in the other crates.
+
 - `i18n_lexer`: A simple lexer to tokenise a string,
 
 - `i18n_localiser`: The multilingual localisation system,
@@ -18,8 +22,6 @@ The repository contains the following crates:
 - `i18n_provider`: Trait for providing language strings, and error struct,
 
 - `i18n_provider_sqlite3`: Implementation of `i18n_provider` using Sqlite3 as its data store,
-
-- `i18n_utility`: Contains the `LanguageTagRegistry``, and the `TaggedString` type.
 
 NOTE: All these crates on `crates.io` have the names appended with the suffix `-rizzen-yazston` to distinguish them from internationalisation crates created by other authors.
 
@@ -29,13 +31,11 @@ Available features for `i18n` crate:
 
 * `editor`: To provide additional functionality for localisation editors.
 
-* `icu_blob`: Allow for instances of `BlobDataProvider` to be used various ICU4X components that supports {BufferProvider}[`BufferProvider`]. An alternative provider when the internal data of ICU4X components are insufficient for a particular use case.
+* `icu_buffer`: Allow for instances implementing the ICU4X [`BufferProvider`] to be used in various ICU4X components that support `BufferProvider`. An alternative provider when the internal data of ICU4X components is insufficient for a particular use case.
 
 * `icu_compiled_data` [default]: Allow for the internal data of the various ICU4X components.
 
 * `icu_extended`: Use the more detailed ICU information structs, types, and methods.
-
-* `icu_fs`: Allow for instances of `FsDataProvider` to be used various ICU4X components that supports `BufferProvider`. An alternative provider when the internal data of ICU4X components are insufficient for a particular use case.
 
 * `log`: To provide some logging information.
 

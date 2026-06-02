@@ -6,7 +6,7 @@
 //! Welcome to the **`i18n_provider`** crate of the *Internationalisation*
 //! (i18n) project.
 //!
-//! This crate consists of two modules:
+//! This crate consists of these modules:
 //!
 //! * [`error`]: Contains the enum for common errors regardless of the
 //!   implementation of the localisation provider trait,

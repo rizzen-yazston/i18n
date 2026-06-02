@@ -23,30 +23,33 @@ use std::sync::Arc as RefCount;
 pub trait ProviderErrorTrait: LocalisationTrait + Error + Display {}
 
 /// Contains the possible errors that may occur within the provider.
-///
-/// The `ProviderError` type consists of the following:
-///
-/// * `CollectionNotFound`: Indicates the requested collection is missing,
-///
-/// * `LanguageTagRegistry`: Wraps the language tag registry
-///   [`LanguageTagRegistryError`],
-///
-/// * `DefaultLanguage`: The expected default language is missing,
-///
-/// * `InvalidDefaultLanguage`: Default language is not in the collection's
-///   language list,
-///
-/// * `DefaultLanguageCount`: No strings for the collection's default language,
-///
-/// * `Custom`: Holds the provider-specific errors such as IO, SQLite, etc.
 #[derive(Debug, Clone)]
 #[non_exhaustive]
 pub enum ProviderError {
-    CollectionNotFound(String), // collection
+    /// Indicates the requested collection is missing.
+    ///
+    /// Parameter is __collection__.
+    CollectionNotFound(String),
+
+    /// Wraps the language tag registry [`LanguageTagRegistryError`].
     LanguageTagRegistry(LanguageTagRegistryError),
-    DefaultLanguage(String),              // collection
-    InvalidDefaultLanguage(String),       // collection
-    DefaultLanguageCount(String, String), // collection, language
+
+    /// The expected default language is missing.
+    ///
+    /// Parameter is __collection__.
+    DefaultLanguage(String),
+
+    /// Default language is not in the collection's language list.
+    ///
+    /// Parameter is __collection__.
+    InvalidDefaultLanguage(String),
+
+    /// No strings for the collection's default language.
+    ///
+    /// Parameters are __collection__ and __language__.
+    DefaultLanguageCount(String, String),
+
+    /// Holds the provider-specific errors such as IO, SQLite, etc.
     Custom(RefCount<Box<dyn ProviderErrorTrait>>),
 }
 

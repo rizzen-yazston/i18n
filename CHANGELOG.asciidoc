@@ -1,21 +1,31 @@
 = Changelog
 Rizzen Yazston
 
-== i18n 0.11.0 (2025-??-??)
+== i18n 0.11.0 (2026-06-??)
 
 * Updated dependencies to `icu` 2.2.0.
 
 * Added new functionality for the database schema of the Sqlite data provider.
 
-* Removed the ISO date time string parser functions `decompose_iso_date()` and `decompose_iso_time()` from `i18n_localiser` crate.
+* Improved the schema functionality of the Sqlite3 provider for both internal and external use.
 
 * Change the string group name from `component` to `collection`, to avoid confusion with application components.
 
+* Added canonicalisation option to the SQLite3 provider.
+
+* Removed the ISO date time string parser functions `decompose_iso_date()` and `decompose_iso_time()` from the `i18n_localiser` crate.
+
 * New feature added to unlock specific functionality for external localisation editors.
 
-* Improved the schema functionality of the Sqlite3 provider for both internal and external use.
-
 * Renamed crate `i18n_utility` to `i18n_core`.
+
+* Added new crate `i18n_extra` to contain components not used in the other crate.
+
+* Complete rewrite of `LanguageTagRegistry` and removal of `LanguageTag`.
+
+* Rewrote large parts of the `Formatter` to support new formatters of ICU4X 2.x.x and made it public to be used independently of the `Localiser`.
+
+* Added new Cargo feature `experimental` to allow using specific ICU4X components.
 
 === Project wide changes
 
@@ -23,13 +33,75 @@ Rizzen Yazston
 
 * The `.sqlite3` was updated to have `STRICT` applied to each table and column type corrected to comply with `STRICT`, in order to help ensure data integrity.
 
-* Change feature name from `logging` to `log` to be more inline with other crates that have feature for logging support, and added feature `log` to `i18n_utilty` crate.
+* Change feature name from `logging` to `log` to be more inline with other crates that have feature for logging support, and added feature `log` to `i18n_core` crate.
+
+* Change feature name from `buffer` to `icu_buffer` to be more clear the feature is related to the ICU4X data providers.
+
+* Removed features `icu_fs` and `icu_blob` as a result of using `BufferProvider` trait instead, which also allows for any ICU4X and custom buffer provider to be used, not restricted to just `FsDataProvider` and `BlobDataProvider`.
 
 * Added new feature `editor` to provide additional functionality for localisation editors. Support is added for the Sqlite3 provider.
 
-* Renamed the type `RegistryError` to `LanguageTagRegistryError` to make it more clear which registry the errors are for. Also renamed variants of error types containing the `LanguageTagRegistryError` type.
+* Renamed the type `RegistryError` to `LanguageTagRegistryError` to make it more clear which registry the errors are for. Where needed changed `LanguageTag` to `String`, and changed `LanguageTagRegistry` functions to the new functions.
 
 * Where required updated the `Cargo.toml`, `README.asciidoc`, tests, examples and documentation.
+
+=== i18n_core
+
+* Renamed crate `i18n_utility` to `i18n_core`.
+
+* Renamed directory from `utility` to `core`.
+
+* In `error.rs`: Renamed type `RegistryError` to `LanguageTagRegistryError`.
+
+* Created `icu.rs`:
+
+** Added the `IcuDataProvider` enum, which also has variants supporting fallback to use __compiled data__ when an error occurs with the buffer provider.
+
+* In `language.rs`:
+
+** Renamed type `RegistryError` to `LanguageTagRegistryError`.
+
+** Complete rewrite of `LanguageTagRegistry` struct and removal of `LanguageTag` struct.
+
+* In `lib.rs`: Added module `icu` and removed `script`.
+
+* Moved `script.rs` to new `i18n_extra` crate.
+
+* In `types.rs`: Changed variants to support the new ICU4X types.
+
+* Added `i18n_core.sqlite3` in the `l10n` directory.
+
+* In `Cargo.toml`:
+
+** Removed crates: `icu_locid` and `icu_locid_transform`.
+
+** Added crates: `icu_time`, `icu_experimental`, `icu_locale_core` and `icu_locale`.
+
+=== i18n_extra
+
+* In `script.rs`:
+
+** Renamed `ScriptData` to `ScriptProperties`.
+
+** `ScriptProperties` struct:
+
+*** Changed `pub category: Category` to `pub writing_system: WritingSystem`.
+
+*** Changed `pub historic: bool` to `pub period: (i64, i64)`.
+
+*** Added `pub english: String`.
+
+** Renamed enum `Category` to `WritingSystem`.
+
+** Moved `DataProvider` from `localiser/script.rs`, and renamed to `ScriptData`.
+
+** Changed the variants of `Direction` and `ScriptDirection` to simpler words, and added default variant.
+
+** Added new enum `Boustrophedon`, and structs `BoustrophedonProperties` and `BoustrophedonData` to cater for scripts containing boustrophedon.
+
+** Updated entries in `ScriptData` to match the changes to `ScriptProperties`.
+
+** Added additional script entries.
 
 === i18n_lexer
 
@@ -37,13 +109,13 @@ Rizzen Yazston
 
 * In `icu.rs`:
 
-** Changed `IcuDataProvider` from being a struct to an enum, as a result of changes made in ICU4X` related to `CodePointSetData` and `GraphemeClusterSegmenter`.
+** Replaced `IcuDataProvider` with `IcuData`, as a result of changes made in ICU4X` related to `CodePointSetData` and `GraphemeClusterSegmenter`, and new data provider enum `IcuDataProvider` in the `core` crate.
 
-** Added new `IcuData` struct to contain the data payloads.
+** Added new functions `grapheme_segmenter_source()`, `syntax_source()` and `white_space_source()` to obtain the possible available sources for the respective data type.
 
-* In `lexer.rs`: Minor changes to use the changed `IcuDataProvider`.
+* In `lexer.rs`: Minor changes to use `IcuData` instead of `IcuDataProvider`.
 
-* In `tests/tokenise.rs`: Updated tests to relect the API changes.
+* In `tests/tokenise.rs`: Updated tests to reflect the API changes.
 
 === i18n_localiser
 
@@ -55,7 +127,7 @@ Rizzen Yazston
 
 ** Altered the date-time pattern of the specification to support the new `DateTimeFormatter` that includes the new fieldsets feature (`FSet` structs) for specifying which date-time components to format.
 
-** Altered the decimal pattern of the specification to support the new `DateTimeFormatter` that includes the new fieldsets feature (`FSet` structs) for specifying which date-time components to format.
+** Altered the decimal pattern of the specification to support the new `DecimalFormatter` that includes options on how decimal numbers are formatted.
 
 ** Added the duration pattern to support the experimental `DurationFormatter`.
 
@@ -91,7 +163,7 @@ Rizzen Yazston
 
 ** Added public types: `LocaliserPreferences`.
 
-** Made `get_script_data()` public with name changed to `script_data_for_language_tag()`.
+** Moved `get_script_data()` to `script.rs` in `i18n_extra` crate and changed name to `script_data_for_language_tag()`.
 
 ** For `Localiser`:
 
@@ -101,11 +173,11 @@ Rizzen Yazston
 
 *** Added public `remove_stale_cache_entries()` to remove stale entries in the cache of literal strings and formatters.
 
-*** Added the public functions: `default_language()`, `localisation_provider()`, `language_tag_registry()`, `command_registry()`, `icu_data_provider()`, `grammar()`, `formatter_constants()`, `formatter_preferences()`, `fallback()` and `caching()`.
+*** Added the public functions: `default_language()`, `localisation_provider()`, `language_tag_registry()`, `command_registry()`, `icu_data_provider()`, `icu_data()`, `grammar()`, `formatter_constants()`, `formatter_preferences()`, `fallback()` and `caching()`.
 
 *** Removed `defaults()`.
 
-* In `script.rs`: Updated the script data in `DataProvider` with new version of  `ScriptDirection`.
+* Moved `script.rs` to `i18n_extra` crate.
 
 * In `Cargo.toml`:
 
@@ -117,7 +189,7 @@ Rizzen Yazston
 
 === i18n_provider
 
-* In `error.rs`: For `ProviderError` changeed variant `LanguageTagRegistry(RegistryError)` to `LanguageTagRegistry(LanguageTagRegistryError)`.
+* In `error.rs`: For `ProviderError` changed variant `LanguageTagRegistry(RegistryError)` to `LanguageTagRegistry(LanguageTagRegistryError)`.
 
 * In `provider.rs`:
 
@@ -129,7 +201,7 @@ Rizzen Yazston
 
 ** Added missing field `contributor` to `CollectionDetails`.
 
-** Altered the return type from `repository_details()` and `collection_details()` to return a reference instead of reference counted.
+** Altered the return type from `repository_details()` and `collection_details()` to return a reference instead of reference counted instance.
 
 === i18n_provider_sqlite3
 
@@ -150,6 +222,10 @@ Rizzen Yazston
 ** Added error handling for the select query statement retrieval functions.
 
 ** Made required changes to support changes made to `LocalisationProviderTrait`, `IdentifierDetails`, `CollectionDetails` and `RepositoryDetails`.
+
+** Added parameter `canonicalise: bool` to `try_new()` to support canonicalisation of language tags read from the database.
+
+** Corrected the logic to use the original language tag for database queries, instead of normalised language tags, by using new `LanguageTagRegistry` functions `reverse_normalise` and `reverse_canoncalise` to get original language tags.
 
 * In `schema.rs`:
 
@@ -178,38 +254,6 @@ Rizzen Yazston
 * In `tests/sqlite.rs`: Made minor changes to support changes done in `i18n_provider` crate.
 
 In `Cargo.toml`: Added new dependency `icu_locale_core`.
-
-=== i18n_utility
-
-* Renamed crate `i18n_utility` to `i18n_core`.
-
-* Renamed directory from `utility` to `core`.
-
-* In `error.rs`: Renamed type `RegistryError` to `LanguageTagRegistryError`.
-
-this to be removed: Added new error enum `IsoDateTimeError`, and required trait implementations.
-
-* In `language.rs`:
-
-** Renamed type `RegistryError` to `LanguageTagRegistryError`.
-
-** Removed function `icu_language()` from `LanguageTag`.
-
-** Added function `canonicalised_tag()` to `LanguageTagRegistry` as a result of ICU4X separating canicalisation (removing `canonicalized()`) from `LanguageIdentifier` and `Locale` into `LocaleCanonicalizer` that handles the __valid__ and __canonical__ process.
-
-** Added parameter `underscore: bool` to `LanguageTagRegistry::new()` to support underscore to hyphen conversion as ICU4X removed support of normalising the underscore.
-
-* In `script.rs`: Changed the variants of `Direction` and `ScriptDirection` to simpler words, and added default variant.
-
-* In `types.rs`: Changed variants to support the new ICU4X types.
-
-* Added `i18n_utility.sqlite3` in the `l10n` directory.
-
-* In `Cargo.toml`:
-
-** Removed crates: `icu_locid` and `icu_locid_transform`.
-
-** Added crates: `icu_time`, `icu_experimental`, `icu_locale_core` and `icu_locale`.
 
 === Other files:
 

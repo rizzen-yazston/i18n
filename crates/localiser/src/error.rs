@@ -3,6 +3,9 @@
 // For the terms of use, please see the file called `LICENSE-BSD-3-Clause` at
 // the top level of the `i18n_localiser-rizzen-yazston` crate.
 
+#[cfg(doc)]
+use crate::{CommandRegistry, Localiser};
+
 use crate::{NodeType, ParserState};
 use fixed_decimal::LimitError;
 use i18n_core::{
@@ -12,7 +15,10 @@ use i18n_core::{
 use i18n_lexer::LexerError;
 use i18n_provider::ProviderError;
 use icu_datetime::DateTimeFormatterLoadError as DateTimeError;
+
+#[cfg(feature = "experimental")]
 use icu_experimental::duration::DurationFormatterOptionsError;
+
 use icu_locale::ParseError as IcuParserError;
 use icu_provider::DataError;
 use std::{
@@ -29,28 +35,32 @@ use std::sync::Arc as RefCount;
 
 use core::fmt::{Display, Formatter, Result};
 
-/// The `TreeError` type consists of the following:
-///
-/// * `Lexer`: Wraps a custom error.
-///
-/// * `EndedAbruptly`: Indicates the string came to an abrupt end, usually in a
-///   pattern,
-///
-/// * `InvalidToken`: Indicates the token is unexpected in the pattern,
-///
-/// * `UniquePattern`: Indicates the pattern identifier is a duplicate,
-///
-/// * `MultiNumberSign`: Indicates consecutive number sign characters found,
-///
-/// * `UniqueNamed`: Indicates there is a duplicated named string identifier.
+/// The `TreeError` type for the `Tree`.
 #[derive(Debug, Clone)]
 #[non_exhaustive]
 pub enum TreeError {
+    /// Wraps a custom error.
     Lexer(LexerError),
+
+    /// Indicates the string came to an abrupt end, usually in a pattern.
     EndedAbruptly,
+
+    /// Indicates the token is unexpected in the pattern.
     InvalidToken(ParserState, usize, String),
+
+    /// Indicates the pattern identifier is a duplicate.
+    ///
+    /// Parameter is __placeholder__.
     UniquePattern(String),
+
+    /// Indicates consecutive number sign characters found.
+    ///
+    /// Parameter is __position__.
     MultiNumberSign(usize),
+
+    /// Indicates there is a duplicated named string identifier.
+    ///
+    /// Parameter is __named string__.
     UniqueNamed(String),
 }
 
@@ -260,26 +270,31 @@ impl From<LexerError> for TreeError {
     }
 }
 
-/// The `CommandError` type consists of the following:
-///
-/// * `Custom`: Wraps a custom error,
-///
-/// * `AlreadyExists`: Indicates the command is already present in the command
-///   registry,
-///
-/// * `NotFound`: Indicates the command registry does not contain the command,
-///
-/// * `ParameterMissing`: Indicates a parameter is missing for the command,
-///
-/// * `InvalidType`: Indicates the command's parameter has incorrect type.
+/// The `CommandError` type for the [`CommandRegistry`].
 #[derive(Debug, Clone)]
 #[non_exhaustive]
 pub enum CommandError {
-    // For custom commands returning errors not of this enum.
+    /// Wraps a custom error, for custom commands returning errors not of this enum.
     Custom(RefCount<Box<dyn LocalisationErrorTrait>>),
+
+    /// Indicates the command is already present in the command registry.
+    ///
+    /// Parameter is __command__.
     AlreadyExists(String),
+
+    /// Indicates the command registry does not contain the command.
+    ///
+    /// Parameter is __command__.
     NotFound(String),
+
+    /// Indicates a parameter is missing for the command.
+    ///
+    /// Parameters are __command__ and __parameter number__.
     ParameterMissing(String, usize),
+
+    /// Indicates the command's parameter has incorrect type.
+    ///
+    /// Parameters are __command__ and __parameter number__.
     InvalidType(String, usize),
 }
 
@@ -462,32 +477,32 @@ impl Display for CommandError {
 
 impl Error for CommandError {}
 
-/// The `LocaliserError` type consists of the following:
-///
-/// * `LanguageTagRegistry`: Wraps the `LanguageTagRegistry`
-///   [`LanguageTagRegistryError`],
-///
-/// * `Formatter`: Wraps the pattern `Formatter`'s [`FormatterError`],
-///
-/// * `Provider`: Wraps the `LocalisationProviderTrait`'s [`ProviderError`],
-///
-/// * `StringNotFound`: Indicates the localisation repository does not contain
-///   the message string,
-///
-/// * `CacheEntry`: Indicates an error occurred when accessing the internal
-///   cache,
-///
-/// * `NeverReached`: Indicates the program should never reach this matching
-///   branch. A serious flaw with using the library incorrectly.
+/// The `LocaliserError` type for the [`Localiser`].
 #[derive(Debug, Clone)]
 #[non_exhaustive]
 pub enum LocaliserError {
+    /// Wraps the ``LanguageTagRegistry`'s [`LanguageTagRegistryError`].
     LanguageTagRegistry(LanguageTagRegistryError),
+
+    /// Wraps the pattern `Formatter`'s [`FormatterError`]
     Formatter(FormatterError),
+
+    /// Wraps the `LocalisationProviderTrait`'s [`ProviderError`].
     Provider(ProviderError),
-    // collection, identifier, language_tag, fallback
+
+    /// Indicates the localisation repository does not contain the message string.
+    ///
+    /// Parameters are __collection__, __identifier__, __language_tag__, and
+    /// __fallback__.
     StringNotFound(String, String, String, bool),
+
+    /// Indicates an error occurred when accessing the internal cache.
+    ///
+    /// Parameters are __collection__ and __identifier__.
     CacheEntry(String, String),
+
+    /// Indicates the program should never reach this matching branch. A serious
+    /// flaw with using the library incorrectly.
     NeverReached,
 }
 
@@ -705,139 +720,162 @@ impl From<ProviderError> for LocaliserError {
     }
 }
 
-/// The `FormatterError` type consists of the following:
-///
-/// * `Localiser`: Wraps the crate's localiser error [`LocaliserError`].
-///
-/// * `Tree`: Wraps the crate's tree error [`TreeError`].
-///
-/// * `Provider`: Wraps the ICU4X data error [`DataError`],
-///
-/// * `Locale`: Wraps the ICU4X locale error [`IcuParserError`],
-///
-/// * `Decimal`: Wraps the ICU4X decimal error [`LimitError`],
-///
-/// * `DateTime`: Wraps the ICU4X date time error [`DateTimeError`],
-///
-/// * `Duration`: Wraps the ICU4X duration error
-///   [`DurationFormatterOptionsError`],
-///
-/// * `Command`: Wraps the `i18n_pattern`'s command error [`CommandError`],
-///
-/// * `NoGrammar`: The provided localisation string contains no grammar syntax
-///   characters,
-///
-/// * `InvalidRoot`: Indicates the token tree did not have a `NodeType::Root`
-///   node for the root,
-///
-/// * `RetrieveChildren`: Indicates the tree node contains no children,
-///
-/// * `NodeNotFound`: Indicates the tree node does not contain the expected
-///   node,
-///
-/// * `FirstChild`: Indicates the tree node does not contain the first child,
-///
-/// * `RetrieveNodeData`: Indicates the tree node contains no data,
-///
-/// * `RetrieveNodeToken`: Indicates the tree node contains no token,
-///
-/// * `LastChild`: Indicates  the tree node contains no last child,
-///
-/// * `InvalidNode`: Indicates the child of the tree node is invalid,
-///
-/// * `FragmentNamed`: Indicates the message string does not contain the
-///   fragment for the specified named string,
-///
-/// * `MessageFragment`: Indicates the message substring for the named string
-///   does not contain the required part,
-/// * `InvalidOptionValue`: Indicates the value for the option is invalid,
-///
-/// * `InvalidKeyword`: Indicates the pattern substring contains an invalid
-///   keyword,
-///
-/// * `SelectorNamed`: Indicates the pattern substring contains no named string
-///   identifier,
-///
-/// * `SelectorOther`: Indicates the pattern substring is missing the required
-///   `other` selector,
-///
-/// * `NoChildren`: Indicates the tree node contains no children,
-///
-/// * `InvalidOption`: Indicates the pattern substring has an invalid option,
-///
-/// * `DuplicateOption`: Indicates the option is a duplicate within the pattern
-///   substring,
-///
-/// * `InvalidOptionsCombination`: Indicates the pattern substring contains an
-///   invalid combination of options,
-///
-/// * `InvalidSelector`: Indicates the pattern substring contains an invalid
-///   selector,
-///
-/// * `DuplicateSelector`: Indicates the selector is a duplicate within the
-///   pattern substring,
-///
-/// * `NumberSignString`: Indicates that the index of the number sign has no
-///   formatted string,
-///
-/// * `SelectorsIndex`: Indicates that the collected selectors do not contain
-///   the index,
-///
-/// * `SelectorsIndexNamed`: Indicates the selector index is missing the named
-///   string,
-///
-/// * `PlaceholderValue`: Indicates the placeholder of the pattern is missing
-///   the placeholder value,
-///
-/// * `InvalidValue`: Indicates an invalid value type for the placeholder of
-///   the pattern,
-///
-/// * `NamedStringIdentifier`: Indicates that the named string identifiers must
-///   be unique,
-///
-/// * `NoIcuProvider`: Indicates no ICU4X data provider was provided,
-///
-/// * `NeverReached`: Indicates the program should never reach this matching
-///   branch. A serious flaw with using the library incorrectly.
+/// The `FormatterError` type for the [`Formatter`].
 #[derive(Debug, Clone)]
 #[non_exhaustive]
 pub enum FormatterError {
+    /// Wraps the ``LanguageTagRegistry`'s [`LanguageTagRegistryError`].
+    LanguageTagRegistry(LanguageTagRegistryError),
+
+    /// Wraps the crate's localiser error [`LocaliserError`].
     Localiser(Box<LocaliserError>),
+
+    /// Wraps the crate's tree error [`TreeError`].
     Tree(TreeError),
+
+    /// Wraps the ICU4X data error [`DataError`].
     Provider(DataError),
+
+    /// Wraps the ICU4X locale error [`IcuParserError`].
     Locale(IcuParserError),
+
+    /// Wraps the ICU4X decimal error [`LimitError`].
     Decimal(LimitError),
+
+    /// Wraps the ICU4X date time error [`DateTimeError`].
     DateTime(DateTimeError),
+
+    #[cfg(feature = "experimental")]
+    /// Wraps the ICU4X duration error [`DurationFormatterOptionsError`].
+    ///
+    /// __Enabled with the `experimental` Cargo feature.__
     Duration(DurationFormatterOptionsError),
+
+    /// Wraps the `i18n_pattern`'s command error [`CommandError`].
     Command(CommandError),
+
+    /// The provided localisation string contains no grammar syntax characters.
     NoGrammar,
+
+    /// Indicates the token tree did not have a `NodeType::Root` node for the root.
     InvalidRoot,
+
+    /// Indicates the tree node contains no children.
     RetrieveChildren(NodeType),
+
+    /// Indicates the tree node does not contain the expected node.
     NodeNotFound(NodeType),
+
+    /// Indicates the tree node does not contain the first child.
     FirstChild(NodeType),
+
+    /// Indicates the tree node contains no data.
     RetrieveNodeData(NodeType),
+
+    /// Indicates the tree node contains no token.
     RetrieveNodeToken(NodeType),
+
+    /// Indicates  the tree node contains no last child.
     LastChild(NodeType),
+
+    /// Indicates the child of the tree node is invalid.
     InvalidNode(NodeType),
+
+    /// Indicates the message string does not contain the fragment for the
+    /// specified named string.
+    ///
+    /// Parameter is __named string__.
     FragmentNamed(String),
+
+    /// Indicates the message substring for the named string does not contain the
+    /// required part.
+    ///
+    /// Parameters are __????__ and __????__.
     MessageFragment(String, usize),
+
+    /// Indicates the value for the option is invalid.
+    ///
+    /// Parameters are __value__, __option__ and __keyword__.
     InvalidOptionValue(String, String, String),
+
+    /// Indicates the pattern substring contains an invalid keyword.
+    ///
+    /// Parameters are __keyword__ and __placeholder__.
     InvalidKeyword(String, String),
+
+    /// Indicates the pattern substring contains no named string identifier.
+    ///
+    /// Parameters are __named__, __selector__ and __identifier__.
     SelectorNamed(String, String, String),
+
+    /// Indicates the pattern substring is missing the required `other` selector.
+    ///
+    /// Parameters are __keyword__ and __placeholder__.
     SelectorOther(String, String),
+
+    /// Indicates the tree node contains no children.
     NoChildren(NodeType),
+
+    /// Indicates the pattern substring has an invalid option.
+    ///
+    /// Parameters are __option__, __keyword__ and __placeholder__.
     InvalidOption(String, String, String),
+
+    /// Indicates the option is a duplicate within the pattern substring.
+    ///
+    /// Parameters are __option__, __keyword__ and __placeholder__.
     DuplicateOption(String, String, String),
+
+    /// Indicates the pattern substring contains an invalid combination of options.
+    ///
+    /// Parameters are __builder__, __keyword__ and __placeholder__.
     InvalidOptionsCombination(String, String, String),
+
+    /// Indicates the pattern substring contains an invalid selector.
+    ///
+    /// Parameters are __selector__, __keyword__ and __placeholder__.
     InvalidSelector(String, String, String),
+
+    /// Indicates the selector is a duplicate within the pattern substring.
+    ///
+    /// Parameters are __selector__, __keyword__ and __placeholder__.
     DuplicateSelector(String, String, String),
+
+    /// Indicates that the index of the number sign has no formatted string.
+    ///
+    /// Parameter is __index__.
     NumberSignString(usize),
+
+    /// Indicates that the collected selectors do not contain the index.
+    ///
+    /// Parameter is __index__.
     SelectorsIndex(usize),
+
+    /// Indicates the selector index is missing the named string.
+    ///
+    /// Parameters are __named string__ and __index__.
     SelectorsIndexNamed(String, usize),
+
+    /// Indicates the placeholder of the pattern is missing the placeholder value.
+    ///
+    /// Parameters are __part__ and __placeholder__.
     PlaceholderValue(String, String),
+
+    /// Indicates an invalid value type for the placeholder of the pattern.
+    ///
+    /// Parameter is __placeholder__.
     InvalidValue(String),
+
+    /// Indicates that the named string identifiers must be unique.
+    ///
+    /// Parameter is __named string__.
     NamedStringIdentifier(String),
+
+    /// Indicates no ICU4X data provider was provided.
     NoIcuProvider,
+
+    /// Indicates the program should never reach this matching branch. A serious
+    /// flaw with using the library incorrectly.
     NeverReached,
 }
 
@@ -847,6 +885,24 @@ impl LocalisationTrait for FormatterError {
     fn localisation_data(&self) -> LocalisationData {
         let type_string = PlaceholderValue::String("FormatterError".to_string());
         match self {
+            FormatterError::LanguageTagRegistry(error) => {
+                // Currently no localisation is available for this error type: ParserError.
+                let mut values = HashMap::<String, PlaceholderValue>::new();
+                values.insert("type".to_string(), type_string);
+                values.insert(
+                    "variant".to_string(),
+                    PlaceholderValue::String("LanguageTagRegistry".to_string()),
+                );
+                values.insert(
+                    "error".to_string(),
+                    PlaceholderValue::String(error.to_string()),
+                );
+                LocalisationData {
+                    collection: "i18n_localiser".to_string(),
+                    identifier: "error_format_enum_embedded".to_string(),
+                    values: Some(values),
+                }
+            }
             FormatterError::Localiser(error) => {
                 // Currently no localisation is available for this error type: ParserError.
                 let mut values = HashMap::<String, PlaceholderValue>::new();
@@ -955,6 +1011,8 @@ impl LocalisationTrait for FormatterError {
                     values: Some(values),
                 }
             }
+
+            #[cfg(feature = "experimental")]
             FormatterError::Duration(error) => {
                 // Currently no localisation is available for this error type:
                 // ValidatedDurationFormatterOptions.
@@ -974,6 +1032,7 @@ impl LocalisationTrait for FormatterError {
                     values: Some(values),
                 }
             }
+
             FormatterError::Command(error) => {
                 let mut values = HashMap::<String, PlaceholderValue>::new();
                 values.insert("type".to_string(), type_string);
@@ -1837,6 +1896,13 @@ impl LocalisationTrait for FormatterError {
 impl Display for FormatterError {
     fn fmt(&self, formatter: &mut Formatter) -> Result {
         match self {
+            FormatterError::LanguageTagRegistry(error) => {
+                write!(
+                    formatter,
+                    "FormatterError::LanguageTagRegistry: [{}].",
+                    error
+                )
+            }
             FormatterError::Localiser(error) => {
                 write!(formatter, "FormatterError::Localiser: [{}].", error)
             }
@@ -1855,9 +1921,12 @@ impl Display for FormatterError {
             FormatterError::DateTime(error) => {
                 write!(formatter, "FormatterError::DateTime: [{}].", error)
             }
+
+            #[cfg(feature = "experimental")]
             FormatterError::Duration(error) => {
                 write!(formatter, "FormatterError::Duration: [{}].", error)
             }
+
             FormatterError::Command(error) => {
                 write!(formatter, "FormatterError::Command: [{}].", error)
             }
@@ -2030,6 +2099,12 @@ impl Display for FormatterError {
 
 impl Error for FormatterError {}
 
+impl From<LanguageTagRegistryError> for FormatterError {
+    fn from(error: LanguageTagRegistryError) -> FormatterError {
+        FormatterError::LanguageTagRegistry(error)
+    }
+}
+
 impl From<LocaliserError> for FormatterError {
     fn from(error: LocaliserError) -> FormatterError {
         FormatterError::Localiser(Box::new(error))
@@ -2060,6 +2135,7 @@ impl From<DateTimeError> for FormatterError {
     }
 }
 
+#[cfg(feature = "experimental")]
 impl From<DurationFormatterOptionsError> for FormatterError {
     fn from(error: DurationFormatterOptionsError) -> FormatterError {
         FormatterError::Duration(error)

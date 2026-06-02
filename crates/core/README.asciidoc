@@ -6,13 +6,13 @@ Rizzen Yazston
 
 Welcome to the **`i18n_core`** crate of the *Internationalisation* (i18n) project.
 
-This crate consists of five modules:
+This crate consists of these modules:
 
 * [`error`]: Contains the error enum for the language registry,
 
-* [`language`]: Registry of language tags with ICU4X's [`LanguageIdentifier`] or [`Locale`] instances,
+* [`icu`]: Contains a unified provider of ICU4X data providers,
 
-* [`script`]: Simple enum types for script text flow directions,
+* [`language`]: Registry of language tags with ICU4X's [`LanguageIdentifier`] or [`Locale`] instances,
 
 * [`tagged_string`]: Simple tagged string type,
 
@@ -24,7 +24,7 @@ This crate consists of five modules:
 
 Available features for `i18n_core` crate:
 
-* `icu_extended`: Use the more detailed ICU information structs, types, and methods.
+* `icu_locale_extend`: Use the more detailed ICU information structs, types, and methods.
 
 * `log`: To provide some logging information.
 
@@ -38,23 +38,21 @@ Available features for `i18n_core` crate:
 
 These error types for the various modules of this create.
 
-=== `language`: Registry for holding _ICU4X_ `LanguageIdentifier` or `Locale` instances.
+=== `icu`: Unified ICU4X provider.
 
-Registry for holding the validated {BCP_47_Language_Tag}[BCP 47 Language Tag] strings, and optionally holding the `ICU4X` [`LanguageIdentifier`] or [`Locale`] (using feature `icu_extended`) instances.
+Unified provider for ICU4X data providers.
 
-The purpose of the registry is to reduce the need to parse language tags repeatedly by storing the validated language tag against the requested language tag.
+=== `language`: Registry for language tags and ICU4X locale type instances.
 
-The `LanguageIdentifier` or `Locale` type can be provided by either the [`icu_locid`] crate or the `icu` meta-crate. These two crates are part of the {icu4x}[ICU4X] project developed by the {url-unicode}[Unicode Consortium].
+Registry for holding the __well-formed__ [BCP 47 Language Tag] strings, canonicalised strings (__valid__ and __canonical__) and the `ICU4X` `LanguageIdentifier` or `Locale` (using the Cargo feature `icu_locale_extend`) instances.
 
-=== `script`: Script enums.
+The purpose of the registry is to reduce the need to parse language tags repeatedly by storing the __well-formed__ language tag against the requested language tag.
 
-This module expands the ICU4X `Directionality` enum that only supports the grapheme flow direction within a line of text.
-
-Simple enum types for text flow directions of various scripts. All line-by-line written scripts are supported, that is, arranging text into lines of words (most alphabets) or symbols (pictographic) with a specific direction of the lines on a page of text, while the graphemes within the line have a specific direction (or reversing direction on alternating lines for boustrophedonically scripts).
+Either the `icu_locale` crate or the `icu` meta-crate provides the `LanguageIdentifier` or `Locale` type. These two crates are part of the {icu4x}[ICU4X] project developed by the {url-unicode}[Unicode Consortium].
 
 === `tagged_string`: Tagged string.
 
-The immutable `TaggedString` type associates a language tag ([`Rc`]`<`[`LanguageTag`]`>` or [`Arc`]`<LanguageTag>`) to a text string ([`String`]).
+The immutable `TaggedString` type that associates an identifier tag ([`Rc`]`<`[`String`]`>` or [`Arc`]`<String>`) to a text string (`String`).
 
 In the context of the `i18n` project, the identifier tag needs to be a [BCP 47 Language Tag] string.
 

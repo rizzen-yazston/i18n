@@ -6,33 +6,25 @@
 //! Welcome to the **`i18n_lexer`** crate of the *Internationalisation* (i18n)
 //! project.
 //!
-//! This crate contains three modules:
+//! This crate contains these modules:
+//!
+//! * [`error`]: The error enums for the other modules.
 //!
 //! * [`icu`]: The ICU data provider wrapper.
 //!
 //! * [`lexer`]: The lexer iterator.
 //!
-//! * [`error`]: The error enums for the other modules.
-//!
 //! ## Features
 //!
 //! Available features for `i18n_lexer` crate:
 //!
-//! * `icu_blob`: Allow for instances of `BlobDataProvider` to be used in
-//!   various ICU4X components that support [`BufferProvider`]. An alternative
-//!   provider when the internal data of ICU4X components is insufficient for a
-//!   particular use case.
+//! * `icu_buffer`: Allow for instances implementing the ICU4X [`BufferProvider`]
+//!   to be used in various ICU4X components that support `BufferProvider`. An
+//!   alternative provider when the internal data of ICU4X components is
+//!   insufficient for a particular use case.
 //!
 //! * `icu_compiled_data` \[default\]: Allow for the internal data of the
 //!   various ICU4X components.
-//!
-//! * `icu_extended`: Use the more detailed ICU information structs, types, and
-//!   methods.
-//!
-//! * `icu_fs`: Allow for instances of `FsDataProvider` to be used in various
-//!   ICU4X components that support `BufferProvider`. An alternative provider
-//!   when the internal data of ICU4X components is insufficient for a
-//!   particular use case.
 //!
 //! * `log`: To provide some logging information.
 //!
@@ -41,38 +33,34 @@
 //!
 //! ## Modules
 //!
-//! ### `icu`: ICU data provider wrapper
+//! ### `icu`: ICU data provider payloads
 //!
-//! [ICU4X] project (maintained by the [Unicode Consortium]) data provider
-//! helper.
+//! [ICU4X] project (maintained by the [Unicode Consortium]) data.
 //!
-//! The `IcuDataProvider` type contains the `DataProvider` enum of supported
+//! The `IcuData` type contains the `IcuDataProvider` enum of supported
 //! ICU4X [`DataProvider`] implementations. Depending on the features selected,
-//! they are: `Internal` (internally uses the BakedDataProvider),
-//! [`BlobDataProvider`], or [`FsDataProvider`].
+//! they are: `Internal` (internally uses the BakedDataProvider) and `Buffer`
+//! for data providers implementing the [`BufferProvider`] trait.
 //!
 //! When the data provider is not `Internal`, and depending on the data
-//! provider used, the `IcuDataProvider` may contain non-locale-based data,
-//! such as the grapheme cluster segmenter and the selected character
-//! properties set data.
+//! provider used, the `IcuData` may contain non-locale-based data, such as the
+//! grapheme cluster segmenter and the selected character properties set data.
 //!
-//! `IcuDataProvider` type is used within the [`Rc`] type as
-//! `Rc<IcuDataProvider>` or [`Arc`] type as `Arc<IcuDataProvider>` to prevent
-//! unnecessary duplication.
+//! `IcuData` type is used within the [`Rc`] type as `Rc<IcuData>` or [`Arc`]
+//! type as `Arc<IcuData>` to prevent unnecessary duplication.
 //!
 //! ### `lexer`: The Lexer Iterator
 //!
-//! The `LexerIterator` is created with the `DataProvider` enum of supported
-//! data providers. Usually, ICU components include internally compiled data;
+//! The `LexerIterator` is created with the `IcUData` struct of supported data
+//! providers. Usually, ICU components include internally compiled data;
 //! therefore, they do not require external data providers. The crate's default
 //! feature includes the `icu_compiled_data` feature. When not using the
 //! internally compiled data, the data repository is just a customised local
 //! copy of the [Unicode Consortium] [CLDR], and usually located in the
 //! application's data directory.
 //!
-//! Consult the {icu4x}[ICU4X] website for instructions on generating a
-//! suitable data repository for the application, excluding data not used by
-//! the application.
+//! Consult the [ICU4X] website for instructions on generating a suitable data
+//! repository for the application, excluding data not used by the application.
 //!
 //! The grammar syntax characters, along with the string, are also passed at
 //! the time of creating the `LexerIterator`.
@@ -84,13 +72,13 @@
 //! ## Examples
 //!
 //! ```
-//! use i18n_lexer::{Token, TokenType, LexerIterator, IcuDataProvider};//, DataProvider};
+//! use i18n_lexer::{IcuData, Token, TokenType, LexerIterator};
 //! use std::rc::Rc;
 //! use std::error::Error;
 //!
 //! fn tokenise_single_byte_character_string() -> Result<(), Box<dyn Error>> {
-//!     let icu_data_provider = Rc::new(
-//!         IcuDataProvider::Internal, /*try_new(/*DataProvider::Internal*/)?*/
+//!     let icu_data = Rc::new(
+//!         IcuData::try_new(&i18n_core::IcuDataProvider::Internal)?
 //!     );
 //!     let mut grammar_tokens = 0;
 //!     let mut syntax_tokens = 0;
@@ -103,7 +91,7 @@
 //!     for token in LexerIterator::try_new(
 //!         "String contains a {placeholder}.",
 //!         "{}",
-//!         &icu_data_provider
+//!         &icu_data
 //!     ).unwrap() {
 //!         match token.token_type {
 //!             TokenType::Grammar => grammar_tokens += 1,
@@ -129,13 +117,13 @@
 //! ```
 //!
 //! ```
-//! use i18n_lexer::{Token, TokenType, LexerIterator, IcuDataProvider};//, DataProvider};
+//! use i18n_lexer::{IcuData, Token, TokenType, LexerIterator};
 //! use std::rc::Rc;
 //! use std::error::Error;
 //!
 //! fn tokenise_single_byte_character_string() -> Result<(), Box<dyn Error>> {
-//!     let icu_data_provider = Rc::new(
-//!         IcuDataProvider::Internal, /*try_new(/*DataProvider::Internal*/)?*/
+//!     let icu_data = Rc::new(
+//!         IcuData::try_new(&i18n_core::IcuDataProvider::Internal)?
 //!     );
 //!     let mut grammar_tokens = 0;
 //!     let mut syntax_tokens = 0;
@@ -148,7 +136,7 @@
 //!     for token in LexerIterator::try_new(
 //!         "Earth = \u{1F30D}. 각",
 //!         "{}",
-//!         &icu_data_provider
+//!         &icu_data
 //!     ).unwrap() {
 //!         match token.token_type {
 //!             TokenType::Grammar => grammar_tokens += 1,

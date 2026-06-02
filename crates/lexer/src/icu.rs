@@ -5,35 +5,33 @@
 
 #![allow(unexpected_cfgs)]
 
+#[cfg(all(
+    not(feature = "icu_compiled_data"),
+    not(feature = "icu_fs"),
+    not(feature = "icu_blob")
+))]
+compile_error!(
+    "At least 1 feature (\"icu_compiled_data\", \"icu_fs\" or \"ivu_blob\" must be enabled for this crate."
+);
+
 #[allow(unused_imports)]
 use crate::IcuError;
 
+use i18n_core::IcuDataProvider;
 #[allow(unused_imports)]
 use icu_properties::{CodePointSetData, CodePointSetDataBorrowed};
 
 #[cfg(feature = "icu_compiled_data")]
 use icu_properties::props::{PatternSyntax, PatternWhiteSpace};
 
-#[cfg(feature = "buffer")]
+#[cfg(feature = "icu_buffer")]
 #[allow(unused_imports)]
-use icu_provider::buf::AsDeserializingBufferProvider;
-
-#[cfg(feature = "blob")]
-use icu_provider_blob::BlobDataProvider;
-
-#[cfg(feature = "fs")]
-use icu_provider_fs::FsDataProvider;
+use icu_provider::buf::{AsDeserializingBufferProvider, BufferProvider};
 
 use icu_segmenter::{GraphemeClusterSegmenter, GraphemeClusterSegmenterBorrowed};
 
 #[cfg(feature = "log")]
 use log::{debug, error};
-
-#[cfg(doc)]
-use icu_provider_blob::BlobDataProvider;
-
-#[cfg(doc)]
-use icu_provider_fs::FsDataProvider;
 
 #[cfg(doc)]
 use std::sync::{Arc, Mutex};
@@ -44,140 +42,241 @@ use std::rc::Rc;
 #[cfg(doc)]
 use std::cell::RefCell;
 
-/// Indicates which data provider to use for various supported ICU4X components:
-///
-/// * Internal (Preferred): Will use the internal `BakedDateProvider` of
-///   various ICU4X components. Requires the `icu_compiled_data` feature. The
-///   internal data of ICU4X components is sufficient for most localisation use
-///   cases, and ICU4X recommends using it.
-///
-/// * Blob: For various ICU4X components, will use the [`BlobDataProvider`].
-///   Requires the `blob` feature, an alternative provider when the internal
-///   data of ICU4X components is insufficient for a particular use case.
-///
-/// * Fs: For the various ICU4X components, will use the [`FsDataProvider`].
-///   Requires the `fs` feature, an alternative provider when the internal data
-///   of ICU4X components is insufficient for a particular use case.
-#[derive(Debug)]
-pub enum IcuDataProvider {
-    #[cfg(feature = "icu_compiled_data")]
-    Internal,
-
-    #[cfg(feature = "blob")]
-    Blob(BlobDataProvider, IcuData),
-
-    #[cfg(feature = "fs")]
-    Fs(FsDataProvider, IcuData),
+/// A struct containing the payloads of the grapheme cluster segmenter,
+/// Patten_Syntax property and Pattern_White_Space property.
+pub struct IcuData {
+    grapheme: GraphemeData,
+    syntax: PropertyData,
+    white_space: PropertyData,
 }
 
-impl IcuDataProvider {
-    /// Create an `Blob` variant with the specified [`BlobDataProvider`].
-    ///
-    /// Requires the `blob` feature to have the `Blob` variant.
-    #[cfg(feature = "blob")]
-    pub fn try_new_with_buffer_provider(
-        data_provider: BlobDataProvider,
-    ) -> Result<IcuDataProvider, IcuError> {
-        #[cfg(feature = "log")]
-        debug!("Creating IcuDataProvider using buffer provider.");
+impl IcuData {
+    /// Creates an [`IcuData`] instance using provided [`IcuDataProvider`].
+    pub fn try_new(data_provider: &IcuDataProvider) -> Result<IcuData, IcuError> {
+        match data_provider {
+            #[cfg(feature = "icu_compiled_data")]
+            IcuDataProvider::Internal => {
+                #[cfg(feature = "log")]
+                debug!("Creating IcuData using internal ICU4X data.");
 
-        let grapheme_segmenter =
-            GraphemeClusterSegmenter::try_new_with_buffer_provider(&data_provider)?;
-        let syntax =
-            CodePointSetData::try_new_unstable::<PatternSyntax>(&data_provider.as_deserializing())?;
-        let white_space = CodePointSetData::try_new_unstable::<PatternWhiteSpace>(
-            &data_provider.as_deserializing(),
-        )?;
-        Ok(IcuDataProvider::Blob(
-            data_provider,
-            IcuData {
-                grapheme_segmenter,
-                syntax,
-                white_space,
-            },
-        ))
+                Ok(IcuData {
+                    grapheme: GraphemeData::Internal,
+                    syntax: PropertyData::Internal,
+                    white_space: PropertyData::Internal,
+                })
+            }
+
+            #[cfg(feature = "icu_buffer")]
+            IcuDataProvider::Buffer(provider) => {
+                #[cfg(feature = "log")]
+                debug!("Creating IcuData using file or memory blob custom data.");
+
+                let grapheme = GraphemeClusterSegmenter::try_new_with_buffer_provider(provider)?;
+
+                // Using try_new_unstable::<__marker__>() instead of
+                // try_new_with_buffer_provider() as only 2 properties of the data is required.
+                let syntax = CodePointSetData::try_new_unstable::<PatternSyntax>(
+                    &provider.as_deserializing(),
+                )?;
+                let white_space = CodePointSetData::try_new_unstable::<PatternWhiteSpace>(
+                    &provider.as_deserializing(),
+                )?;
+
+                Ok(IcuData {
+                    grapheme: GraphemeData::Buffer(grapheme),
+                    syntax: PropertyData::Buffer(syntax),
+                    white_space: PropertyData::Buffer(white_space),
+                })
+            }
+
+            #[cfg(all(
+                feature = "icu_data_fallback",
+                feature = "icu_buffer",
+                feature = "icu_compiled_data"
+            ))]
+            IcuDataProvider::BufferInternal(provider) => {
+                #[cfg(feature = "log")]
+                debug!("Creating IcuData using file or memory blob custom data.");
+
+                let grapheme =
+                    match GraphemeClusterSegmenter::try_new_with_buffer_provider(provider) {
+                        Ok(value) => GraphemeData::BufferInternal(value),
+                        Err(_) => GraphemeData::Internal,
+                    };
+
+                // Using try_new_unstable::<__marker__>() instead of
+                // try_new_with_buffer_provider() as only 2 properties of the data is required.
+                let syntax = match CodePointSetData::try_new_unstable::<PatternSyntax>(
+                    &provider.as_deserializing(),
+                ) {
+                    Ok(value) => PropertyData::BufferInternal(value),
+                    Err(_) => PropertyData::Internal,
+                };
+                let white_space = match CodePointSetData::try_new_unstable::<PatternWhiteSpace>(
+                    &provider.as_deserializing(),
+                ) {
+                    Ok(value) => PropertyData::BufferInternal(value),
+                    Err(_) => PropertyData::Internal,
+                };
+
+                Ok(IcuData {
+                    grapheme,
+                    syntax,
+                    white_space,
+                })
+            }
+        }
     }
 
-    /// Create an `Fs` variant with the specified [`FsDataProvider`].
-    ///
-    /// Requires the `fs` feature to have the `Fs` variant.
-    #[cfg(feature = "fs")]
-    pub fn try_new_with_fs_provider(
-        data_provider: FsDataProvider,
-    ) -> Result<IcuDataProvider, IcuError> {
-        #[cfg(feature = "log")]
-        debug!("Creating IcuDataProvider using filesystem provider.");
-
-        let grapheme_segmenter =
-            GraphemeClusterSegmenter::try_new_with_buffer_provider(&data_provider)?;
-        let syntax =
-            CodePointSetData::try_new_unstable::<PatternSyntax>(&data_provider.as_deserializing())?;
-        let white_space = CodePointSetData::try_new_unstable::<PatternWhiteSpace>(
-            &data_provider.as_deserializing(),
-        )?;
-        Ok(IcuDataProvider::Fs(
-            data_provider,
-            IcuData {
-                grapheme_segmenter,
-                syntax,
-                white_space,
-            },
-        ))
-    }
-
-    /// Get the Grapheme Cluster Segmenter from preloaded character data set.
+    /// Borrow the grapheme segmenter.
     ///
     /// See `i18n_lexer` crate on usage.
     pub fn grapheme_segmenter(&self) -> GraphemeClusterSegmenterBorrowed<'_> {
-        match self {
+        match &self.grapheme {
             #[cfg(feature = "icu_compiled_data")]
-            IcuDataProvider::Internal => GraphemeClusterSegmenter::new(),
+            GraphemeData::Internal => GraphemeClusterSegmenter::new(),
 
-            #[cfg(feature = "blob")]
-            IcuDataProvider::Blob(_, data) => data.grapheme_segmenter.as_borrowed(),
+            #[cfg(feature = "icu_buffer")]
+            GraphemeData::Buffer(data) => data.as_borrowed(),
 
-            #[cfg(feature = "fs")]
-            IcuDataProvider::Fs(_, data) => data.grapheme_segmenter.as_borrowed(),
+            #[cfg(all(
+                feature = "icu_data_fallback",
+                feature = "icu_buffer",
+                feature = "icu_compiled_data"
+            ))]
+            GraphemeData::BufferInternal(data) => data.as_borrowed(),
         }
     }
 
-    /// Get the Pattern_Syntax data from preloaded character data set.
+    /// Obtain the source type for the grapheme segmenter.
+    pub fn grapheme_segmenter_source(&self) -> &str {
+        self.grapheme.source()
+    }
+
+    /// Borrow the Pattern_Syntax properties.
     ///
     /// See `i18n_lexer` crate on usage.
     pub fn syntax(&self) -> CodePointSetDataBorrowed<'_> {
-        match self {
+        match &self.syntax {
             #[cfg(feature = "icu_compiled_data")]
-            IcuDataProvider::Internal => CodePointSetData::new::<PatternSyntax>(),
+            PropertyData::Internal => CodePointSetData::new::<PatternSyntax>(),
 
-            #[cfg(feature = "blob")]
-            IcuDataProvider::Blob(_, data) => data.syntax.as_borrowed(),
+            #[cfg(feature = "icu_buffer")]
+            PropertyData::Buffer(data) => data.as_borrowed(),
 
-            #[cfg(feature = "fs")]
-            IcuDataProvider::Fs(_, data) => data.syntax.as_borrowed(),
+            #[cfg(all(
+                feature = "icu_data_fallback",
+                feature = "icu_buffer",
+                feature = "icu_compiled_data"
+            ))]
+            PropertyData::BufferInternal(data) => data.as_borrowed(),
         }
     }
 
-    /// Get the Pattern_White_Space data from preloaded character data set.
+    /// Obtain the source type for the Pattern_Syntax properties.
+    pub fn syntax_source(&self) -> &str {
+        self.syntax.source()
+    }
+
+    /// Borrow the Pattern_White_Space properties.
     ///
     /// See `i18n_lexer` crate on usage.
     pub fn white_space(&self) -> CodePointSetDataBorrowed<'_> {
+        match &self.white_space {
+            #[cfg(feature = "icu_compiled_data")]
+            PropertyData::Internal => CodePointSetData::new::<PatternWhiteSpace>(),
+
+            #[cfg(feature = "icu_buffer")]
+            PropertyData::Buffer(data) => data.as_borrowed(),
+
+            #[cfg(all(
+                feature = "icu_data_fallback",
+                feature = "icu_buffer",
+                feature = "icu_compiled_data"
+            ))]
+            PropertyData::BufferInternal(data) => data.as_borrowed(),
+        }
+    }
+
+    /// Obtain the source type for the Pattern_White_Space properties.
+    pub fn white_space_source(&self) -> &str {
+        self.white_space.source()
+    }
+}
+
+//
+// ----- Internal structs, enums and functions
+//
+
+// Contains the grapheme segmenter data payloads.
+#[allow(unused)]
+#[derive(Debug)]
+enum GraphemeData {
+    #[cfg(feature = "icu_compiled_data")]
+    Internal,
+
+    #[cfg(feature = "icu_buffer")]
+    Buffer(GraphemeClusterSegmenter),
+
+    #[cfg(all(
+        feature = "icu_data_fallback",
+        feature = "icu_buffer",
+        feature = "icu_compiled_data"
+    ))]
+    BufferInternal(GraphemeClusterSegmenter),
+}
+
+impl GraphemeData {
+    fn source(&self) -> &str {
         match self {
             #[cfg(feature = "icu_compiled_data")]
-            IcuDataProvider::Internal => CodePointSetData::new::<PatternWhiteSpace>(),
+            GraphemeData::Internal => "Internal",
 
-            #[cfg(feature = "blob")]
-            IcuDataProvider::Blob(_, data) => data.white_space.as_borrowed(),
+            #[cfg(feature = "icu_buffer")]
+            GraphemeData::Buffer(_) => "Buffer",
 
-            #[cfg(feature = "fs")]
-            IcuDataProvider::Fs(_, data) => data.white_space.as_borrowed(),
+            #[cfg(all(
+                feature = "icu_data_fallback",
+                feature = "icu_buffer",
+                feature = "icu_compiled_data"
+            ))]
+            GraphemeData::BufferInternal(_) => "BufferInternal",
         }
     }
 }
 
 #[allow(unused)]
 #[derive(Debug)]
-pub struct IcuData {
-    grapheme_segmenter: GraphemeClusterSegmenter,
-    syntax: CodePointSetData,
-    white_space: CodePointSetData,
+enum PropertyData {
+    #[cfg(feature = "icu_compiled_data")]
+    Internal,
+
+    #[cfg(feature = "icu_buffer")]
+    Buffer(CodePointSetData),
+
+    #[cfg(all(
+        feature = "icu_data_fallback",
+        feature = "icu_buffer",
+        feature = "icu_compiled_data"
+    ))]
+    BufferInternal(CodePointSetData),
+}
+
+impl PropertyData {
+    fn source(&self) -> &str {
+        match self {
+            #[cfg(feature = "icu_compiled_data")]
+            PropertyData::Internal => "Internal",
+
+            #[cfg(feature = "icu_buffer")]
+            PropertyData::Buffer(_) => "Buffer",
+
+            #[cfg(all(
+                feature = "icu_data_fallback",
+                feature = "icu_buffer",
+                feature = "icu_compiled_data"
+            ))]
+            PropertyData::BufferInternal(_) => "BufferInternal",
+        }
+    }
 }

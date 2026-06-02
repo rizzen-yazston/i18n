@@ -5,68 +5,79 @@ Rizzen Yazston
 
 * [] Version number bumped
 * [x] Dependencies updated
-* [] README.asciidoc checked
+* [x] README.asciidoc checked
 * [x] CHANGELOG.asciidoc updated
 
 == `i18n` crate (meta crate)
 
-* [] cargo build compiles (also features)
+* [x] cargo build compiles (also features)
 * [x] CHANGELOG.asciidoc updated
 * [x] cargo test compiles (including doc examples)
 * [x] lib.rs doc block checked
-* [] cargo doc compiles
+* [x] cargo doc compiles
 * [x] README.asciidoc checked
 
-== `i18n_lexer` crate
+== `i18n_core` crate
 
-* [] cargo build compiles (also features)
+* [x] cargo build compiles (also features)
 * [x] CHANGELOG.asciidoc updated
 * [x] cargo test compiles (including doc examples)
 * [x] doc blocks of structs, enums, traits, functions checked
 * [x] lib.rs doc block checked
-* [] cargo doc compiles
+* [x] cargo doc compiles
+* [x] README.asciidoc checked
+* [x] localisation database checked
+
+== `i18n_extra` crate
+
+* [x] cargo build compiles (also features)
+* [x] CHANGELOG.asciidoc updated
+* [x] cargo test compiles (including doc examples)
+* [x] doc blocks of structs, enums, traits, functions checked
+* [x] lib.rs doc block checked
+* [x] cargo doc compiles
+* [x] README.asciidoc checked
+* [x] localisation database checked
+
+== `i18n_lexer` crate
+
+* [x] cargo build compiles (also features)
+* [x] CHANGELOG.asciidoc updated
+* [x] cargo test compiles (including doc examples)
+* [x] doc blocks of structs, enums, traits, functions checked
+* [x] lib.rs doc block checked
+* [x] cargo doc compiles
 * [x] README.asciidoc checked
 * [x] localisation database checked
 
 == `i18n_localiser` crate
 
-* [] cargo build compiles (also features)
+* [x] cargo build compiles (also features)
 * [x] CHANGELOG.asciidoc updated
 * [x] cargo test compiles (including doc examples)
 * [x] doc blocks of structs, enums, traits, functions checked
 * [x] lib.rs doc block checked
-* [] cargo doc compiles
+* [x] cargo doc compiles
 * [x] README.asciidoc checked
 * [x] localisation database checked
 
 == `i18n_provider` (core) crate
 
-* [] cargo build compiles (also features)
+* [x] cargo build compiles (also features)
 * [x] CHANGELOG.asciidoc updated
 * [x] doc blocks of structs, enums, traits, functions checked
 * [x] lib.rs doc block checked
-* [] cargo doc compiles
+* [x] cargo doc compiles
 * [x] README.asciidoc checked
 * [x] localisation database checked
 
 == `i18n_provider_sqlite3` crate
 
-* [] cargo build compiles (also features)
+* [x] cargo build compiles (also features)
 * [x] CHANGELOG.asciidoc updated
 * [x] cargo test compiles (including doc examples)
 * [x] doc blocks of structs, enums, traits, functions checked
 * [x] lib.rs doc block checked
-* [] cargo doc compiles
-* [x] README.asciidoc checked
-* [x] localisation database checked
-
-== `i18n_utility` crate
-
-* [] cargo build compiles (also features)
-* [x] CHANGELOG.asciidoc updated
-* [x] cargo test compiles (including doc examples)
-* [x] doc blocks of structs, enums, traits, functions checked
-* [x] lib.rs doc block checked
-* [] cargo doc compiles
+* [x] cargo doc compiles
 * [x] README.asciidoc checked
 * [x] localisation database checked

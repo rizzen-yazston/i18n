@@ -4,26 +4,19 @@
 // the top level of the `i18n_localiser-rizzen-yazston` crate.
 
 use crate::{
-    CommandRegistry, DataProvider, Formatter, FormatterConstants, FormatterError,
-    FormatterPreferences, LocaliserError,
+    CommandRegistry, Formatter, FormatterConstants, FormatterError, FormatterPreferences,
+    LocaliserError,
 };
 use i18n_core::{
-    LanguageTag, LanguageTagRegistry, LocalisationData, LocalisationErrorTrait, PlaceholderValue,
-    ScriptData,
+    IcuDataProvider, LanguageTagRegistry, LocalisationData, LocalisationErrorTrait,
+    PlaceholderValue,
 };
-use i18n_lexer::IcuDataProvider;
+use i18n_lexer::IcuData;
 use i18n_provider::LocalisationProviderTrait;
-use icu_locale::{LocaleExpander, TransformResult};
 use std::{
     collections::HashMap,
     time::{SystemTime, UNIX_EPOCH},
 };
-
-#[cfg(not(feature = "icu_extended"))]
-use icu_locale::LanguageIdentifier;
-
-#[cfg(feature = "icu_extended")]
-use icu_locale::Locale;
 
 #[cfg(not(feature = "sync"))]
 use std::cell::RefCell as MutCell;
@@ -55,18 +48,17 @@ use std::rc::Rc;
 /// The localiser uses all the other component crates that make up the `i18n`
 /// project. Ideally, one only needs to use the meta crate `i18n`, as it
 /// includes all the crates, including this `i18n_localiser` crate.
-#[derive(Clone)]
 pub struct Localiser {
     localisation_provider: RefCount<Box<dyn LocalisationProviderTrait>>,
     icu_data_provider: RefCount<IcuDataProvider>,
     language_registry: RefCount<LanguageTagRegistry>,
     command_registry: RefCount<CommandRegistry>,
     grammar: String,
+    icu_data: RefCount<IcuData>,
     cache: MutCell<HashMap<String, (CacheData, u64)>>,
     formatter_constants: RefCount<FormatterConstants>,
     formatter_preferences: RefCount<FormatterPreferences>,
-    language_tag: RefCount<LanguageTag>,
-    language_script_data: Option<ScriptData>,
+    language_tag: RefCount<String>,
     fallback: bool,
     message_caching: Option<u64>,
 }
@@ -87,12 +79,11 @@ impl Localiser {
     /// # Examples
     ///
     /// ```
-    /// // use i18n_lexer::{IcuDataProvider, DataProvider};
-    /// use i18n_lexer::IcuDataProvider;
-    /// use i18n_core::{LanguageTagRegistry, PlaceholderValue};
+    /// use i18n_lexer::IcuData;
+    /// use i18n_core::{IcuDataProvider, LanguageTagRegistry, PlaceholderValue};
     /// use i18n_provider_sqlite3::LocalisationProviderSqlite3;
     /// use i18n_localiser::{
-    ///     CommandRegistry, Localiser, LocaliserPreferences, script::DataProvider,
+    ///     CommandRegistry, Localiser, LocaliserPreferences,
     /// };
     /// use icu_locale::LocaleExpander;
     /// use std::collections::HashMap;
@@ -100,43 +91,25 @@ impl Localiser {
     /// use std::error::Error;
     ///
     /// fn message() -> Result<(), Box<dyn Error>> {
-    ///     //let icu_data_provider = Rc::new( IcuDataProvider::try_new( DataProvider::Internal )? );
     ///     let icu_data_provider = Rc::new(IcuDataProvider::Internal);
+    ///     let icu_data = Rc::new(IcuData::try_new(&icu_data_provider)?);
     ///     let language_tag_registry = Rc::new(LanguageTagRegistry::default());
     ///     let localisation_provider = Box::new(LocalisationProviderSqlite3::try_new(
     ///         "./l10n/",
     ///         &language_tag_registry,
     ///         false,
+    ///         false,
     ///     )?);
-    ///     //let localisation_provider = LocalisationProviderSqlite3::try_new(
-    ///     //    "./l10n/", &language_tag_registry, false
-    ///     //)?;
     ///     let command_registry = Rc::new(CommandRegistry::new());
-    ///     let script_data_provider = Rc::new(DataProvider::new());
-    ///     let locale_expander = Rc::new(LocaleExpander::new_extended());
     ///     let preferences = Rc::new(LocaliserPreferences::default());
     ///     let mut localiser = Localiser::try_new(
     ///         &Rc::new(localisation_provider),
     ///         &icu_data_provider,
+    ///         &icu_data,
     ///         &language_tag_registry,
-    ///         //Box::new(localisation_provider),
     ///         &command_registry,
-    ///         &script_data_provider,
-    ///         &locale_expander,
     ///         &preferences,
-    ///         /*
-    ///         true,
-    ///         true,
-    ///         "en-ZA",
-    ///         */
     ///     )?;
-    ///     /*
-    ///     let mut localiser = Localiser::try_new(
-    ///         &icu_data_provider, &language_tag_registry, Box::new( localisation_provider ),
-    ///         &command_registry, true, true, "en-ZA",
-    ///     )?;
-    ///     let tag = language_tag_registry.tag("en-ZA").expect("Failed to normalise language tag.");
-    ///     */
     ///     let mut values = HashMap::<String, PlaceholderValue>::new();
     ///     values.insert(
     ///         "collection".to_string(),
@@ -158,16 +131,12 @@ impl Localiser {
     ///         "i18n_localiser",
     ///         "string_not_found",
     ///         &values,
-    ///         /*
-    ///         &tag,
-    ///         None,
-    ///         None
-    ///         */
     ///     )?;
     ///     assert_eq!(
     ///         lstring.0.as_str(),
-    ///         "No string was found for the collection ‘i18n_localiser’ with identifier ‘string_not_found’ and the \
-    ///             language tag ‘en-ZA’. Fallback was used: True.",
+    ///         "No string was found for the collection ‘i18n_localiser’ with \
+    ///             identifier ‘string_not_found’ and the language tag ‘en-ZA’. \
+    ///             Fallback was used: True.",
     ///         "Check placeholder values."
     ///     );
     ///     Ok( () )
@@ -179,10 +148,9 @@ impl Localiser {
     pub fn try_new(
         localisation_provider: &RefCount<Box<dyn LocalisationProviderTrait>>,
         icu_data_provider: &RefCount<IcuDataProvider>,
+        icu_data: &RefCount<IcuData>,
         language_tag_registry: &RefCount<LanguageTagRegistry>,
         command_registry: &RefCount<CommandRegistry>,
-        script_data_provider: &RefCount<DataProvider>,
-        locale_expander: &RefCount<LocaleExpander>,
         preferences: &RefCount<LocaliserPreferences>,
     ) -> Result<Localiser, LocaliserError> {
         let formatter_constants = if let Some(constants) = preferences.formatter_constants.as_ref()
@@ -204,26 +172,24 @@ impl Localiser {
         };
         let fallback = preferences.fallback.unwrap_or(true);
         let message_caching = preferences.caching;
-        let language_script_data =
-            script_data_for_language_tag(&language_tag, script_data_provider, locale_expander);
         Ok(Localiser {
             localisation_provider: RefCount::clone(localisation_provider),
             icu_data_provider: RefCount::clone(icu_data_provider),
             language_registry: RefCount::clone(language_tag_registry),
             command_registry: RefCount::clone(command_registry),
             grammar: "{}`#".to_string(),
+            icu_data: RefCount::clone(icu_data),
             cache: MutCell::new(HashMap::<String, (CacheData, u64)>::new()),
             formatter_constants,
             formatter_preferences,
             language_tag,
-            language_script_data,
             fallback,
             message_caching,
         })
     }
 
     /// Obtain the default language for the `Localiser` instance.
-    pub fn default_language(&self) -> &RefCount<LanguageTag> {
+    pub fn default_language(&self) -> &RefCount<String> {
         &self.language_tag
     }
 
@@ -251,6 +217,11 @@ impl Localiser {
     /// Obtain the grammar syntax characters that is used by the localiser.
     pub fn grammar(&self) -> &str {
         self.grammar.as_str()
+    }
+
+    /// Obtain the ICU data for the `Localiser` instance.
+    pub fn icu_data(&self) -> &RefCount<IcuData> {
+        &self.icu_data
     }
 
     /// Obtain the formatter constants that is used by the localiser.
@@ -284,12 +255,11 @@ impl Localiser {
     /// # Examples
     ///
     /// ```
-    /// // use i18n_lexer::{IcuDataProvider, DataProvider};
-    /// use i18n_lexer::IcuDataProvider;
-    /// use i18n_core::{LanguageTagRegistry, PlaceholderValue};
+    /// use i18n_lexer::IcuData;
+    /// use i18n_core::{IcuDataProvider, LanguageTagRegistry, PlaceholderValue};
     /// use i18n_provider_sqlite3::LocalisationProviderSqlite3;
     /// use i18n_localiser::{
-    ///     CommandRegistry, Localiser, LocaliserPreferences, script::DataProvider,
+    ///     CommandRegistry, Localiser, LocaliserPreferences,
     /// };
     /// use icu_locale::LocaleExpander;
     /// use std::collections::HashMap;
@@ -297,43 +267,27 @@ impl Localiser {
     /// use std::error::Error;
     ///
     /// fn main() -> Result<(), Box<dyn Error>> {
-    ///     //let icu_data_provider = Rc::new( IcuDataProvider::try_new( DataProvider::Internal )? );
     ///     let icu_data_provider = Rc::new(IcuDataProvider::Internal);
+    ///     let icu_data = Rc::new(IcuData::try_new(&icu_data_provider)?);
     ///     let language_tag_registry = Rc::new(LanguageTagRegistry::default());
     ///     let localisation_provider = Box::new(LocalisationProviderSqlite3::try_new(
     ///         "./l10n/",
     ///         &language_tag_registry,
     ///         false,
+    ///         false,
     ///     )?);
-    ///     //let localisation_provider = LocalisationProviderSqlite3::try_new(
-    ///     //    "./l10n/", &language_tag_registry, false
-    ///     //)?;
     ///     let command_registry = Rc::new(CommandRegistry::new());
-    ///     let script_data_provider = Rc::new(DataProvider::new());
-    ///     let locale_expander = Rc::new(LocaleExpander::new_extended());
     ///     let preferences = Rc::new(LocaliserPreferences::default());
     ///     let mut localiser = Localiser::try_new(
     ///         &Rc::new(localisation_provider),
     ///         &icu_data_provider,
+    ///         &icu_data,
     ///         &language_tag_registry,
-    ///         //Box::new(localisation_provider),
     ///         &command_registry,
-    ///         &script_data_provider,
-    ///         &locale_expander,
     ///         &preferences,
-    ///         /*
-    ///         true,
-    ///         true,
-    ///         "en-ZA",
-    ///         */
     ///     )?;
-    ///     /*
-    ///     let mut localiser = Localiser::try_new(
-    ///         &icu_data_provider, &language_tag_registry, Box::new( localisation_provider ),
-    ///         &command_registry, true, true, "en-ZA",
-    ///     )?;
-    ///     */
-    ///     let tag = language_tag_registry.tag("en-ZA").expect("Failed to normalise language tag.");
+    ///     let tag = language_tag_registry.normalise("en-ZA")
+    ///         .expect("Failed to normalise language tag.");
     ///     let mut values = HashMap::<String, PlaceholderValue>::new();
     ///     values.insert(
     ///         "collection".to_string(),
@@ -361,8 +315,9 @@ impl Localiser {
     ///     )?;
     ///     assert_eq!(
     ///         lstring.0.as_str(),
-    ///         "No string was found for the collection ‘i18n_localiser’ with identifier ‘string_not_found’ for the \
-    ///             language tag ‘en-ZA’. Fallback was used: True.",
+    ///         "No string was found for the collection ‘i18n_localiser’ with \
+    ///             identifier ‘string_not_found’ for the language tag ‘en-ZA’. \
+    ///             Fallback was used: True.",
     ///         "Check placeholder values."
     ///     );
     ///     Ok( () )
@@ -373,12 +328,12 @@ impl Localiser {
         collection: &str,
         identifier: &str,
         values: &HashMap<String, PlaceholderValue>,
-        language_tag: &RefCount<LanguageTag>,
+        language_tag: &RefCount<String>,
         // true = fallback to default language, None = use the Localiser preference.
         fallback: Option<bool>,
         // true = cache the resultant Formatter for repeating use with different values.
         caching: Option<bool>,
-    ) -> Result<(RefCount<String>, RefCount<LanguageTag>), LocaliserError> {
+    ) -> Result<(RefCount<String>, RefCount<String>), LocaliserError> {
         #[cfg(feature = "log")]
         debug!("Localiser is using format().");
 
@@ -401,12 +356,11 @@ impl Localiser {
     /// # Examples
     ///
     /// ```
-    /// // use i18n_lexer::{IcuDataProvider, DataProvider};
-    /// use i18n_lexer::IcuDataProvider;
-    /// use i18n_core::{LanguageTagRegistry, PlaceholderValue};
+    /// use i18n_lexer::IcuData;
+    /// use i18n_core::{IcuDataProvider, LanguageTagRegistry, PlaceholderValue};
     /// use i18n_provider_sqlite3::LocalisationProviderSqlite3;
     /// use i18n_localiser::{
-    ///     CommandRegistry, Localiser, LocaliserPreferences, script::DataProvider,
+    ///     CommandRegistry, Localiser, LocaliserPreferences,
     /// };
     /// use icu_locale::LocaleExpander;
     /// use std::collections::HashMap;
@@ -414,43 +368,25 @@ impl Localiser {
     /// use std::error::Error;
     ///
     /// fn main() -> Result<(), Box<dyn Error>> {
-    ///     //let icu_data_provider = Rc::new( IcuDataProvider::try_new( DataProvider::Internal )? );
     ///     let icu_data_provider = Rc::new(IcuDataProvider::Internal);
+    ///     let icu_data = Rc::new(IcuData::try_new(&icu_data_provider)?);
     ///     let language_tag_registry = Rc::new(LanguageTagRegistry::default());
     ///     let localisation_provider = Box::new(LocalisationProviderSqlite3::try_new(
     ///         "./l10n/",
     ///         &language_tag_registry,
     ///         false,
+    ///         false,
     ///     )?);
-    ///     //let localisation_provider = LocalisationProviderSqlite3::try_new(
-    ///     //    "./l10n/", &language_tag_registry, false
-    ///     //)?;
     ///     let command_registry = Rc::new(CommandRegistry::new());
-    ///     let script_data_provider = Rc::new(DataProvider::new());
-    ///     let locale_expander = Rc::new(LocaleExpander::new_extended());
     ///     let preferences = Rc::new(LocaliserPreferences::default());
     ///     let mut localiser = Localiser::try_new(
     ///         &Rc::new(localisation_provider),
     ///         &icu_data_provider,
+    ///         &icu_data,
     ///         &language_tag_registry,
-    ///         //Box::new(localisation_provider),
     ///         &command_registry,
-    ///         &script_data_provider,
-    ///         &locale_expander,
     ///         &preferences,
-    ///         /*
-    ///         true,
-    ///         true,
-    ///         "en-ZA",
-    ///         */
     ///     )?;
-    ///     /*
-    ///     let mut localiser = Localiser::try_new(
-    ///         &icu_data_provider, &language_tag_registry, Box::new( localisation_provider ),
-    ///         &command_registry, true, true, "en-ZA",
-    ///     )?;
-    ///     let tag = language_tag_registry.tag("en-ZA").expect("Failed to normalise language tag.");
-    ///     */
     ///     let mut values = HashMap::<String, PlaceholderValue>::new();
     ///     values.insert(
     ///         "collection".to_string(),
@@ -460,15 +396,16 @@ impl Localiser {
     ///         "identifier".to_string(),
     ///         PlaceholderValue::String( "cache_entry".to_string() )
     ///     );
-    ///     let lstring = localiser.format/*_with_defaults*/(
+    ///     let lstring = localiser.format(
     ///         "i18n_localiser",
     ///         "cache_entry",
     ///         &values,
     ///     )?;
     ///     assert_eq!(
     ///         lstring.0.as_str(),
-    ///         "Unable to get the string for the collection ‘i18n_localiser’ with the identifier ‘cache_entry’ as the \
-    ///         cache entry requires values for formatting.",
+    ///         "Unable to get the string for the collection ‘i18n_localiser’ \
+    ///             with the identifier ‘cache_entry’ as the cache entry requires \
+    ///             values for formatting.",
     ///         "Check placeholder values."
     ///     );
     ///     Ok( () )
@@ -479,7 +416,7 @@ impl Localiser {
         collection: &str,
         identifier: &str,
         values: &HashMap<String, PlaceholderValue>,
-    ) -> Result<(RefCount<String>, RefCount<LanguageTag>), LocaliserError> {
+    ) -> Result<(RefCount<String>, RefCount<String>), LocaliserError> {
         #[cfg(feature = "log")]
         debug!("Localiser is using format_with_defaults().");
 
@@ -504,12 +441,11 @@ impl Localiser {
     /// # Examples
     ///
     /// ```
-    /// // use i18n_lexer::{IcuDataProvider, DataProvider};
-    /// use i18n_lexer::IcuDataProvider;
-    /// use i18n_core::{LanguageTagRegistry, PlaceholderValue};
+    /// use i18n_lexer::IcuData;
+    /// use i18n_core::{IcuDataProvider, LanguageTagRegistry, PlaceholderValue};
     /// use i18n_provider_sqlite3::LocalisationProviderSqlite3;
     /// use i18n_localiser::{
-    ///     CommandRegistry, Localiser, LocaliserPreferences, script::DataProvider,
+    ///     CommandRegistry, Localiser, LocaliserPreferences,
     /// };
     /// use icu_locale::LocaleExpander;
     /// use std::collections::HashMap;
@@ -517,43 +453,27 @@ impl Localiser {
     /// use std::error::Error;
     ///
     /// fn main() -> Result<(), Box<dyn Error>> {
-    ///     //let icu_data_provider = Rc::new( IcuDataProvider::try_new( DataProvider::Internal )? );
     ///     let icu_data_provider = Rc::new(IcuDataProvider::Internal);
+    ///     let icu_data = Rc::new(IcuData::try_new(&icu_data_provider)?);
     ///     let language_tag_registry = Rc::new(LanguageTagRegistry::default());
     ///     let localisation_provider = Box::new(LocalisationProviderSqlite3::try_new(
     ///         "./l10n/",
     ///         &language_tag_registry,
     ///         false,
+    ///         false,
     ///     )?);
-    ///     //let localisation_provider = LocalisationProviderSqlite3::try_new(
-    ///     //    "./l10n/", &language_tag_registry, false
-    ///     //)?;
     ///     let command_registry = Rc::new(CommandRegistry::new());
-    ///     let script_data_provider = Rc::new(DataProvider::new());
-    ///     let locale_expander = Rc::new(LocaleExpander::new_extended());
     ///     let preferences = Rc::new(LocaliserPreferences::default());
     ///     let mut localiser = Localiser::try_new(
     ///         &Rc::new(localisation_provider),
     ///         &icu_data_provider,
+    ///         &icu_data,
     ///         &language_tag_registry,
-    ///         //Box::new(localisation_provider),
     ///         &command_registry,
-    ///         &script_data_provider,
-    ///         &locale_expander,
     ///         &preferences,
-    ///         /*
-    ///         true,
-    ///         true,
-    ///         "en-ZA",
-    ///         */
     ///     )?;
-    ///     /*
-    ///     let mut localiser = Localiser::try_new(
-    ///         &icu_data_provider, &language_tag_registry, Box::new( localisation_provider ),
-    ///         &command_registry, true, true, "en-ZA",
-    ///     )?;
-    ///     */
-    ///     let tag = language_tag_registry.tag("en-ZA").expect("Failed to normalise language tag.");
+    ///     let tag = language_tag_registry.normalise("en-ZA")
+    ///         .expect("Failed to normalise language tag.");
     ///     let lstring = localiser.literal_with_language(
     ///         "i18n_localiser",
     ///         "cache_entry",
@@ -563,8 +483,9 @@ impl Localiser {
     ///     )?;
     ///     assert_eq!(
     ///         lstring.0.as_str(),
-    ///         "Unable to get the string for the collection ‘{collection}’ with the identifier ‘{identifier}’ as the \
-    ///         cache entry requires values for formatting.",
+    ///         "Unable to get the string for the collection ‘{collection}’ with \
+    ///             the identifier ‘{identifier}’ as the cache entry requires \
+    ///             values for formatting.",
     ///         "Check placeholder values."
     ///     );
     ///     Ok( () )
@@ -574,12 +495,12 @@ impl Localiser {
         &self,
         collection: &str,
         identifier: &str,
-        language_tag: &RefCount<LanguageTag>,
+        language_tag: &RefCount<String>,
         // true = fallback to default language, None = use the Localiser preference.
         fallback: Option<bool>,
         // true = cache the resultant Formatter for repeating use with different values.
         caching: Option<bool>,
-    ) -> Result<(RefCount<String>, RefCount<LanguageTag>), LocaliserError> {
+    ) -> Result<(RefCount<String>, RefCount<String>), LocaliserError> {
         #[cfg(feature = "log")]
         debug!("Localiser is using literal().");
 
@@ -600,12 +521,11 @@ impl Localiser {
     /// # Examples
     ///
     /// ```
-    /// // use i18n_lexer::{IcuDataProvider, DataProvider};
-    /// use i18n_lexer::IcuDataProvider;
-    /// use i18n_core::{LanguageTagRegistry, PlaceholderValue};
+    /// use i18n_lexer::IcuData;
+    /// use i18n_core::{IcuDataProvider, LanguageTagRegistry, PlaceholderValue};
     /// use i18n_provider_sqlite3::LocalisationProviderSqlite3;
     /// use i18n_localiser::{
-    ///     CommandRegistry, Localiser, LocaliserPreferences, script::DataProvider,
+    ///     CommandRegistry, Localiser, LocaliserPreferences,
     /// };
     /// use icu_locale::LocaleExpander;
     /// use std::collections::HashMap;
@@ -613,51 +533,34 @@ impl Localiser {
     /// use std::error::Error;
     ///
     /// fn main() -> Result<(), Box<dyn Error>> {
-    ///     //let icu_data_provider = Rc::new( IcuDataProvider::try_new( DataProvider::Internal )? );
     ///     let icu_data_provider = Rc::new(IcuDataProvider::Internal);
+    ///     let icu_data = Rc::new(IcuData::try_new(&icu_data_provider)?);
     ///     let language_tag_registry = Rc::new(LanguageTagRegistry::default());
     ///     let localisation_provider = Box::new(LocalisationProviderSqlite3::try_new(
     ///         "./l10n/",
     ///         &language_tag_registry,
     ///         false,
+    ///         false,
     ///     )?);
-    ///     //let localisation_provider = LocalisationProviderSqlite3::try_new(
-    ///     //    "./l10n/", &language_tag_registry, false
-    ///     //)?;
     ///     let command_registry = Rc::new(CommandRegistry::new());
-    ///     let script_data_provider = Rc::new(DataProvider::new());
-    ///     let locale_expander = Rc::new(LocaleExpander::new_extended());
     ///     let preferences = Rc::new(LocaliserPreferences::default());
     ///     let mut localiser = Localiser::try_new(
     ///         &Rc::new(localisation_provider),
     ///         &icu_data_provider,
+    ///         &icu_data,
     ///         &language_tag_registry,
-    ///         //Box::new(localisation_provider),
     ///         &command_registry,
-    ///         &script_data_provider,
-    ///         &locale_expander,
     ///         &preferences,
-    ///         /*
-    ///         true,
-    ///         true,
-    ///         "en-ZA",
-    ///         */
     ///     )?;
-    ///     /*
-    ///     let mut localiser = Localiser::try_new(
-    ///         &icu_data_provider, &language_tag_registry, Box::new( localisation_provider ),
-    ///         &command_registry, true, true, "en-ZA",
-    ///     )?;
-    ///     let tag = language_tag_registry.tag("en-ZA").expect("Failed to normalise language tag.");
-    ///     */
-    ///     let lstring = localiser.literal/*_with_defaults*/(
+    ///     let lstring = localiser.literal(
     ///         "i18n_localiser",
     ///         "cache_entry",
     ///     )?;
     ///     assert_eq!(
     ///         lstring.0.as_str(),
-    ///         "Unable to get the string for the collection ‘{collection}’ with the identifier ‘{identifier}’ as the \
-    ///         cache entry requires values for formatting.",
+    ///         "Unable to get the string for the collection ‘{collection}’ with \
+    ///             the identifier ‘{identifier}’ as the cache entry requires \
+    ///             values for formatting.",
     ///         "Check placeholder values."
     ///     );
     ///     Ok( () )
@@ -667,7 +570,7 @@ impl Localiser {
         &self,
         collection: &str,
         identifier: &str,
-    ) -> Result<(RefCount<String>, RefCount<LanguageTag>), LocaliserError> {
+    ) -> Result<(RefCount<String>, RefCount<String>), LocaliserError> {
         #[cfg(feature = "log")]
         debug!("Localiser is using literal_with_defaults().");
 
@@ -691,12 +594,12 @@ impl Localiser {
     /// # Examples
     ///
     /// ```
-    /// // use i18n_lexer::{IcuDataProvider, DataProvider};
-    /// use i18n_lexer::IcuDataProvider;
-    /// use i18n_core::{LanguageTagRegistry, LocalisationData, PlaceholderValue};
+    /// use i18n_lexer::IcuData;
+    /// use i18n_core::{IcuDataProvider, LanguageTagRegistry, LocalisationData,
+    ///     PlaceholderValue};
     /// use i18n_provider_sqlite3::LocalisationProviderSqlite3;
     /// use i18n_localiser::{
-    ///     CommandRegistry, Localiser, LocaliserPreferences, script::DataProvider,
+    ///     CommandRegistry, Localiser, LocaliserPreferences,
     /// };
     /// use icu_locale::LocaleExpander;
     /// use std::collections::HashMap;
@@ -704,43 +607,27 @@ impl Localiser {
     /// use std::error::Error;
     ///
     /// fn main() -> Result<(), Box<dyn Error>> {
-    ///     //let icu_data_provider = Rc::new( IcuDataProvider::try_new( DataProvider::Internal )? );
     ///     let icu_data_provider = Rc::new(IcuDataProvider::Internal);
+    ///     let icu_data = Rc::new(IcuData::try_new(&icu_data_provider)?);
     ///     let language_tag_registry = Rc::new(LanguageTagRegistry::default());
     ///     let localisation_provider = Box::new(LocalisationProviderSqlite3::try_new(
     ///         "./l10n/",
     ///         &language_tag_registry,
     ///         false,
+    ///         false,
     ///     )?);
-    ///     //let localisation_provider = LocalisationProviderSqlite3::try_new(
-    ///     //    "./l10n/", &language_tag_registry, false
-    ///     //)?;
     ///     let command_registry = Rc::new(CommandRegistry::new());
-    ///     let script_data_provider = Rc::new(DataProvider::new());
-    ///     let locale_expander = Rc::new(LocaleExpander::new_extended());
     ///     let preferences = Rc::new(LocaliserPreferences::default());
     ///     let mut localiser = Localiser::try_new(
     ///         &Rc::new(localisation_provider),
     ///         &icu_data_provider,
+    ///         &icu_data,
     ///         &language_tag_registry,
-    ///         //Box::new(localisation_provider),
     ///         &command_registry,
-    ///         &script_data_provider,
-    ///         &locale_expander,
     ///         &preferences,
-    ///         /*
-    ///         true,
-    ///         true,
-    ///         "en-ZA",
-    ///         */
     ///     )?;
-    ///     /*
-    ///     let mut localiser = Localiser::try_new(
-    ///         &icu_data_provider, &language_tag_registry, Box::new( localisation_provider ),
-    ///         &command_registry, true, true, "en-ZA",
-    ///     )?;
-    ///     */
-    ///     let tag = language_tag_registry.tag("en-ZA").expect("Failed to normalise language tag.");
+    ///     let tag = language_tag_registry.normalise("en-ZA")
+    ///         .expect("Failed to normalise language tag.");
     ///     let mut values = HashMap::<String, PlaceholderValue>::new();
     ///     values.insert(
     ///         "collection".to_string(),
@@ -771,8 +658,9 @@ impl Localiser {
     ///     )?;
     ///     assert_eq!(
     ///         lstring.0.as_str(),
-    ///         "No string was found for the collection ‘i18n_localiser’ with identifier ‘string_not_found’ for the language \
-    ///         tag ‘en-ZA’. Fallback was used: True.",
+    ///         "No string was found for the collection ‘i18n_localiser’ with \
+    ///             identifier ‘string_not_found’ for the language tag ‘en-ZA’. \
+    ///             Fallback was used: True.",
     ///         "Check placeholder values."
     ///     );
     ///     Ok( () )
@@ -781,12 +669,12 @@ impl Localiser {
     pub fn format_localisation_data_with_language(
         &self,
         data: &LocalisationData,
-        language_tag: &RefCount<LanguageTag>,
+        language_tag: &RefCount<String>,
         // true = fallback to default language, None = use the Localiser preference.
         fallback: Option<bool>,
         // true = cache the resultant Formatter for repeating use with different values.
         caching: Option<bool>,
-    ) -> Result<(RefCount<String>, RefCount<LanguageTag>), LocaliserError> {
+    ) -> Result<(RefCount<String>, RefCount<String>), LocaliserError> {
         #[cfg(feature = "log")]
         debug!("Localiser is using format_error().");
 
@@ -801,12 +689,12 @@ impl Localiser {
     /// # Examples
     ///
     /// ```
-    /// // use i18n_lexer::{IcuDataProvider, DataProvider};
-    /// use i18n_lexer::IcuDataProvider;
-    /// use i18n_core::{LanguageTagRegistry, LocalisationData, PlaceholderValue};
+    /// use i18n_lexer::IcuData;
+    /// use i18n_core::{IcuDataProvider, LanguageTagRegistry, LocalisationData,
+    ///     PlaceholderValue};
     /// use i18n_provider_sqlite3::LocalisationProviderSqlite3;
     /// use i18n_localiser::{
-    ///     CommandRegistry, Localiser, LocaliserPreferences, script::DataProvider,
+    ///     CommandRegistry, Localiser, LocaliserPreferences,
     /// };
     /// use icu_locale::LocaleExpander;
     /// use std::collections::HashMap;
@@ -814,43 +702,25 @@ impl Localiser {
     /// use std::error::Error;
     ///
     /// fn main() -> Result<(), Box<dyn Error>> {
-    ///     //let icu_data_provider = Rc::new( IcuDataProvider::try_new( DataProvider::Internal )? );
     ///     let icu_data_provider = Rc::new(IcuDataProvider::Internal);
+    ///     let icu_data = Rc::new(IcuData::try_new(&icu_data_provider)?);
     ///     let language_tag_registry = Rc::new(LanguageTagRegistry::default());
     ///     let localisation_provider = Box::new(LocalisationProviderSqlite3::try_new(
     ///         "./l10n/",
     ///         &language_tag_registry,
     ///         false,
+    ///         false,
     ///     )?);
-    ///     //let localisation_provider = LocalisationProviderSqlite3::try_new(
-    ///     //    "./l10n/", &language_tag_registry, false
-    ///     //)?;
     ///     let command_registry = Rc::new(CommandRegistry::new());
-    ///     let script_data_provider = Rc::new(DataProvider::new());
-    ///     let locale_expander = Rc::new(LocaleExpander::new_extended());
     ///     let preferences = Rc::new(LocaliserPreferences::default());
     ///     let mut localiser = Localiser::try_new(
     ///         &Rc::new(localisation_provider),
     ///         &icu_data_provider,
+    ///         &icu_data,
     ///         &language_tag_registry,
-    ///         //Box::new(localisation_provider),
     ///         &command_registry,
-    ///         &script_data_provider,
-    ///         &locale_expander,
     ///         &preferences,
-    ///         /*
-    ///         true,
-    ///         true,
-    ///         "en-ZA",
-    ///         */
     ///     )?;
-    ///     /*
-    ///     let mut localiser = Localiser::try_new(
-    ///         &icu_data_provider, &language_tag_registry, Box::new( localisation_provider ),
-    ///         &command_registry, true, true, "en-ZA",
-    ///     )?;
-    ///     let tag = language_tag_registry.tag("en-ZA").expect("Failed to normalise language tag.");
-    ///     */
     ///     let mut values = HashMap::<String, PlaceholderValue>::new();
     ///     values.insert(
     ///         "collection".to_string(),
@@ -873,11 +743,12 @@ impl Localiser {
     ///         identifier: "string_not_found".to_string(),
     ///         values: Some( values ),
     ///     };
-    ///     let lstring = localiser.format_localisation_data/*_with_defaults*/( &data ).unwrap();
+    ///     let lstring = localiser.format_localisation_data( &data ).unwrap();
     ///     assert_eq!(
     ///         lstring.0.as_str(),
-    ///         "No string was found for the collection ‘i18n_localiser’ with identifier ‘string_not_found’ for the language \
-    ///         tag ‘en-ZA’. Fallback was used: True.",
+    ///         "No string was found for the collection ‘i18n_localiser’ with \
+    ///             identifier ‘string_not_found’ for the language tag ‘en-ZA’. \
+    ///             Fallback was used: True.",
     ///         "Check placeholder values."
     ///     );
     ///     Ok( () )
@@ -886,7 +757,7 @@ impl Localiser {
     pub fn format_localisation_data(
         &self,
         data: &LocalisationData,
-    ) -> Result<(RefCount<String>, RefCount<LanguageTag>), LocaliserError> {
+    ) -> Result<(RefCount<String>, RefCount<String>), LocaliserError> {
         #[cfg(feature = "log")]
         debug!("Localiser is using format_error_with_defaults().");
 
@@ -909,12 +780,11 @@ impl Localiser {
     /// # Examples
     ///
     /// ```
-    /// // use i18n_lexer::{IcuDataProvider, DataProvider};
-    /// use i18n_lexer::IcuDataProvider;
-    /// use i18n_core::{LanguageTagRegistry, PlaceholderValue};
+    /// use i18n_lexer::IcuData;
+    /// use i18n_core::{IcuDataProvider, LanguageTagRegistry, PlaceholderValue};
     /// use i18n_provider_sqlite3::LocalisationProviderSqlite3;
     /// use i18n_localiser::{
-    ///     CommandRegistry, Localiser, LocaliserPreferences, script::DataProvider,
+    ///     CommandRegistry, Localiser, LocaliserPreferences,
     ///     LocaliserError,
     /// };
     /// use icu_locale::LocaleExpander;
@@ -923,43 +793,27 @@ impl Localiser {
     /// use std::error::Error;
     ///
     /// fn main() -> Result<(), Box<dyn Error>> {
-    ///     //let icu_data_provider = Rc::new( IcuDataProvider::try_new( DataProvider::Internal )? );
     ///     let icu_data_provider = Rc::new(IcuDataProvider::Internal);
+    ///     let icu_data = Rc::new(IcuData::try_new(&icu_data_provider)?);
     ///     let language_tag_registry = Rc::new(LanguageTagRegistry::default());
     ///     let localisation_provider = Box::new(LocalisationProviderSqlite3::try_new(
     ///         "./l10n/",
     ///         &language_tag_registry,
     ///         false,
+    ///         false,
     ///     )?);
-    ///     //let localisation_provider = LocalisationProviderSqlite3::try_new(
-    ///     //    "./l10n/", &language_tag_registry, false
-    ///     //)?;
     ///     let command_registry = Rc::new(CommandRegistry::new());
-    ///     let script_data_provider = Rc::new(DataProvider::new());
-    ///     let locale_expander = Rc::new(LocaleExpander::new_extended());
     ///     let preferences = Rc::new(LocaliserPreferences::default());
     ///     let mut localiser = Localiser::try_new(
     ///         &Rc::new(localisation_provider),
     ///         &icu_data_provider,
+    ///         &icu_data,
     ///         &language_tag_registry,
-    ///         //Box::new(localisation_provider),
     ///         &command_registry,
-    ///         &script_data_provider,
-    ///         &locale_expander,
     ///         &preferences,
-    ///         /*
-    ///         true,
-    ///         true,
-    ///         "en-ZA",
-    ///         */
     ///     )?;
-    ///     /*
-    ///     let mut localiser = Localiser::try_new(
-    ///         &icu_data_provider, &language_tag_registry, Box::new( localisation_provider ),
-    ///         &command_registry, true, true, "en-ZA",
-    ///     )?;
-    ///     */
-    ///     let tag = language_tag_registry.tag("en-ZA").expect("Failed to normalise language tag.");
+    ///     let tag = language_tag_registry.normalise("en-ZA")
+    ///         .expect("Failed to normalise language tag.");
     ///     let error = LocaliserError::StringNotFound(
     ///         "application".to_string(),
     ///         "not_exists".to_string(),
@@ -971,8 +825,9 @@ impl Localiser {
     ///     ).unwrap();
     ///     assert_eq!(
     ///         lstring.0.as_str(),
-    ///         "LocaliserError::StringNotFound: ‘No string was found for the collection ‘application’ with identifier \
-    ///         ‘not_exists’ for the language tag ‘en-ZA’. Fallback was used: False.’.",
+    ///         "LocaliserError::StringNotFound: ‘No string was found for the \
+    ///             collection ‘application’ with identifier ‘not_exists’ for the \
+    ///             language tag ‘en-ZA’. Fallback was used: False.’.",
     ///         "Check placeholder values."
     ///     );
     ///     Ok( () )
@@ -981,12 +836,12 @@ impl Localiser {
     pub fn format_error_with_language(
         &self,
         error: &impl LocalisationErrorTrait,
-        language_tag: &RefCount<LanguageTag>,
+        language_tag: &RefCount<String>,
         // true = fallback to default language, None = use the Localiser preference.
         fallback: Option<bool>,
         // true = cache the resultant Formatter for repeating use with different values.
         caching: Option<bool>,
-    ) -> Result<(RefCount<String>, RefCount<LanguageTag>), LocaliserError> {
+    ) -> Result<(RefCount<String>, RefCount<String>), LocaliserError> {
         #[cfg(feature = "log")]
         debug!("Localiser is using format_error().");
 
@@ -1002,12 +857,11 @@ impl Localiser {
     /// # Examples
     ///
     /// ```
-    /// // use i18n_lexer::{IcuDataProvider, DataProvider};
-    /// use i18n_lexer::IcuDataProvider;
-    /// use i18n_core::{LanguageTagRegistry, PlaceholderValue};
+    /// use i18n_lexer::IcuData;
+    /// use i18n_core::{IcuDataProvider, LanguageTagRegistry, PlaceholderValue};
     /// use i18n_provider_sqlite3::LocalisationProviderSqlite3;
     /// use i18n_localiser::{
-    ///     CommandRegistry, Localiser, LocaliserPreferences, script::DataProvider,
+    ///     CommandRegistry, Localiser, LocaliserPreferences,
     ///     LocaliserError,
     /// };
     /// use icu_locale::LocaleExpander;
@@ -1016,54 +870,39 @@ impl Localiser {
     /// use std::error::Error;
     ///
     /// fn main() -> Result<(), Box<dyn Error>> {
-    ///     //let icu_data_provider = Rc::new( IcuDataProvider::try_new( DataProvider::Internal )? );
     ///     let icu_data_provider = Rc::new(IcuDataProvider::Internal);
+    ///     let icu_data = Rc::new(IcuData::try_new(&icu_data_provider)?);
     ///     let language_tag_registry = Rc::new(LanguageTagRegistry::default());
     ///     let localisation_provider = Box::new(LocalisationProviderSqlite3::try_new(
     ///         "./l10n/",
     ///         &language_tag_registry,
     ///         false,
+    ///         false,
     ///     )?);
-    ///     //let localisation_provider = LocalisationProviderSqlite3::try_new(
-    ///     //    "./l10n/", &language_tag_registry, false
-    ///     //)?;
     ///     let command_registry = Rc::new(CommandRegistry::new());
-    ///     let script_data_provider = Rc::new(DataProvider::new());
-    ///     let locale_expander = Rc::new(LocaleExpander::new_extended());
     ///     let preferences = Rc::new(LocaliserPreferences::default());
     ///     let mut localiser = Localiser::try_new(
     ///         &Rc::new(localisation_provider),
     ///         &icu_data_provider,
+    ///         &icu_data,
     ///         &language_tag_registry,
-    ///         //Box::new(localisation_provider),
     ///         &command_registry,
-    ///         &script_data_provider,
-    ///         &locale_expander,
     ///         &preferences,
-    ///         /*
-    ///         true,
-    ///         true,
-    ///         "en-ZA",
-    ///         */
     ///     )?;
-    ///     /*
-    ///     let mut localiser = Localiser::try_new(
-    ///         &icu_data_provider, &language_tag_registry, Box::new( localisation_provider ),
-    ///         &command_registry, true, true, "en-ZA",
-    ///     )?;
-    ///     */
-    ///     let tag = language_tag_registry.tag("en-ZA").expect("Failed to normalise language tag.");
+    ///     let tag = language_tag_registry.normalise("en-ZA")
+    ///         .expect("Failed to normalise language tag.");
     ///     let error = LocaliserError::StringNotFound(
     ///         "application".to_string(),
     ///         "not_exists".to_string(),
     ///         tag.as_str().to_string(),
     ///         false
     ///     );
-    ///     let lstring = localiser.format_error/*_with_defaults*/( &error ).unwrap();
+    ///     let lstring = localiser.format_error( &error ).unwrap();
     ///     assert_eq!(
     ///         lstring.0.as_str(),
-    ///         "LocaliserError::StringNotFound: ‘No string was found for the collection ‘application’ with identifier \
-    ///         ‘not_exists’ for the language tag ‘en-ZA’. Fallback was used: False.’.",
+    ///         "LocaliserError::StringNotFound: ‘No string was found for the \
+    ///             collection ‘application’ with identifier ‘not_exists’ for \
+    ///             the language tag ‘en-ZA’. Fallback was used: False.’.",
     ///         "Check placeholder values."
     ///     );
     ///     Ok( () )
@@ -1072,7 +911,7 @@ impl Localiser {
     pub fn format_error(
         &self,
         error: &impl LocalisationErrorTrait,
-    ) -> Result<(RefCount<String>, RefCount<LanguageTag>), LocaliserError> {
+    ) -> Result<(RefCount<String>, RefCount<String>), LocaliserError> {
         #[cfg(feature = "log")]
         debug!("Localiser is using format_error_with_defaults().");
 
@@ -1083,13 +922,6 @@ impl Localiser {
             self.fallback,
             self.message_caching.is_some(),
         )
-    }
-
-    /// Returns the script data for the default language tag.
-    ///
-    /// [`None`] indicates there is no script data for the language tag.
-    pub fn script_data(&self) -> &Option<ScriptData> {
-        &self.language_script_data
     }
 
     /// Remove stale entries from the message cache.
@@ -1125,12 +957,12 @@ impl Localiser {
         collection: &str,
         identifier: &str,
         values: &HashMap<String, PlaceholderValue>,
-        language_tag: &RefCount<LanguageTag>,
+        language_tag: &RefCount<String>,
         // true = fallback to default language.
         fallback: bool,
         // true = cache the resultant Formatter for repeating use with different values.
         caching: bool,
-    ) -> Result<(RefCount<String>, RefCount<LanguageTag>), LocaliserError> {
+    ) -> Result<(RefCount<String>, RefCount<String>), LocaliserError> {
         let mut combined = collection.to_string();
         combined.push('/');
         combined.push_str(identifier.as_ref());
@@ -1161,7 +993,7 @@ impl Localiser {
 
                     #[cfg(feature = "sync")]
                     CacheData::Formatter(formatter, tag) => {
-                        match formatter.write().unwrap().format(self, values) {
+                        match formatter.write().unwrap().format(values) {
                             Err(error) => Err(LocaliserError::Formatter(error)),
                             Ok(localised) => Ok((RefCount::new(localised), RefCount::clone(&tag))),
                         }
@@ -1192,8 +1024,7 @@ impl Localiser {
                         .localisation_provider
                         .collection_details(collection.as_ref())?
                         .language;
-                    //.default;
-                    match self.localisation_provider./*string*/message(
+                    match self.localisation_provider.message(
                         collection.as_ref(),
                         identifier.as_ref(),
                         default_language,
@@ -1308,12 +1139,12 @@ impl Localiser {
         &self,
         collection: &str,
         identifier: &str,
-        language_tag: &RefCount<LanguageTag>,
+        language_tag: &RefCount<String>,
         // true = fallback to default language, None = use the Localiser preference.
         fallback: bool,
         // true = cache the resultant Formatter for repeating use with different values.
         caching: bool,
-    ) -> Result<(RefCount<String>, RefCount<LanguageTag>), LocaliserError> {
+    ) -> Result<(RefCount<String>, RefCount<String>), LocaliserError> {
         let mut combined = collection.to_string();
         combined.push('/');
         combined.push_str(identifier);
@@ -1389,12 +1220,12 @@ impl Localiser {
     fn actual_format_localisation_data(
         &self,
         data: &LocalisationData,
-        language_tag: &RefCount<LanguageTag>,
+        language_tag: &RefCount<String>,
         // true = fallback to default language
         fallback: bool,
         // true = cache the resultant Formatter for repeating use with different values.
         caching: bool,
-    ) -> Result<(RefCount<String>, RefCount<LanguageTag>), LocaliserError> {
+    ) -> Result<(RefCount<String>, RefCount<String>), LocaliserError> {
         Ok(if let Some(values) = &data.values {
             let mut values_new = HashMap::<String, PlaceholderValue>::new();
             for (placeholder, value) in values {
@@ -1439,7 +1270,7 @@ impl Localiser {
         &self,
         combined: String,
         string: &RefCount<String>,
-        tag: &RefCount<LanguageTag>,
+        tag: &RefCount<String>,
     ) {
         #[cfg(feature = "log")]
         debug!("Caching literal string.");
@@ -1491,58 +1322,14 @@ pub struct LocaliserPreferences {
     pub formatter_preferences: Option<RefCount<FormatterPreferences>>,
     pub fallback: Option<bool>,
     pub caching: Option<u64>,
-    pub language_tag: Option<RefCount<LanguageTag>>,
-}
-
-/// Returns the script data for the supplied language tag.
-///
-/// [`None`] indicates there is no script data for the language tag.
-pub fn script_data_for_language_tag(
-    tag: &RefCount<LanguageTag>,
-    script_data_provider: &RefCount<DataProvider>,
-    locale_expander: &RefCount<LocaleExpander>,
-) -> Option<ScriptData> {
-    let tag = tag.as_str();
-
-    #[cfg(feature = "icu_extended")]
-    {
-        let mut locale = Locale::try_from_bytes(tag.as_bytes()).unwrap();
-        if let Some(script) = locale.id.script {
-            script_data_provider
-                .get(locale.id.script.unwrap().as_str())
-                .cloned()
-        } else {
-            match locale_expander.maximize(locale.as_mut()) {
-                TransformResult::Modified => script_data_provider
-                    .get(locale.id.script.unwrap().as_str())
-                    .cloned(),
-                TransformResult::Unmodified => None,
-            }
-        }
-    }
-
-    #[cfg(not(feature = "icu_extended"))]
-    {
-        let mut identifier = LanguageIdentifier::try_from_str(tag).unwrap();
-        if let Some(script) = identifier.script {
-            script_data_provider.get(script.as_str()).cloned()
-        } else {
-            match locale_expander.maximize(&mut identifier) {
-                TransformResult::Modified => script_data_provider
-                    .get(identifier.script.unwrap().as_str())
-                    .cloned(),
-                TransformResult::Unmodified => None,
-            }
-        }
-    }
+    pub language_tag: Option<RefCount<String>>,
 }
 
 //
 // ----- Internal structs, enums, etc
 //
 
-#[derive(Clone)]
 enum CacheData {
-    Localised(RefCount<String>, RefCount<LanguageTag>),
-    Formatter(MutCell<Formatter>, RefCount<LanguageTag>),
+    Localised(RefCount<String>, RefCount<String>),
+    Formatter(MutCell<Formatter>, RefCount<String>),
 }

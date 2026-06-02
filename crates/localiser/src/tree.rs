@@ -5,7 +5,7 @@
 
 use crate::TreeError;
 use core::fmt::{Display, Formatter, Result as FmtResult};
-use i18n_lexer::{IcuDataProvider, LexerIterator, Token, TokenType};
+use i18n_lexer::{IcuData, LexerIterator, Token, TokenType};
 use std::collections::HashMap;
 use std::str;
 
@@ -140,7 +140,7 @@ impl Tree {
     pub(crate) fn try_new(
         string: &str,
         grammar: &str,
-        icu_data_provider: &RefCount<IcuDataProvider>,
+        icu_data_provider: &RefCount<IcuData>,
     ) -> Result<Self, TreeError> {
         // Initialise fields
         let mut tokens = Vec::<Token>::new();

@@ -13,20 +13,13 @@ use std::{
     error::Error, // Experimental in `core` crate.
 };
 
-/// The `LanguageTagRegistryError` type consists of the follow:
-///
-/// * `LanguageIdentifier`: Wraps the ICU's `ParserError`,
-///
-/// else if cargo feature `extend` is enabled:
-///
-/// * `Locale`: Wraps the ICU's `ParserError`.
-#[derive(Debug, PartialEq, Copy, Clone)]
+/// The `LanguageTagRegistryError` enum for errors originating from
+/// `LanguageTagRegistryError`.
+#[derive(Debug, PartialEq, Clone)]
 #[non_exhaustive]
 pub enum LanguageTagRegistryError {
-    #[cfg(not(feature = "extend"))]
-    LanguageIdentifier(ParseError),
-    #[cfg(feature = "extend")]
-    Locale(ParserError),
+    /// Wraps the ICU's `ParserError`.
+    IcuLanguageTagError(ParseError),
 }
 
 impl LocalisationErrorTrait for LanguageTagRegistryError {}
@@ -35,34 +28,13 @@ impl LocalisationTrait for LanguageTagRegistryError {
     fn localisation_data(&self) -> LocalisationData {
         let type_string = PlaceholderValue::String("LanguageTagRegistryError".to_string());
         match self {
-            #[cfg(not(feature = "extend"))]
-            LanguageTagRegistryError::LanguageIdentifier(error) => {
+            LanguageTagRegistryError::IcuLanguageTagError(error) => {
                 // Currently no localisation is available for this error type: ParserError.
                 let mut values = HashMap::<String, PlaceholderValue>::new();
                 values.insert("type".to_string(), type_string);
                 values.insert(
                     "variant".to_string(),
-                    PlaceholderValue::String("LanguageIdentifier".to_string()),
-                );
-                values.insert(
-                    "error".to_string(),
-                    PlaceholderValue::String(error.to_string()),
-                );
-                LocalisationData {
-                    collection: "i18n_localiser".to_string(),
-                    identifier: "error_format_enum_embedded".to_string(),
-                    values: Some(values),
-                }
-            }
-
-            #[cfg(feature = "extend")]
-            LanguageTagRegistryError::Locale(error) => {
-                // Currently no localisation is available for this error type: ParserError.
-                let mut values = HashMap::<String, PlaceholderValue>::new();
-                values.insert("type".to_string(), type_string);
-                values.insert(
-                    "variant".to_string(),
-                    PlaceholderValue::String("Locale".to_string()),
+                    PlaceholderValue::String("IcuLanguageTagError".to_string()),
                 );
                 values.insert(
                     "error".to_string(),
@@ -81,18 +53,12 @@ impl LocalisationTrait for LanguageTagRegistryError {
 impl Display for LanguageTagRegistryError {
     fn fmt(&self, formatter: &mut Formatter) -> Result {
         match self {
-            #[cfg(not(feature = "extend"))]
-            LanguageTagRegistryError::LanguageIdentifier(error) => {
+            LanguageTagRegistryError::IcuLanguageTagError(error) => {
                 write!(
                     formatter,
-                    "LanguageTagRegistryError::LanguageIdentifier: [{}].",
+                    "LanguageTagRegistryError::IcuLanguageError: [{}].",
                     error
                 )
-            }
-
-            #[cfg(feature = "extend")]
-            LanguageTagRegistryError::Locale(ref error) => {
-                write!(formatter, "LanguageTagRegistryError::Locale: [{}].", error)
             }
         }
     }
@@ -102,13 +68,7 @@ impl Display for LanguageTagRegistryError {
 impl Error for LanguageTagRegistryError {}
 
 impl From<ParseError> for LanguageTagRegistryError {
-    #[cfg(not(feature = "extend"))]
     fn from(error: ParseError) -> LanguageTagRegistryError {
-        LanguageTagRegistryError::LanguageIdentifier(error)
-    }
-
-    #[cfg(feature = "extend")]
-    fn from(error: ParserError) -> LanguageTagRegistryError {
-        LanguageTagRegistryError::Locale(error)
+        LanguageTagRegistryError::IcuLanguageTagError(error)
     }
 }

@@ -3,12 +3,15 @@
 // For the terms of use, please see the file called `LICENSE-BSD-3-Clause` at
 // the top level of the `i18n_lexer-rizzen-yazston` crate.
 
+#[cfg(doc)]
+use crate::{IcuData, LexerIterator};
+
 use i18n_core::{LocalisationData, LocalisationErrorTrait, LocalisationTrait, PlaceholderValue};
 
-#[cfg(feature = "buffer")]
+#[cfg(feature = "icu_buffer")]
 use icu_provider::DataError;
 
-#[cfg(doc)]
+#[cfg(all(doc, not(feature = "icu_buffer")))]
 use icu_provider::DataError;
 
 use core::fmt::{Display, Formatter, Result};
@@ -17,23 +20,23 @@ use std::{
     error::Error, // Experimental in `core` crate.
 };
 
-/// The `IcuError` type consists of the follow:
-///
-/// * `Data`: Requires `buffer` feature. Wraps the ICU4X [`DataError`],
-///
-/// * `Grapheme`: Indicates no ICU4X provider for `GraphemeClusterSegmenter`,
-///
-/// * `Syntax`: Indicates no ICU4X provider for `Pattern_Syntax`,
-///
-/// * `WhiteSpace`: Indicates no ICU4X provider for `Pattern_White_Space`.
+/// The `IcuError` type for the [`IcuData`].
 #[derive(Debug, Clone)]
 #[non_exhaustive]
 pub enum IcuError {
-    #[cfg(feature = "buffer")]
+    #[cfg(feature = "icu_buffer")]
+    /// Wraps the ICU4X [`DataError`].
+    ///
+    /// __Enabled with the `buffer` Cargo feature.__
     Data(DataError),
 
+    /// Indicates no ICU4X provider for `GraphemeClusterSegmenter`.
     Grapheme,
+
+    /// Indicates no ICU4X provider for `Pattern_Syntax` properties.
     Syntax,
+
+    /// Indicates no ICU4X provider for `Pattern_White_Space` properties.
     WhiteSpace,
 }
 
@@ -43,7 +46,7 @@ impl LocalisationTrait for IcuError {
     fn localisation_data(&self) -> LocalisationData {
         let type_string = PlaceholderValue::String("IcuError".to_string());
         match self {
-            #[cfg(feature = "buffer")]
+            #[cfg(feature = "icu_buffer")]
             IcuError::Data(error) => {
                 // Currently no localisation is available for this error type: DataError.
                 let mut values = HashMap::<String, PlaceholderValue>::new();
@@ -95,7 +98,7 @@ impl LocalisationTrait for IcuError {
                 values.insert("type".to_string(), type_string);
                 values.insert(
                     "variant".to_string(),
-                    PlaceholderValue::String("Grapheme".to_string()),
+                    PlaceholderValue::String("Syntax".to_string()),
                 );
                 values.insert(
                     "message".to_string(),
@@ -117,7 +120,7 @@ impl LocalisationTrait for IcuError {
                 values.insert("type".to_string(), type_string);
                 values.insert(
                     "variant".to_string(),
-                    PlaceholderValue::String("Grapheme".to_string()),
+                    PlaceholderValue::String("WhiteSpace".to_string()),
                 );
                 values.insert(
                     "message".to_string(),
@@ -136,9 +139,9 @@ impl LocalisationTrait for IcuError {
 impl Display for IcuError {
     fn fmt(&self, formatter: &mut Formatter) -> Result {
         match self {
-            #[cfg(feature = "buffer")]
+            #[cfg(feature = "icu_buffer")]
             IcuError::Data(error) => {
-                write!(formatter, "IcuError::Data: [{}].", error.to_string())
+                write!(formatter, "IcuError::Data: [{}].", error)
             }
 
             IcuError::Grapheme => write!(
@@ -160,22 +163,21 @@ impl Display for IcuError {
 // Source is embedded in the enum value.
 impl Error for IcuError {}
 
-#[cfg(feature = "buffer")]
+#[cfg(feature = "icu_buffer")]
 impl From<DataError> for IcuError {
     fn from(error: DataError) -> IcuError {
         IcuError::Data(error)
     }
 }
 
-/// The `LexerError` type consists of the follow:
-///
-/// * `NoGrammar`: Indicates that no grammar syntax was supplied,
-///
-/// * `EmptyString`: An empty string was passed to the `LexerIterator`,
+/// The `LexerError` type for the [`LexerIterator`].
 #[derive(Debug, Clone)]
 #[non_exhaustive]
 pub enum LexerError {
+    /// Indicates that no grammar syntax was supplied.
     NoGrammar,
+
+    /// Indicates an empty string was supplied.
     EmptyString,
 }
 

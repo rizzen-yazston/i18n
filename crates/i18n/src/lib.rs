@@ -38,21 +38,16 @@
 //!
 //! * `editor`: To provide additional functionality for localisation editors.
 //!
-//! * `icu_blob`: Allow for instances of `BlobDataProvider` to be used in
-//!   various ICU4X components that support [`BufferProvider`]. An alternative
-//!   provider when the internal data of ICU4X components is insufficient for a
-//!   particular use case.
+//! * `icu_buffer`: Allow for instances implementing the ICU4X [`BufferProvider`]
+//!   to be used in various ICU4X components that support `BufferProvider`. An
+//!   alternative provider when the internal data of ICU4X components is
+//!   insufficient for a particular use case.
 //!
 //! * `icu_compiled_data` \[default\]: Allow for the internal data of the
 //!   various ICU4X components.
 //!
-//! * `icu_extended`: Use the more detailed ICU information structs, types, and
+//! * `icu_locale_extend`: Use the more detailed ICU information structs, types, and
 //!   methods.
-//!
-//! * `icu_fs`: Allow for instances of `FsDataProvider` to be used in various
-//!   ICU4X components that support `BufferProvider`. An alternative provider
-//!   when the internal data of ICU4X components is insufficient for a
-//!   particular use case.
 //!
 //! * `log`: To provide some logging information.
 //!

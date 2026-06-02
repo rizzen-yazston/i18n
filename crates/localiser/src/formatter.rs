@@ -9,9 +9,9 @@
 
 use crate::{CommandRegistry, FormatterError, Localiser, NodeType, Tree};
 use fixed_decimal::{FloatPrecision, Signed, UnsignedDecimal};
-use i18n_core::{LanguageTag, LanguageTagRegistry, PlaceholderValue};
+use i18n_core::{IcuDataProvider, LanguageTagRegistry, PlaceholderValue};
 #[allow(unused_imports)]
-use i18n_lexer::{IcuDataProvider, Token, TokenType};
+use i18n_lexer::{IcuData, Token, TokenType};
 use icu_calendar::{AnyCalendar, Date, Iso, preferences::CalendarAlgorithm};
 #[allow(unused_imports)]
 use icu_datetime::{
@@ -37,13 +37,13 @@ use icu_time::{
     zone::models::{AtTime, Base},
 };
 
-#[cfg(not(feature = "extend"))]
+#[cfg(not(feature = "icu_locale_extend"))]
 use icu_locale::LanguageIdentifier as IcuLanguage;
 
-#[cfg(feature = "extend")]
+#[cfg(feature = "icu_locale_extend")]
 use icu_locale::Locale as IcuLanguage;
 
-#[cfg(not(feature = "experimental"))]
+#[cfg(feature = "experimental")]
 #[allow(unused_imports)]
 use icu_experimental::duration::{
     DurationFormatter, DurationFormatterPreferences, ValidatedDurationFormatterOptions,
@@ -89,11 +89,12 @@ impl Formatter {
         constants: &RefCount<FormatterConstants>,
         preferences: &RefCount<FormatterPreferences>,
         grammar: &str,
+        icu_data: &RefCount<IcuData>,
         icu_data_provider: &RefCount<IcuDataProvider>,
         language_registry: &RefCount<LanguageTagRegistry>,
         command_registry: &RefCount<CommandRegistry>,
         message: &str,
-        language_tag: &RefCount<LanguageTag>,
+        language_tag: &RefCount<String>,
     ) -> Result<Formatter, FormatterError> {
         #[cfg(feature = "log")]
         debug!(
@@ -104,7 +105,7 @@ impl Formatter {
         #[cfg(feature = "log")]
         trace!("String: {}", message);
 
-        let tree = Tree::try_new(message, grammar, icu_data_provider)?;
+        let tree = Tree::try_new(message, grammar, icu_data)?;
 
         #[cfg(feature = "log")]
         trace!("Resulting Tree: {:?}", tree);
@@ -112,7 +113,7 @@ impl Formatter {
         if !tree.has_grammar() {
             return Err(FormatterError::NoGrammar);
         }
-        let icu_language = language_registry.icu_language(language_tag);
+        let icu_language = language_registry.icu_language(language_tag)?;
         let mut patterns = HashMap::<String, Vec<MessageFragment>>::new();
         patterns.insert("_".to_string(), Vec::<MessageFragment>::new());
         let mut numbers = Vec::<String>::new();
@@ -222,12 +223,13 @@ impl Formatter {
     pub fn try_new_with_localiser(
         localiser: &Localiser,
         message: &str,
-        language_tag: &RefCount<LanguageTag>,
+        language_tag: &RefCount<String>,
     ) -> Result<Formatter, FormatterError> {
         Formatter::try_new(
             localiser.formatter_constants(),
             localiser.formatter_preferences(),
             localiser.grammar(),
+            localiser.icu_data(),
             localiser.icu_data_provider(),
             localiser.language_tag_registry(),
             localiser.command_registry(),
@@ -341,8 +343,8 @@ impl Formatter {
                                 .to_string()
                         }
 
-                        #[cfg(feature = "blob")]
-                        IcuDataProvider::Blob(provider, _) => {
+                        #[cfg(feature = "icu_buffer")]
+                        IcuDataProvider::Buffer(provider) => {
                             DecimalFormatter::try_new_with_buffer_provider(
                                 provider,
                                 *preferences,
@@ -352,13 +354,20 @@ impl Formatter {
                             .to_string()
                         }
 
-                        #[cfg(feature = "fs")]
-                        IcuDataProvider::Fs(provider, _) => {
-                            DecimalFormatter::try_new_with_buffer_provider(
+                        #[cfg(all(
+                            feature = "icu_data_fallback",
+                            feature = "icu_buffer",
+                            feature = "icu_compiled_data"
+                        ))]
+                        IcuDataProvider::BufferInternal(provider) => {
+                            match DecimalFormatter::try_new_with_buffer_provider(
                                 provider,
                                 *preferences,
                                 *options,
-                            )?
+                            ) {
+                                Ok(value) => value,
+                                Err(_) => DecimalFormatter::try_new(*preferences, *options)?,
+                            }
                             .format(&decimal)
                             .to_string()
                         }
@@ -466,8 +475,8 @@ impl Formatter {
                                 .to_string()
                         }
 
-                        #[cfg(feature = "blob")]
-                        IcuDataProvider::Blob(provider, _) => {
+                        #[cfg(feature = "icu_buffer")]
+                        IcuDataProvider::Buffer(provider) => {
                             DateTimeFormatter::try_new_with_buffer_provider(
                                 provider,
                                 *preferences,
@@ -477,13 +486,20 @@ impl Formatter {
                             .to_string()
                         }
 
-                        #[cfg(feature = "fs")]
-                        IcuDataProvider::Fs(provider, _) => {
-                            DateTimeFormatter::try_new_with_buffer_provider(
+                        #[cfg(all(
+                            feature = "icu_data_fallback",
+                            feature = "icu_buffer",
+                            feature = "icu_compiled_data"
+                        ))]
+                        IcuDataProvider::BufferInternal(provider) => {
+                            match DateTimeFormatter::try_new_with_buffer_provider(
                                 provider,
                                 *preferences,
                                 *composite,
-                            )?
+                            ) {
+                                Ok(value) => value,
+                                Err(_) => DateTimeFormatter::try_new(*preferences, *composite)?,
+                            }
                             .format(&zoned_date_time_any)
                             .to_string()
                         }
@@ -532,8 +548,8 @@ impl Formatter {
                         .format(&duration)
                         .to_string(),
 
-                        #[cfg(feature = "blob")]
-                        IcuDataProvider::Blob(provider, _) => {
+                        #[cfg(feature = "icu_buffer")]
+                        IcuDataProvider::Buffer(provider) => {
                             DurationFormatter::try_new_with_buffer_provider(
                                 provider,
                                 *preferences,
@@ -543,13 +559,23 @@ impl Formatter {
                             .to_string()
                         }
 
-                        #[cfg(feature = "fs")]
-                        IcuDataProvider::Fs(provider, _) => {
-                            DurationFormatter::try_new_with_buffer_provider(
+                        #[cfg(all(
+                            feature = "icu_data_fallback",
+                            feature = "icu_buffer",
+                            feature = "icu_compiled_data"
+                        ))]
+                        IcuDataProvider::BufferInternal(provider) => {
+                            match DurationFormatter::try_new_with_buffer_provider(
                                 provider,
                                 *preferences,
                                 ValidatedDurationFormatterOptions::validate(*options)?,
-                            )?
+                            ) {
+                                Ok(value) => value,
+                                Err(_) => DurationFormatter::try_new(
+                                    *preferences,
+                                    ValidatedDurationFormatterOptions::validate(*options)?,
+                                )?,
+                            }
                             .format(&duration)
                             .to_string()
                         }
@@ -727,18 +753,26 @@ impl Formatter {
                 .format(&decimal)
                 .to_string(),
 
-            #[cfg(feature = "blob")]
-            IcuDataProvider::Blob(provider, _) => {
+            #[cfg(feature = "icu_buffer")]
+            IcuDataProvider::Buffer(provider) => {
                 DecimalFormatter::try_new_with_buffer_provider(provider, preferences, options)?
                     .format(&decimal)
                     .to_string()
             }
 
-            #[cfg(feature = "fs")]
-            IcuDataProvider::Fs(provider, _) => {
-                DecimalFormatter::try_new_with_buffer_provider(provider, preferences, options)?
-                    .format(&decimal)
-                    .to_string()
+            #[cfg(all(
+                feature = "icu_data_fallback",
+                feature = "icu_buffer",
+                feature = "icu_compiled_data"
+            ))]
+            IcuDataProvider::BufferInternal(provider) => {
+                match DecimalFormatter::try_new_with_buffer_provider(provider, preferences, options)
+                {
+                    Ok(value) => value,
+                    Err(_) => DecimalFormatter::try_new(preferences, options)?,
+                }
+                .format(&decimal)
+                .to_string()
             }
 
             #[allow(unreachable_patterns)]
@@ -829,14 +863,21 @@ impl Formatter {
             #[cfg(feature = "icu_compiled_data")]
             IcuDataProvider::Internal => Ok(PluralRules::try_new_cardinal(preferences)?),
 
-            #[cfg(feature = "blob")]
-            IcuDataProvider::Blob(provider, _) => Ok(
+            #[cfg(feature = "icu_buffer")]
+            IcuDataProvider::Buffer(provider) => Ok(
                 PluralRules::try_new_cardinal_with_buffer_provider(provider, preferences)?,
             ),
 
-            #[cfg(feature = "fs")]
-            IcuDataProvider::Fs(provider, _) => Ok(
-                PluralRules::try_new_cardinal_with_buffer_provider(provider, preferences)?,
+            #[cfg(all(
+                feature = "icu_data_fallback",
+                feature = "icu_buffer",
+                feature = "icu_compiled_data"
+            ))]
+            IcuDataProvider::BufferInternal(provider) => Ok(
+                match PluralRules::try_new_cardinal_with_buffer_provider(provider, preferences) {
+                    Ok(value) => value,
+                    Err(_) => PluralRules::try_new_cardinal(preferences)?,
+                },
             ),
 
             #[allow(unreachable_patterns)]
@@ -851,14 +892,21 @@ impl Formatter {
             #[cfg(feature = "icu_compiled_data")]
             IcuDataProvider::Internal => Ok(PluralRules::try_new_ordinal(preferences)?),
 
-            #[cfg(feature = "blob")]
-            IcuDataProvider::Blob(provider, _) => Ok(
+            #[cfg(feature = "icu_buffer")]
+            IcuDataProvider::Buffer(provider) => Ok(
                 PluralRules::try_new_ordinal_with_buffer_provider(provider, preferences)?,
             ),
 
-            #[cfg(feature = "fs")]
-            IcuDataProvider::Fs(provider, _) => Ok(
-                PluralRules::try_new_ordinal_with_buffer_provider(provider, preferences)?,
+            #[cfg(all(
+                feature = "icu_data_fallback",
+                feature = "icu_buffer",
+                feature = "icu_compiled_data"
+            ))]
+            IcuDataProvider::BufferInternal(provider) => Ok(
+                match PluralRules::try_new_ordinal_with_buffer_provider(provider, preferences) {
+                    Ok(value) => value,
+                    Err(_) => PluralRules::try_new_ordinal(preferences)?,
+                },
             ),
 
             #[allow(unreachable_patterns)]
@@ -869,16 +917,28 @@ impl Formatter {
 
 /// Constants used for all formatters.
 ///
+/// These constants are used when placeholder values are missing date, time or
+/// time zone components that are required by the pattern in the message.
+///
 /// Unable to create `const`s for these constants, thus these are placed in a
 /// struct, that itself is placed within a `Rc` or `Arc`.
 pub struct FormatterConstants {
+    /// The ISO date to use for missing date values.
     pub date_iso: Date<Iso>,
+
+    /// The time to use for missing time values.
     pub time: Time,
+
+    /// The time zone to use for missing time zone values.
     pub zone: TimeZoneInfo<AtTime>,
 }
 
 impl FormatterConstants {
     /// Create an instance of formatter constants.
+    ///
+    /// The `date` constant is `0001-01-01`.
+    /// The `time` constant is `00:00:00.0`.
+    /// The `zone` constant is `00:00 UTC`.
     pub fn new() -> Self {
         let date_iso = Date::try_from_str("0001-01-01", Iso).ok().unwrap();
         let time = Time::start_of_day();
@@ -910,17 +970,57 @@ impl Default for FormatterConstants {
 /// Display the specified fields for dates, times, duration, and decimal digits.
 #[derive(Default)]
 pub struct FormatterPreferences {
+    /// The set of date fields, such as “year and month” or “weekday”.
+    ///
+    /// If `None`, will not display a date.
     pub date_fields: Option<DateFields>,
+
+    /// The precision to display the time of day.
+    ///
+    /// If `None`, will not be display a time.
     pub time_precision: Option<TimePrecision>,
+
+    /// The length of a formatted date/time string. Currently affects the month
+    /// and week fields.
+    ///
+    /// If `None`, defaults to [`Length::Medium`].
     pub length: Option<Length>,
+
     #[allow(unused)] // Future option, remove once ICU4X implements extra length field.
+    /// Optionally override the locale's default week style.
+    ///
+    /// Note: Currently the week style uses the month style. In the future ICU4X
+    ///   will have a separate style field for the week. Specifying the week style
+    ///   does nothing.
     pub length_week: Option<Length>,
+
+    /// The style to display the time zone.
+    ///
+    /// If `None`, will not be display a time zone.
     pub zone_style: Option<ZoneStyle>,
+
+    /// The alignment context, such as when displaying dates in a table.
+    ///
+    /// This option may be specified only if the field set can honor it.
     pub alignment: Option<Alignment>,
+
+    /// How to display the year and era.
+    ///
+    /// This option may be specified only if the year is included in [`Self::date_fields`].
     pub year_style: Option<YearStyle>,
+
+    /// Optionally override the [`FormatterConstants::date_iso`].
     pub missing_date: Option<Date<AnyCalendar>>,
+
+    /// Optionally override the [`FormatterConstants::time`].
     pub missing_time: Option<Time>,
+
+    /// Optionally override the [`FormatterConstants::zone`].
     pub missing_zone: Option<TimeZoneInfo<AtTime>>,
+
+    /// When to render grouping separators.
+    ///
+    /// If `None`, will use [`GroupingStrategy::Auto`].
     pub decimal: Option<FloatPrecision>,
 }
 

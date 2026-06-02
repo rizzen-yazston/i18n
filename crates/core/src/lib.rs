@@ -6,14 +6,12 @@
 //! Welcome to the **`i18n_core`** crate of the *Internationalisation* (i18n)
 //! project.
 //!
-//! This crate consists of five modules:
+//! This crate consists of these modules:
 //!
 //! * [`error`]: Contains the error enum for the language registry,
 //!
 //! * [`language`]: Registry of language tags with ICU4X's
 //!   [`LanguageIdentifier`] or [`Locale`] instances,
-//!
-//! * [`script`]: Simple enum types for script text flow directions,
 //!
 //! * [`tagged_string`]: Simple tagged string type,
 //!
@@ -25,7 +23,7 @@
 //!
 //! Available features for `i18n_core` crate:
 //!
-//! * `icu_extended`: Use the more detailed ICU information structs, types, and
+//! * `icu_locale_extend`: Use the more detailed ICU information structs, types, and
 //!   methods.
 //!
 //! * `log`: To provide some logging information.
@@ -42,52 +40,58 @@
 //!
 //! These error types for the various modules of this create.
 //!
-//! ## `language`: Registry for holding ICU4X `Locale` objects.
+//! ## `icu`: Unified ICU4X provider.
 //!
-//! Registry for holding the validated [BCP 47 Language Tag] strings, and
-//! optionally holding the `ICU4X` [`LanguageIdentifier`] or [`Locale`] (using
-//! feature `icu_extended`) instances.
+//! Unified provider for ICU4X data providers.
+//!
+//! ## `language`: Registry for language tags and ICU4X locale type instances.
+//!
+//! Registry for holding the __well-formed__ [BCP 47 Language Tag] strings,
+//! canonicalised strings (__valid__ and __canonical__) and the `ICU4X`
+//! [`LanguageIdentifier`] or [`Locale`] (using the Cargo feature
+//! `icu_locale_extend`) instances.
 //!
 //! The purpose of the registry is to reduce the need to parse language tags
-//! repeatedly by storing the validated language tag against the requested
+//! repeatedly by storing the __well-formed__ language tag against the requested
 //! language tag.
 //!
-//! The `LanguageIdentifier` or `Locale` type can be provided by either the
-//! [`icu_locale`] crate or the `icu` meta-crate. These two crates are part of
-//! the [ICU4X] project developed by the [Unicode Consortium].
+//! Either the [`icu_locale`] crate or the `icu` meta-crate provides the
+//! `LanguageIdentifier` or `Locale` type. These two crates are part of the
+//! [ICU4X] project developed by the [Unicode Consortium].
+//!
+//! Note: ICU4X no longer supports normalising of the underscore (`_`) and will
+//! result in an ICU4X parsing error. However, the language tag registry will
+//! convert underscores to hyphens (`-`) by setting `underscore: Some(true)` in
+//! [`LanguageTagRegistryPreferences`] and passing the preferences to
+//! [`LanguageTagRegistry::new_with_preferences()`].
+//!
+//! When enabling the `sync` Cargo feature, the compiler will use [`Arc`]
+//! instead of [`Rc`] for the return types and parameters of various functions
+//! that use reference-counted types.
 //!
 //! ### Examples
 //!
 //! ```
-//! use icu_locale::LanguageIdentifier;
 //! use std::rc::Rc;
 //! use i18n_core::LanguageTagRegistry;
 //!
 //! let mut registry = LanguageTagRegistry::default();
-//! let result = registry.tag("en-ZA").expect("Failed to parse language tag.");
-//! let tags = registry.list().iter().count();
+//! let result = registry.normalise("en-ZA")
+//!     .expect("Failed to parse language tag.");
+//! let tags = registry.list_normalised().iter().count();
 //!
-//! assert_eq!(result.as_str(), "en-ZA", "Did not parse en-ZA to en-ZA BCP 47 format.");
+//! assert_eq!(
+//!     result.as_str(),
+//!     "en-ZA",
+//!     "Did not parse en-ZA to en-ZA BCP 47 format."
+//! );
 //! assert_eq!(tags, 1, "Supposed to be 1 entries: en-ZA.")
 //! ```
 //!
-//! ## `script`: Script enums.
-//!
-//! This module expands the ICU4X `Directionality` enum that only supports the
-//! grapheme flow direction within a line of text.
-//!
-//! Simple enum types for text flow directions of various scripts. All
-//! line-by-line written scripts are supported, that is, arranging text into
-//! lines of words (most alphabets) or symbols (pictographic) with a specific
-//! direction of the lines on a page of text, while the graphemes within the
-//! line have a specific direction (or reversing direction on alternating lines
-//! for boustrophedonically scripts).
-//!
 //! ## `tagged_string`: Tagged string.
 //!
-//! The immutable `TaggedString` type associates a language tag
-//! ([`Rc`]`<`[`LanguageTag`]`>` or [`Arc`]`<LanguageTag>`) to a text string
-//! ([`String`]).
+//! The immutable `TaggedString` type that associates an identifier tag
+//! ([`Rc`]`<`[`String`]`>` or [`Arc`]`<String>`) to a text string (`String`).
 //!
 //! In the context of the `i18n` project, the identifier tag needs to be a
 //! [BCP 47 Language Tag] string.
@@ -99,7 +103,8 @@
 //!
 //! let registry = LanguageTagRegistry::default();
 //! let string = "This is a test string.";
-//! let tag = registry.tag("en-ZA").expect("Failed to canonicalise language tag.");
+//! let tag = registry.normalise("en-ZA")
+//!     .expect("Failed to normalise language tag.");
 //! let tagged_string = TaggedString::new(string, &tag);
 //! assert_eq!(tagged_string.as_str(), string, "String failed.");
 //! assert_eq!(tagged_string.tag(), &tag, "Language tag failed.");
@@ -138,11 +143,11 @@ pub mod tagged_string;
 pub use tagged_string::*;
 pub mod language;
 pub use language::*;
-pub mod script;
-pub use script::*;
 pub mod types;
 pub use types::*;
 pub mod traits;
 pub use traits::*;
 pub mod error;
 pub use error::*;
+pub mod icu;
+pub use icu::*;

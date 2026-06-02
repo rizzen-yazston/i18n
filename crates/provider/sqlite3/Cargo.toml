@@ -25,6 +25,8 @@ version.workspace = true
 all-features = true
 
 [features]
+default = []
+#default = [ "sync", "editor" ]
 sync = [ "i18n_core-rizzen-yazston/sync", "i18n_provider-rizzen-yazston/sync" ]
 log = [ "i18n_core-rizzen-yazston/log", ]
 editor = []

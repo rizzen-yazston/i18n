@@ -7,7 +7,7 @@ Rizzen Yazston
 
 Welcome to the **`i18n_provider_sqlite3`** crate of the *Internationalisation* (i18n) project.
 
-This crate consists of five modules:
+This crate consists of these modules:
 
 * `editor`: Additional functionality for localisation editors,
 

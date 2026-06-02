@@ -25,18 +25,27 @@ version.workspace = true
 all-features = true
 
 [features]
-sync = []
-icu_extended = []
-log = []
+default = [ "icu_compiled_data" ]
+#default = [ "icu_compiled_data", "icu_data_fallback", "icu_buffer", "experimental", "sync", "icu_locale_extend" ]
 experimental = []
+icu_buffer = []
+icu_compiled_data = []
+icu_data_fallback = []
+icu_locale_extend = []
+sync = []
+log = []
+
 
 [dependencies]
+fixed_decimal = { workspace = true }
+icu_calendar = { workspace = true }
+icu_experimental = { workspace = true }
 icu_locale_core = { workspace = true }
 icu_locale = { workspace = true }
-icu_calendar = { workspace = true }
+icu_provider = { workspace = true }
+icu_provider_fs = { workspace = true }
+icu_provider_blob = { workspace = true }
 icu_time = { workspace = true }
-icu_experimental = { workspace = true }
-fixed_decimal = { workspace = true }
 log = { workspace = true }
 
 [lib]

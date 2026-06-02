@@ -7,7 +7,6 @@
 use std::rc::Rc;
 
 use crate::ProviderError;
-use i18n_core::LanguageTag;
 use std::collections::HashMap;
 
 #[cfg(not(feature = "sync"))]
@@ -43,7 +42,7 @@ use std::sync::Arc as RefCount;
 ///
 /// [UAX #31]: https://www.unicode.org/reports/tr31/
 pub trait LocalisationProviderTrait {
-    /// Obtain a localisation string ([`(String, RefCount<LanguageTag>)`]) from the
+    /// Obtain a localisation string ([`(String, RefCount<String>)`]) from the
     /// data repository for the provided parameters, though if not finding an exact
     /// match, then search using similar language tags; else [`None`] is returned,
     /// indicating the provider has no possible match.
@@ -63,11 +62,11 @@ pub trait LocalisationProviderTrait {
         &self,
         collection: &str,
         identifier: &str,
-        language_tag: &RefCount<LanguageTag>,
-    ) -> Result<Option<(String, RefCount<LanguageTag>)>, ProviderError>;
+        language_tag: &RefCount<String>,
+    ) -> Result<Option<(String, RefCount<String>)>, ProviderError>;
 
     /// Obtain a localisation string
-    /// `(`[`String`]`, `[`Rc`]`<`[`LanguageTag`]`>)` only if there is an exact
+    /// `(`[`String`]`, `[`Rc`]`<`[`String`]`>)` only if there is an exact
     /// match in the data repository for the provided parameters, else [`None`]
     /// returned indicating no match was found.
     ///
@@ -77,8 +76,8 @@ pub trait LocalisationProviderTrait {
         &self,
         collection: &str,
         identifier: &str,
-        language_tag: &RefCount<LanguageTag>,
-    ) -> Result<Option<(String, RefCount<LanguageTag>)>, ProviderError>;
+        language_tag: &RefCount<String>,
+    ) -> Result<Option<(String, RefCount<String>)>, ProviderError>;
 
     /// Similar to `message()`, except that the provider returns all the strings
     /// matching the requested tag.
@@ -91,8 +90,8 @@ pub trait LocalisationProviderTrait {
         &self,
         collection: &str,
         identifier: &str,
-        language_tag: &RefCount<LanguageTag>,
-    ) -> Result<Vec<(String, RefCount<LanguageTag>)>, ProviderError>;
+        language_tag: &RefCount<String>,
+    ) -> Result<Vec<(String, RefCount<String>)>, ProviderError>;
 
     /// Obtain the information details [`IdentifierDetails`] of an identifier within
     /// a collection.
@@ -128,13 +127,13 @@ pub trait LocalisationProviderTrait {
     ///
     /// Return of [`ProviderError`] indicates there was an error in accessing the
     /// data repository.
-    fn repository_language(&self) -> Result<RefCount<LanguageTag>, ProviderError>;
+    fn repository_language(&self) -> Result<RefCount<String>, ProviderError>;
 
     /// Obtain a list of language tags found in the repository.
     ///
     /// Return of [`ProviderError`] indicates there was an error in accessing the
     /// data repository.
-    fn languages(&self) -> Result<&Vec<RefCount<LanguageTag>>, ProviderError>;
+    fn languages(&self) -> Result<&Vec<RefCount<String>>, ProviderError>;
 }
 
 /// Contains a list of available languages for a collection identifier in the
@@ -143,9 +142,10 @@ pub trait LocalisationProviderTrait {
 #[derive(Debug)]
 pub struct IdentifierDetails {
     /// The list of available languages for the identifier.
-    pub languages: Vec<RefCount<LanguageTag>>,
+    pub languages: Vec<RefCount<String>>,
+
     /// The default language for the identifier.
-    pub language: RefCount<LanguageTag>,
+    pub language: RefCount<String>,
 }
 
 /// Contains a list of available languages of a collection in the provider's
@@ -156,11 +156,14 @@ pub struct IdentifierDetails {
 #[derive(Debug)]
 pub struct CollectionDetails {
     /// The list of available languages for the collection.
-    pub languages: HashMap<RefCount<LanguageTag>, LanguageData>,
+    pub languages: HashMap<RefCount<String>, LanguageData>,
+
     /// The default language of the collection.
-    pub language: RefCount<LanguageTag>,
+    pub language: RefCount<String>,
+
     /// The total number of messages for the collection.
     pub total_strings: usize,
+
     /// The unique list of all the contributors of the collection.
     pub contributors: Vec<String>,
 }
@@ -171,8 +174,10 @@ pub struct CollectionDetails {
 pub struct LanguageData {
     /// The number of messages for this language.
     pub count: usize,
+
     /// The ratio between this language and the default language of the collection.
     pub ratio: f32,
+
     /// The list of contributors for this language.
     pub contributors: Vec<String>,
 }
@@ -183,13 +188,17 @@ pub struct LanguageData {
 #[derive(Debug)]
 pub struct RepositoryDetails {
     /// The unique list of all the collections' languages.
-    pub languages: HashMap<RefCount<LanguageTag>, LanguageData>,
+    pub languages: HashMap<RefCount<String>, LanguageData>,
+
     /// The default language of repository, usually the application collection.
-    pub language: RefCount<LanguageTag>,
+    pub language: RefCount<String>,
+
     /// The total number of localisation messages of all the collections.
     pub total_strings: usize,
+
     /// The list of collections.
     pub collections: Vec<String>,
+
     /// The unique list of all the contributors of all the collections.
     pub contributors: Vec<String>,
 }

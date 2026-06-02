@@ -270,15 +270,17 @@ pub const SCHEMAS: phf::Map<
 };
 
 /// Column information to use for verifying the database schema.
-///
-/// storage: The storage type used for the column.
-/// not_null: When `true`, the value can't be a `Null` value.
-/// pk: When `true`, the column is the table's primary key.
-/// default: When using a `Null` value in insert queries, use the default value.
 pub struct ColumnDefinition<'a> {
+    /// The storage type used for the column.
     pub storage: StorageType,
+
+    /// When `true`, the value can't be a `Null` value.
     pub not_null: bool,
+
+    /// When `true`, the column is the table's primary key.
     pub pk: bool,
+
+    /// When using a `Null` value in insert queries, use the default value.
     pub default: DefaultValue<'a>,
 }
 
@@ -308,15 +310,17 @@ impl<'a> DefaultValue<'a> {
 }
 
 /// Retrieved column definition data from database schema.
-///
-/// storage: The storage type used for the column.
-/// not_null: When `true`, the value can't be a `Null` value.
-/// pk: When `true`, the column is the table's primary key.
-/// default: When using a `Null` value in insert queries, use the default value.
 pub struct ColumnData {
+    /// The storage type used for the column.
     storage: StorageType,
+
+    /// When `true`, the value can't be a `Null` value.
     not_null: bool,
+
+    /// When `true`, the column is the table's primary key.
     pk: bool,
+
+    /// When using a `Null` value in insert queries, use the default value.
     default: ColumnValue,
 }
 

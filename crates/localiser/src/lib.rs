@@ -6,7 +6,7 @@
 //! Welcome to the **`i18n_localiser`** crate of the *Internationalisation*
 //! (i18n) project.
 //!
-//! This crate consists of five modules:
+//! This crate consists of these modules:
 //!
 //! * [`command`]: Contains the command registry,
 //!
@@ -16,7 +16,7 @@
 //!
 //! * [`localiser`]: Contains the localiser,
 //!
-//! * `tree` \[Private\]: Simple tagged string type.
+//! * `tree` \[Private\]: Simple AST for the [`Formatter`].
 //!
 //! # Features
 //!
@@ -24,21 +24,16 @@
 //!
 //! * `editor`: To provide additional functionality for localisation editors.
 //!
-//! * `icu_blob`: Allow for instances of `BlobDataProvider` to be used in
-//!   various ICU4X components that support [`BufferProvider`]. An alternative
-//!   provider when the internal data of ICU4X components is insufficient for a
-//!   particular use case.
+//! * `icu_buffer`: Allow for instances implementing the ICU4X [`BufferProvider`]
+//!   to be used in various ICU4X components that support `BufferProvider`. An
+//!   alternative provider when the internal data of ICU4X components is
+//!   insufficient for a particular use case.
 //!
 //! * `icu_compiled_data` \[default\]: Allow for the internal data of the
 //!   various ICU4X components.
 //!
-//! * `icu_extended`: Use the more detailed ICU information structs, types, and
+//! * `icu_locale_extend`: Use the more detailed ICU information structs, types, and
 //!   methods.
-//!
-//! * `icu_fs`: Allow for instances of `FsDataProvider` to be used in various
-//!   ICU4X components that support `BufferProvider`. An alternative provider
-//!   when the internal data of ICU4X components is insufficient for a
-//!   particular use case.
 //!
 //! * `log`: To provide some logging information.
 //!
@@ -78,45 +73,35 @@
 //! ### Examples
 //!
 //! ```
-//! use i18n_lexer::IcuDataProvider;//{IcuDataProvider, DataProvider};
-//! use i18n_core::{PlaceholderValue, LanguageTagRegistry};
+//! use i18n_lexer::IcuData;
+//! use i18n_core::{IcuDataProvider, LanguageTagRegistry, PlaceholderValue};
 //! use i18n_provider_sqlite3::LocalisationProviderSqlite3;
-//! use i18n_localiser::{
-//!     Localiser, CommandRegistry, script::DataProvider, LocaliserPreferences,
-//! };
+//! use i18n_localiser::{Localiser, CommandRegistry, LocaliserPreferences};
 //! use icu_locale::LocaleExpander;
 //! use std::collections::HashMap;
 //! use std::rc::Rc;
 //! use std::error::Error;
 //!
 //! fn main() -> Result<(), Box<dyn Error>> {
-//!     let icu_data_provider = Rc::new(IcuDataProvider::Internal, /*try_new(/*DataProvider::Internal*/)?*/);
+//!     let icu_data_provider = Rc::new(IcuDataProvider::Internal);
+//!     let icu_data = Rc::new(IcuData::try_new(&icu_data_provider)?);
 //!     let language_tag_registry = Rc::new(LanguageTagRegistry::default());
 //!     let localisation_provider = Box::new(LocalisationProviderSqlite3::try_new(
 //!         "./l10n/",
 //!         &language_tag_registry,
 //!         false,
+//!         false,
 //!     )?);
 //!     let command_registry = Rc::new(CommandRegistry::new());
-//!     let script_data_provider = Rc::new(DataProvider::new());
-//!     let locale_expander = Rc::new(LocaleExpander::new_extended());
 //!     let preferences = Rc::new(LocaliserPreferences::default());
-//!     let mut message_system = Localiser::try_new(
+//!     let mut localiser = Localiser::try_new(
 //!         &Rc::new(localisation_provider),
 //!         &icu_data_provider,
+//!         &icu_data,
 //!         &language_tag_registry,
-//!         //Box::new(localisation_provider),
 //!         &command_registry,
-//!         &script_data_provider,
-//!         &locale_expander,
 //!         &preferences,
-//!         /*
-//!         true,
-//!         true,
-//!         "en-ZA",
-//!         */
 //!     )?;
-//!     //let tag = language_tag_registry.tag("en-ZA").expect("Failed to normalise language tag.");
 //!     let mut values = HashMap::<String, PlaceholderValue>::new();
 //!     values.insert(
 //!         "collection".to_string(),
@@ -134,20 +119,16 @@
 //!         "fallback".to_string(),
 //!         PlaceholderValue::String("true".to_string())
 //!     );
-//!     let lstring = message_system.format(
+//!     let lstring = localiser.format(
 //!         "i18n_localiser",
 //!         "string_not_found",
 //!         &values,
-//!         /*
-//!         &tag,
-//!         None,
-//!         None
-//!         */
 //!     )?;
 //!     assert_eq!(
 //!         lstring.0.as_str(),
-//!         "No string was found for the collection ‘i18n_localiser’ with identifier ‘string_not_found’ for the \
-//!             language tag ‘en-ZA’. Fallback was used: True.",
+//!         "No string was found for the collection ‘i18n_localiser’ with \
+//!             identifier ‘string_not_found’ for the language tag ‘en-ZA’. \
+//!             Fallback was used: True.",
 //!         "Check placeholder values."
 //!     );
 //!     Ok(())
@@ -185,5 +166,3 @@ pub(crate) mod tree;
 pub(crate) use tree::*;
 pub mod command;
 pub use command::*;
-pub mod script;
-pub use script::*;

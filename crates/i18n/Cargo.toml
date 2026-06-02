@@ -25,27 +25,29 @@ version.workspace = true
 all-features = true
 
 [features]
-default = [
-    "i18n_lexer-rizzen-yazston/default",
+default = [ "icu_compiled_data" ]
+#default = [ "icu_compiled_data", "icu_data_fallback", "icu_buffer", "experimental", "sync", "icu_locale_extend" ]
+icu_buffer = [
+    "i18n_core-rizzen-yazston/icu_buffer",
+    "i18n_lexer-rizzen-yazston/icu_buffer",
+    "i18n_localiser-rizzen-yazston/icu_buffer",
 ]
 editor = [
     "i18n_provider_sqlite3-rizzen-yazston/editor",
 ]
-icu_blob = [
-    "i18n_lexer-rizzen-yazston/icu_blob",
-    "i18n_localiser-rizzen-yazston/icu_blob",
-]
 icu_compiled_data = [
+    "i18n_core-rizzen-yazston/icu_compiled_data",
     "i18n_lexer-rizzen-yazston/icu_compiled_data",
     "i18n_localiser-rizzen-yazston/icu_compiled_data",
 ]
-icu_extended = [
-    "i18n_core-rizzen-yazston/icu_extended",
-    "i18n_localiser-rizzen-yazston/icu_extended",
+icu_data_fallback = [
+    "i18n_core-rizzen-yazston/icu_data_fallback",
+    "i18n_lexer-rizzen-yazston/icu_data_fallback",
+    "i18n_localiser-rizzen-yazston/icu_data_fallback",
 ]
-icu_fs = [
-    "i18n_lexer-rizzen-yazston/icu_fs",
-    "i18n_localiser-rizzen-yazston/icu_fs",
+icu_locale_extend = [
+    "i18n_core-rizzen-yazston/icu_locale_extend",
+    "i18n_localiser-rizzen-yazston/icu_locale_extend",
 ]
 log = [
     "i18n_core-rizzen-yazston/log",

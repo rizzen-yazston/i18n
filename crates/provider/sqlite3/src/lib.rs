@@ -6,7 +6,7 @@
 //! Welcome to the **`i18n_provider_sqlite3`** crate of the
 //! *Internationalisation* (i18n) project.
 //!
-//! This crate consists of five modules:
+//! This crate consists of these modules:
 //!
 //! * `editor`: Additional functionality for localisation editors,
 //!
@@ -51,11 +51,12 @@
 //! fn main() -> Result<(), Box<dyn Error>> {
 //!     let path = "./l10n/";
 //!     let registry = Rc::new( LanguageTagRegistry::default() );
-//!     let tag = registry.tag( "en" )?;
+//!     let tag = registry.normalise( "en" )?;
 //!     let provider = LocalisationProviderSqlite3::try_new(
 //!         path,
 //!         &registry,
-//!         false
+//!         false,
+//!         false,
 //!     )?;
 //!     let strings = provider.messages(
 //!         "i18n_provider_sqlite3",

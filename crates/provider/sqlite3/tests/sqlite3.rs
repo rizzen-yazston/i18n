@@ -22,9 +22,9 @@ use std::error::Error;
 fn strings_for_en() -> Result<(), Box<dyn Error>> {
     let path = "./l10n/";
     let registry = RefCount::new(LanguageTagRegistry::default());
-    let tag = registry.tag("en")?;
-    let provider = LocalisationProviderSqlite3::try_new(path, &registry, false)?;
-    let strings = provider./*strings*/messages("i18n_provider_sqlite3", "path_conversion", &tag)?;
+    let tag = registry.normalise("en")?;
+    let provider = LocalisationProviderSqlite3::try_new(path, &registry, false, false)?;
+    let strings = provider.messages("i18n_provider_sqlite3", "path_conversion", &tag)?;
     assert_eq!(strings.len(), 1, "There should be 1 string.");
     assert_eq!(
         strings[0].0.as_str(),
@@ -38,9 +38,9 @@ fn strings_for_en() -> Result<(), Box<dyn Error>> {
 fn strings_for_qz() -> Result<(), Box<dyn Error>> {
     let path = "./l10n/";
     let registry = RefCount::new(LanguageTagRegistry::default());
-    let tag = registry.tag("qz")?;
-    let provider = LocalisationProviderSqlite3::try_new(path, &registry, false)?;
-    let strings = provider./*strings*/messages("i18n_provider_sqlite3", "path_conversion", &tag)?;
+    let tag = registry.normalise("qz")?;
+    let provider = LocalisationProviderSqlite3::try_new(path, &registry, false, false)?;
+    let strings = provider.messages("i18n_provider_sqlite3", "path_conversion", &tag)?;
     assert_eq!(strings.len(), 0, "There should be 0 string.");
     Ok(())
 }
@@ -49,9 +49,9 @@ fn strings_for_qz() -> Result<(), Box<dyn Error>> {
 fn one_string() -> Result<(), Box<dyn Error>> {
     let path = "./l10n/";
     let registry = RefCount::new(LanguageTagRegistry::default());
-    let tag = registry.tag("en")?;
-    let provider = LocalisationProviderSqlite3::try_new(path, &registry, false)?;
-    let string = provider./*string*/message("i18n_provider_sqlite3", "path_conversion", &tag)?;
+    let tag = registry.normalise("en")?;
+    let provider = LocalisationProviderSqlite3::try_new(path, &registry, false, false)?;
+    let string = provider.message("i18n_provider_sqlite3", "path_conversion", &tag)?;
     assert_eq!(
         string.unwrap().0.as_str(),
         "Conversion to {`PathBuf`} error.",
@@ -64,10 +64,9 @@ fn one_string() -> Result<(), Box<dyn Error>> {
 fn exact_string() -> Result<(), Box<dyn Error>> {
     let path = "./l10n/";
     let registry = RefCount::new(LanguageTagRegistry::default());
-    let tag = registry.tag("en-ZA")?;
-    let provider = LocalisationProviderSqlite3::try_new(path, &registry, false)?;
-    let string =
-        provider./*string*/message_exact_match("i18n_provider_sqlite3", "path_conversion", &tag)?;
+    let tag = registry.normalise("en-ZA")?;
+    let provider = LocalisationProviderSqlite3::try_new(path, &registry, false, false)?;
+    let string = provider.message_exact_match("i18n_provider_sqlite3", "path_conversion", &tag)?;
     assert_eq!(
         string.unwrap().0.as_str(),
         "Conversion to {`PathBuf`} error.",
@@ -80,10 +79,9 @@ fn exact_string() -> Result<(), Box<dyn Error>> {
 fn exact_string_fail() -> Result<(), Box<dyn Error>> {
     let path = "./l10n/";
     let registry = RefCount::new(LanguageTagRegistry::default());
-    let tag = registry.tag("en")?;
-    let provider = LocalisationProviderSqlite3::try_new(path, &registry, false)?;
-    let string =
-        provider./*string*/message_exact_match("i18n_provider_sqlite3", "path_conversion", &tag)?;
+    let tag = registry.normalise("en")?;
+    let provider = LocalisationProviderSqlite3::try_new(path, &registry, false, false)?;
+    let string = provider.message_exact_match("i18n_provider_sqlite3", "path_conversion", &tag)?;
     assert!(string.is_none(), "Should be None.");
     Ok(())
 }
@@ -92,11 +90,11 @@ fn exact_string_fail() -> Result<(), Box<dyn Error>> {
 fn identifier_details() -> Result<(), Box<dyn Error>> {
     let path = "./l10n/";
     let registry = RefCount::new(LanguageTagRegistry::default());
-    let provider = LocalisationProviderSqlite3::try_new(path, &registry, false)?;
+    let provider = LocalisationProviderSqlite3::try_new(path, &registry, false, false)?;
     let details = provider.identifier_details("application", "example")?;
     assert_eq!(
-        details./*default*/language,
-        registry.tag("en-US")?,
+        details.language,
+        registry.normalise("en-US")?,
         "Should be en-US."
     );
     assert_eq!(details.languages.iter().count(), 2, "Should be 2 languages");
@@ -107,11 +105,11 @@ fn identifier_details() -> Result<(), Box<dyn Error>> {
 fn collection_details() -> Result<(), Box<dyn Error>> {
     let path = "./l10n/";
     let registry = RefCount::new(LanguageTagRegistry::default());
-    let provider = LocalisationProviderSqlite3::try_new(path, &registry, false)?;
+    let provider = LocalisationProviderSqlite3::try_new(path, &registry, false, false)?;
     let details = provider.collection_details("i18n_provider_sqlite3")?;
     assert_eq!(
-        details.language, /*default*/
-        registry.tag("en-ZA")?,
+        details.language,
+        registry.normalise("en-ZA")?,
         "Should be en-ZA."
     );
     assert_eq!(details.languages.iter().count(), 2, "Should be 2 languages");
@@ -126,13 +124,11 @@ fn collection_details() -> Result<(), Box<dyn Error>> {
 fn repository_details() -> Result<(), Box<dyn Error>> {
     let path = "./l10n/";
     let registry = RefCount::new(LanguageTagRegistry::default());
-    let provider = LocalisationProviderSqlite3::try_new(path, &registry, false)?;
+    let provider = LocalisationProviderSqlite3::try_new(path, &registry, false, false)?;
     let details = provider.repository_details()?;
     assert_eq!(
-        details.language, /*default*/
-        /*.as_ref(),
-        .unwrap()*/
-        registry.tag("en-ZA")?,
+        details.language,
+        registry.normalise("en-ZA")?,
         "Should be en-ZA."
     );
     assert_eq!(details.languages.iter().count(), 3, "Should be 3 languages");

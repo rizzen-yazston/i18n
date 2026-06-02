@@ -5,7 +5,7 @@
 
 //! Testing `tokenise()`.
 
-use i18n_lexer::{/*DataProvider, */ IcuDataProvider, LexerIterator, TokenType};
+use i18n_lexer::{IcuData, LexerIterator, TokenType};
 
 #[cfg(not(feature = "sync"))]
 use std::rc::Rc as RefCount;
@@ -18,9 +18,7 @@ use std::error::Error;
 
 #[test]
 fn tokenise_single_byte_character_string() -> Result<(), Box<dyn Error>> {
-    let icu_data_provider = RefCount::new(
-        IcuDataProvider::Internal, /*try_new(/*DataProvider::Internal*/)?*/
-    );
+    let icu_data = RefCount::new(IcuData::try_new(&i18n_core::IcuDataProvider::Internal)?);
     let mut grammar_tokens = 0;
     let mut syntax_tokens = 0;
     let mut white_space_tokens = 0;
@@ -30,9 +28,9 @@ fn tokenise_single_byte_character_string() -> Result<(), Box<dyn Error>> {
     let mut length_graphemes = 0;
     let mut length_tokens = 0;
     for token in
-        LexerIterator::try_new("String contains a {placeholder}.", "{}", &icu_data_provider)
-            .unwrap()
+        LexerIterator::try_new("String contains a {placeholder}.", "{}", &icu_data).unwrap()
     {
+        //println!("Token: `{:?}`", token.string.as_str());
         match token.token_type {
             TokenType::Grammar => grammar_tokens += 1,
             TokenType::Syntax => syntax_tokens += 1,
@@ -66,9 +64,7 @@ fn tokenise_single_byte_character_string() -> Result<(), Box<dyn Error>> {
 
 #[test]
 fn tokenise_multi_byte_character_string() -> Result<(), Box<dyn Error>> {
-    let icu_data_provider = RefCount::new(
-        IcuDataProvider::Internal, /*try_new(DataProvider::Internal)?*/
-    );
+    let icu_data = RefCount::new(IcuData::try_new(&i18n_core::IcuDataProvider::Internal)?);
     let mut grammar_tokens = 0;
     let mut syntax_tokens = 0;
     let mut white_space_tokens = 0;
@@ -77,8 +73,8 @@ fn tokenise_multi_byte_character_string() -> Result<(), Box<dyn Error>> {
     let mut length_characters = 0;
     let mut length_graphemes = 0;
     let mut length_tokens = 0;
-    for token in LexerIterator::try_new("Earth = \u{1F30D}. 각", "{}", &icu_data_provider).unwrap()
-    {
+    for token in LexerIterator::try_new("Earth = \u{1F30D}. 각", "{}", &icu_data).unwrap() {
+        //println!("Token: `{:?}`", token.string.as_str());
         match token.token_type {
             TokenType::Grammar => grammar_tokens += 1,
             TokenType::Syntax => syntax_tokens += 1,

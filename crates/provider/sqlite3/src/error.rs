@@ -3,6 +3,9 @@
 // For the terms of use, please see the file called `LICENSE-BSD-3-Clause` at
 // the top level of the `i18n_provider_sqlite3-rizzen-yazston` crate.
 
+#[cfg(doc)]
+use crate::LocalisationProviderSqlite3;
+
 use core::fmt::{Display, Formatter, Result};
 use i18n_core::{LanguageTagRegistryError, LocalisationData, LocalisationTrait, PlaceholderValue};
 use i18n_provider::{ProviderError, ProviderErrorTrait};
@@ -21,52 +24,60 @@ use std::rc::Rc as RefCount;
 #[cfg(target_has_atomic = "ptr")]
 use std::sync::Arc as RefCount;
 
-/// The `ProviderSqlite3Error` type consists of the following:
-///
-/// * `Io`: Wraps the file system [`IoError`],
-///
-/// * `Sqlite3`: Wraps the Sqlite3 error [`Sqlite3Error`],
-///
-/// * `NotDirectory`: Indicates the provided path is not a directory,
-///
-/// * `NoSqlite3Files`: Indicates no SQLite3 was found in the directory,
-///
-/// * `PathConversion`: Supposed to be infallible, yet may return an error,
-///
-/// * `NotExists`: Indicates the path does not exist,
-///
-/// * `Schema`: Indicates the schema of the SQLite3 file is invalid,
-///
-/// * `LanguageTagRegistry`: Wraps the `LanguageTagRegistry`
-///   [`LanguageTagRegistryError`],
-///
-/// * `MissingAIO`: Indicates the provided path does not contain the `__all_in_one__.sqlite3` file,
-///
-/// * `MissingLanguageKey`: The 'metadata' table is missing the key 'language' in all the SQLite3 files,
-///
-/// * `Collection`: Indicates the collection is missing in the repository,
-///
-/// * `LanguageTag`: Indicates the language tag is missing in the repository,
-///
-/// * `CollectionLanguageTag`: Indicates the language tag for the collection is missing in the repository,
-///
-/// * `MissingCollection`: Indicates the collection is missing in the table `collectionData`, while existing in the table `languageData`.
+/// The `ProviderSqlite3Error` type for [`LocalisationProviderSqlite3`].
 #[derive(Debug, Clone)]
 #[non_exhaustive]
 pub enum ProviderSqlite3Error {
+    /// Wraps the file system [`IoError`].
     Io(RefCount<IoError>),
+
+    /// Wraps the Sqlite3 error [`Sqlite3Error`].
     Sqlite3(RefCount<Sqlite3Error>),
+
+    /// Indicates the provided path is not a directory.
     NotDirectory(PathBuf),
+
+    /// Indicates no SQLite3 was found in the directory.
     NoSqlite3Files(PathBuf),
+
+    /// Supposed to be infallible, yet may return an error.
     PathConversion,
+
+    /// Indicates the path does not exist.
     NotExists(PathBuf),
+
+    /// Indicates the schema of the SQLite3 file is invalid.
     Schema(SchemaError),
+
+    /// Wraps the `LanguageTagRegistry` [`LanguageTagRegistryError`].
     LanguageTagRegistry(LanguageTagRegistryError),
+
+    /// Indicates the provided path does not contain the `__all_in_one__.sqlite3`
+    /// file.
     MissingAIO(PathBuf),
+
+    /// The 'metadata' table is missing the key 'language' in all the SQLite3 files.
     MissingLanguageKey(PathBuf),
+
+    /// Indicates the collection is missing in the repository.
+    ///
+    /// Parameter is __collection__.
     Collection(String),
+
+    /// Indicates the language tag is missing in the repository.
+    ///
+    /// Parameter is __language__.
     LanguageTag(String),
-    CollectionLanguageTag(String, String), // collection, language tag,
+
+    /// Indicates the language tag for the collection is missing in the repository.
+    ///
+    /// Parameters are __collection__ and __language__.
+    CollectionLanguageTag(String, String),
+
+    /// Indicates the collection is missing in the table `collectionData`, while
+    /// existing in the table `languageData`.
+    ///
+    /// Parameter is __collection__.
     MissingCollection(String),
 }
 
@@ -522,42 +533,55 @@ impl From<LanguageTagRegistryError> for ProviderSqlite3Error {
     }
 }
 
-/// The `SchemaError` type consists of the following:
-///
-/// * `Sqlite3`: Wraps the SQLite3 error [`Sqlite3Error`],
-///
-/// * `MissingTable`: The database is missing the required table,
-///
-/// * `Version`: The database is using the incorrect schema version,
-///
-/// * `MissingVersion`: The database is missing the schema version in the
-///   `metadata` table,
-///
-/// * `UnknownVersion`: Missing the required schema version,
-///
-/// * `MissingColumn`: Missing required column for a table,
-///
-/// * `ColumnProperty`: Table column is missing a specific property,
-///
-/// * `ColumnDefault`: The default value of the table column is incorrect,
-///
-/// * `ColumnMismatch`: The default value of the table column does not match the
-///   column type,
-///
-/// * `ColumnType`: Unknown column type, possible new SQLite Storage Type.
+/// The `SchemaError` type for the schema errors.
 #[derive(Debug, Clone)]
 #[non_exhaustive]
 pub enum SchemaError {
+    /// Wraps the SQLite3 error [`Sqlite3Error`].
     Sqlite3(RefCount<Sqlite3Error>),
-    MissingTable(String),                   // table name
-    Version(String, String),                // path, expected version
-    MissingVersion(String),                 // path
-    UnknownVersion(String),                 // version
-    MissingColumn(String, String),          // table name, column name
-    ColumnProperty(String, String, String), // table name, column name, property
-    ColumnDefault(String, String, String),  // table name, column name, value
-    ColumnMismatch(String, String),         // table name, column name
-    ColumnType(String, String),             // table name, column name
+
+    /// The database is missing the required table.
+    ///
+    /// Parameter is __table name__.
+    MissingTable(String),
+
+    /// The database is using the incorrect schema version.
+    Version(String, String), // path, expected version
+
+    /// The database is missing the schema version in the `metadata` table.
+    ///
+    /// Parameter is path.
+    MissingVersion(String),
+
+    /// Missing the required schema version.
+    ///
+    /// Parameter is version.
+    UnknownVersion(String),
+
+    /// Missing required column for a table.
+    ///
+    /// Parameters are __table name__ and __column name__.
+    MissingColumn(String, String),
+
+    /// Table column is missing a specific property.
+    ///
+    /// Parameters are __table name__, __column name__ and __property__.
+    ColumnProperty(String, String, String),
+
+    /// The default value of the table column is incorrect.
+    ///
+    /// Parameters are __table name__, __column name__ and __value__.
+    ColumnDefault(String, String, String),
+
+    /// The default value of the table column does not match the column type.
+    ///
+    /// Parameters are __table name__ and __column name__.
+    ColumnMismatch(String, String),
+
+    /// Unknown column type, possible new SQLite Storage Type.
+    ///
+    /// Parameters are __table name__ and __column name__.
+    ColumnType(String, String),
 }
 
 impl LocalisationTrait for SchemaError {

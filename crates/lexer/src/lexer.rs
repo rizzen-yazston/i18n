@@ -5,27 +5,14 @@
 
 #![allow(unexpected_cfgs)]
 
-use crate::{IcuDataProvider, LexerError};
+use crate::{IcuData, LexerError};
 
 #[allow(unused_imports)]
 use icu_properties::CodePointSetData;
 
-#[cfg(feature = "buffer")]
+#[cfg(feature = "icu_buffer")]
 #[allow(unused_imports)]
-use icu_properties::{
-    provider::{PatternSyntaxV1Marker, PatternWhiteSpaceV1Marker},
-    sets::{load_pattern_syntax, load_pattern_white_space},
-};
-
-#[cfg(feature = "buffer")]
-#[allow(unused_imports)]
-use icu_provider::AsDeserializingBufferProvider;
-
-#[cfg(feature = "blob")]
-use icu_provider_blob::BlobDataProvider;
-
-#[cfg(feature = "fs")]
-use icu_provider_fs::FsDataProvider;
+use icu_provider::buf::AsDeserializingBufferProvider;
 
 use core::iter::IntoIterator;
 use std::vec::IntoIter;
@@ -44,33 +31,28 @@ use std::sync::Arc;
 #[cfg(doc)]
 use std::rc::Rc;
 
-#[cfg(doc)]
-use icu_provider_blob::BlobDataProvider;
-
-#[cfg(doc)]
-use icu_provider_fs::FsDataProvider;
-
-/// The available token types:
-///
-/// * WhiteSpace contains only white space (Pattern_White_Space ([UAX #31]))
-///   characters;
-///
-/// * Identifier contains only characters that are not white space, or syntax
-///   (including grammar);
-///
-/// * Grammar contains a single syntax character: any of the valid grammar
-///   syntax characters;
-///
-/// * Syntax contains only syntax (Pattern_Syntax (UAX #31)) characters, which
-///   generally consist of punctuation and control characters, and does not
-///   include grammar syntax characters.
-///
-/// [UAX #31]: https://www.unicode.org/reports/tr31/
+/// The token type.
 #[derive(Debug, Copy, Clone, PartialEq)]
 pub enum TokenType {
+    /// WhiteSpace contains only white space (Pattern_White_Space ([UAX #31]))
+    /// characters;
+    ///
+    /// [UAX #31]: https://www.unicode.org/reports/tr31/
     WhiteSpace,
+
+    /// Identifier contains only characters that are not white space, or syntax
+    /// (including grammar);
     Identifier,
+
+    /// Grammar contains a single syntax character: any of the valid grammar
+    /// syntax characters;
     Grammar,
+
+    /// Syntax contains only syntax (Pattern_Syntax (UAX #31)) characters, which
+    /// generally consist of punctuation and control characters, and does not
+    /// include grammar syntax characters.
+    ///
+    /// [UAX #31]: https://www.unicode.org/reports/tr31/
     Syntax,
 }
 
@@ -86,15 +68,32 @@ pub enum TokenType {
 /// * the length of a token in terms of bytes, characters and graphemes.
 #[derive(Debug, Clone)]
 pub struct Token {
-    pub string: String,           // Fragment of the original string.
-    pub token_type: TokenType,    // Assigned token type.
-    pub start_byte: usize,        // Start position in the original string in terms of bytes.
-    pub start_character: usize,   // Start position in the original string in terms of characters.
-    pub start_grapheme: usize,    // Start position in the original string in terms of graphemes.
-    pub length_bytes: usize,      // Length of the slice in terms of bytes.
-    pub length_characters: usize, // Length of the slice in terms of characters.
-    pub length_graphemes: usize,  // Length of the slice in terms of graphemes.
-    pub end_byte: usize,          // End position in original string in terms of bytes, after token.
+    /// Fragment of the original string.
+    pub string: String,
+
+    /// Assigned token type.
+    pub token_type: TokenType,
+
+    /// Start position in the original string in terms of bytes.
+    pub start_byte: usize,
+
+    /// Start position in the original string in terms of characters.
+    pub start_character: usize,
+
+    /// Start position in the original string in terms of graphemes.
+    pub start_grapheme: usize,
+
+    /// Length of the slice in terms of bytes.
+    pub length_bytes: usize,
+
+    /// Length of the slice in terms of characters.
+    pub length_characters: usize,
+
+    /// Length of the slice in terms of graphemes.
+    pub length_graphemes: usize,
+
+    /// End position in original string in terms of bytes, after token.
+    pub end_byte: usize,
 }
 
 /// An owned iterator for tokenising a provided string reference using the
@@ -107,7 +106,7 @@ pub struct Token {
 /// See module documentation for two examples.
 pub struct LexerIterator {
     end_reached: bool,
-    icu_data_provider: RefCount<IcuDataProvider>,
+    icu_data: RefCount<IcuData>,
     iterator: IntoIter<(usize, char)>,
     grammar: Vec<char>,
     start_byte: usize,
@@ -128,7 +127,7 @@ impl LexerIterator {
     pub fn try_new(
         string: &str,
         grammar: &str,
-        icu_data_provider: &RefCount<IcuDataProvider>,
+        icu_data: &RefCount<IcuData>,
     ) -> Result<LexerIterator, LexerError> {
         if grammar.is_empty() {
             return Err(LexerError::NoGrammar);
@@ -140,17 +139,9 @@ impl LexerIterator {
         let mut token_string = String::new();
         let (_, character) = iterator.next().unwrap();
         let grammar = grammar.chars().collect::<Vec<_>>();
-        let token_type = if icu_data_provider
-            .white_space()
-            //.as_borrowed()
-            .contains(character)
-        {
+        let token_type = if icu_data.white_space().contains(character) {
             TokenType::WhiteSpace
-        } else if icu_data_provider
-            .syntax()
-            //.as_borrowed()
-            .contains(character)
-        {
+        } else if icu_data.syntax().contains(character) {
             if grammar.contains(&character) {
                 TokenType::Grammar
             } else {
@@ -162,7 +153,7 @@ impl LexerIterator {
         token_string.push(character);
         Ok(LexerIterator {
             end_reached: false,
-            icu_data_provider: RefCount::clone(icu_data_provider),
+            icu_data: RefCount::clone(icu_data),
             iterator,
             grammar,
             length_bytes: string.len(),
@@ -179,19 +170,9 @@ impl LexerIterator {
     // Internal methods.
 
     fn token_type(&self, character: &char) -> TokenType {
-        if self
-            .icu_data_provider
-            .white_space()
-            //.as_borrowed()
-            .contains(*character)
-        {
+        if self.icu_data.white_space().contains(*character) {
             TokenType::WhiteSpace
-        } else if self
-            .icu_data_provider
-            .syntax()
-            //.as_borrowed()
-            .contains(*character)
-        {
+        } else if self.icu_data.syntax().contains(*character) {
             if self.grammar.contains(character) {
                 TokenType::Grammar
             } else {
@@ -204,7 +185,7 @@ impl LexerIterator {
 
     fn token(&mut self, new_token_type: TokenType, character: char) -> Token {
         let len_graphemes = self
-            .icu_data_provider
+            .icu_data
             .grapheme_segmenter()
             .segment_str(&self.token_string)
             .count()

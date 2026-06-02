@@ -3,32 +3,26 @@ Rizzen Yazston
 :icu4x: https://github.com/unicode-org/icu4x
 :url-unicode: https://home.unicode.org/
 :DataProvider: https://docs.rs/icu_provider/1.2.0/icu_provider/trait.DataProvider.html
-:BlobDataProvider: https://docs.rs/icu_provider_blob/1.2.0/icu_provider_blob/struct.BlobDataProvider.html
-:FsDataProvider: https://docs.rs/icu_provider_fs/1.2.1/icu_provider_fs/struct.FsDataProvider.html
 :BufferProvider: https://docs.rs/icu_provider/1.2.0/icu_provider/buf/trait.BufferProvider.html
 :CLDR: https://cldr.unicode.org/
 
 Welcome to the **`i18n_lexer`** crate of the *Internationalisation* (i18n) project.
 
-This crate contains three modules:
+This crate contains these modules:
+
+* `error`: The error enums for the other modules.
 
 * `icu`: The ICU data provider wrapper.
 
 * `lexer`: The lexer iterator.
 
-* `error`: The error enums for the other modules.
-
 == Features
 
 Available features for `i18n_lexer` crate:
 
-* `icu_blob`: Allow for instances of `BlobDataProvider` to be used various ICU4X components that supports {BufferProvider}[`BufferProvider`]. An alternative provider when the internal data of ICU4X components are insufficient for a particular use case.
+* `icu_buffer`: Allow for instances implementing the ICU4X [`BufferProvider`] to be used in various ICU4X components that support `BufferProvider`. An alternative provider when the internal data of ICU4X components is insufficient for a particular use case.
 
 * `icu_compiled_data` [default]: Allow for the internal data of the various ICU4X components.
-
-* `icu_extended`: Use the more detailed ICU information structs, types, and methods.
-
-* `icu_fs`: Allow for instances of `FsDataProvider` to be used various ICU4X components that supports `BufferProvider`. An alternative provider when the internal data of ICU4X components are insufficient for a particular use case.
 
 * `log`: To provide some logging information.
 
@@ -36,19 +30,19 @@ Available features for `i18n_lexer` crate:
 
 == Modules
 
-=== `icu`: ICU data provider wrapper
+=== `icu`: ICU data provider payloads
 
-{icu4x}[*ICU4X*] project (maintained by the {url-unicode}[*Unicode Consortium*]) data provider helper.
+{icu4x}[ICU4X] project (maintained by the {url-unicode}[*Unicode Consortium*]) data.
 
-The `IcuDataProvider` type contains the `DataProvider` enum of supported ICU4X {DataProvider}[`DataProvider`] implementations. Depending on the features selected, they are: `Internal` (internally uses the BakedDataProvider), {BlobDataProvider}[`BlobDataProvider`], or {FsDataProvider}[`FsDataProvider`].
+The `IcuData` type contains the `IcuDataProvider` enum of supported ICU4X {DataProvider}[`DataProvider`] implementations. Depending on the features selected, they are: `Internal` (internally uses the BakedDataProvider) and `Buffer` for data providers implementing the {BufferProvider}[`BufferProvider`] trait.
 
-When the data provider is not `Internal`, and depending on the data provider used, the `IcuDataProvider` may contain non-locale-based data, such as the grapheme cluster segmenter and the selected character properties set data.
+When the data provider is not `Internal`, and depending on the data provider used, the `IcuData` may contain non-locale-based data, such as the grapheme cluster segmenter and the selected character properties set data.
 
-`IcuDataProvider` type is used within the [`Rc`] type as `Rc<IcuDataProvider>` or [`Arc`] type as `Arc<IcuDataProvider>` to prevent unnecessary duplication.
+`IcuData` type is used within the `Rc` type as `Rc<IcuData>` or `Arc` type as `Arc<IcuData>` to prevent unnecessary duplication.
 
 === `lexer`: The Lexer Iterator
 
-The `LexerIterator` is created with the `DataProvider` enum of supported data providers. Usually, ICU components include internally compiled data; therefore, they do not require external data providers. The crate's default feature includes the `icu_compiled_data` feature. When not using the internally compiled data, the data repository is just a customised local copy of the {url-unicode}[Unicode Consortium] {CLDR}[CLDR], and usually located in the application's data directory.
+The `LexerIterator` is created with the `IcuData` struct of supported data providers. Usually, ICU components include internally compiled data; therefore, they do not require external data providers. The crate's default feature includes the `icu_compiled_data` feature. When not using the internally compiled data, the data repository is just a customised local copy of the {url-unicode}[Unicode Consortium] {CLDR}[CLDR], and usually located in the application's data directory.
 
 Consult the {icu4x}[ICU4X] website for instructions on generating a suitable data repository for the application, by leaving out data that is not used by the application.
 
